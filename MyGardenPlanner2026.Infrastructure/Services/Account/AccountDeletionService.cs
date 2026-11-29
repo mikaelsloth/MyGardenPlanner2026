@@ -22,6 +22,7 @@ using MyGardenPlanner2026.Infrastructure.Data;
 /// Invitationer sendt til brugerens e-mail slettes også (match på nuværende e-mail, case-insensitivt).
 /// R10.1a: er brugeren eneste ejer i en have med andre medlemmer, kan ejerskabet overdrages til et
 /// aktivt medlem (hæves til Administrator) i samme transaktion som sletningen.
+/// R10.7: efter commit får en ny ejer en notifikationsmail (IOwnershipTransferNotifier); en mailfejl logges og påvirker ikke sletningen.
 /// R10.1b: haver, hvor brugeren er eneste medlem, og haver valgt "slet for alle", soft-slettes og
 /// bevares i GardenRestoreOptions.RetentionDays (PendingGardenRestore, matchet via e-mail-hash).
 /// Ejerens medlemskab/entitlement bevares soft-slettet; andres medlemskaber, entitlements og
@@ -36,6 +37,7 @@ public sealed partial class AccountDeletionService(
     ICurrentUserAccessor currentUser,
     IOptionsMonitor<GardenRestoreOptions> restoreOptions,
     TimeProvider timeProvider,
+    IOwnershipTransferNotifier ownershipNotifier,
     ILogger<AccountDeletionService> logger) : IAccountDeletionService
 {
     private static readonly IReadOnlyDictionary<Guid, GardenOwnershipResolution> NoResolutions =
@@ -58,6 +60,12 @@ public sealed partial class AccountDeletionService(
 
     [LoggerMessage(EventId = 1169, Level = LogLevel.Information, Message = "Soft-delete actor e-mails cleared for user '{UserId}': {Rows} row(s) in dbo, {AdminRows} row(s) in the admin schema.")]
     static partial void SoftDeleteActorEmailsCleared(ILogger logger, string UserId, int Rows, int AdminRows);
+
+    [LoggerMessage(EventId = 1175, Level = LogLevel.Warning, Message = "Notification of new garden owners failed after deletion of user '{UserId}'; the deletion itself was completed.")]
+    static partial void OwnershipNotificationFailed(ILogger logger, string UserId, Exception exception);
+
+    [LoggerMessage(EventId = 1176, Level = LogLevel.Warning, Message = "No notification sent for garden '{GardenId}': new owner '{NewOwnerUserId}' has no e-mail address.")]
+    static partial void OwnershipRecipientHasNoEmail(ILogger logger, Guid GardenId, string NewOwnerUserId);
 
     public async Task<IReadOnlyList<BlockingGardenDto>> GetBlockingGardensAsync(
         string userId, CancellationToken cancellationToken = default)
@@ -312,6 +320,11 @@ public sealed partial class AccountDeletionService(
             GardenOwnershipTransferred(logger, gardenId, userId, newOwnerUserId);
         }
 
+        if (transfers.Count > 0)
+        {
+            await NotifyNewOwnersAsync(context, plan, transfers, userId, email, cancellationToken);
+        }
+
         if (retainedIds.Count > 0)
         {
             GardensRetainedForRestore(logger, userId, retainedIds.Count, expiresUtc);
@@ -321,6 +334,52 @@ public sealed partial class AccountDeletionService(
             logger, userId, gardens, memberships + retainedOthersMemberships, entitlements + retainedOthersEntitlements,
             drafts, invitationsDeleted + retainedInvitations, invitationsToEmailDeleted, invitationsRevoked);
         return AccountDeletionResult.Completed();
+    }
+
+    /// <summary>
+    /// R10.7: notificerer nye ejere efter commit. Kaster ikke (undtagen ved annullering): sletningen er
+    /// gennemført, og en mailfejl må ikke få den til at se fejlet ud.
+    /// </summary>
+    private async Task NotifyNewOwnersAsync(
+        PlannerDbContext context,
+        DeletionPlan plan,
+        List<(Guid GardenId, string NewOwnerUserId)> transfers,
+        string formerUserId,
+        string? formerEmail,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var recipientIds = transfers.Select(t => t.NewOwnerUserId).Distinct().ToList();
+            var emails = await context.Users
+                .AsNoTracking()
+                .Where(u => recipientIds.Contains(u.Id))
+                .Select(u => new { u.Id, u.Email })
+                .ToDictionaryAsync(u => u.Id, u => u.Email, cancellationToken);
+
+            var notices = new List<OwnershipTransferNotice>();
+            foreach (var (gardenId, newOwnerUserId) in transfers)
+            {
+                if (!emails.TryGetValue(newOwnerUserId, out var recipientEmail)
+                    || string.IsNullOrWhiteSpace(recipientEmail))
+                {
+                    OwnershipRecipientHasNoEmail(logger, gardenId, newOwnerUserId);
+                    continue;
+                }
+
+                var gardenName = plan.BlockingGardens.First(g => g.GardenId == gardenId).Name;
+                notices.Add(new OwnershipTransferNotice(gardenId, gardenName, newOwnerUserId, recipientEmail, formerEmail));
+            }
+
+            if (notices.Count > 0)
+            {
+                await ownershipNotifier.NotifyAsync(notices, cancellationToken);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            OwnershipNotificationFailed(logger, formerUserId, ex);
+        }
     }
 
     private static AuditLog GardenDeletedEntry(

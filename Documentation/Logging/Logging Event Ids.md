@@ -120,3 +120,7 @@ EventId | Fil | Metode |
 1172 | SmtpUserEmailSender.cs | InvalidRecipient |
 1173 | SmtpUserEmailSender.cs | SendFailed |
 1174 | SmtpUserEmailSender.cs | SendTimedOut |
+1175 | AccountDeletionService.cs | OwnershipNotificationFailed |
+1176 | AccountDeletionService.cs | OwnershipRecipientHasNoEmail |
+1177 | OwnershipTransferNotifier.cs | NotificationSent |
+1178 | OwnershipTransferNotifier.cs | NotificationNotSent |

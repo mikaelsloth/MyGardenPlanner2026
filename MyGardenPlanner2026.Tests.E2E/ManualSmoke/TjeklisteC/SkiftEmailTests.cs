@@ -3,11 +3,11 @@
 using FluentAssertions;
 using Microsoft.Playwright;
 using MyGardenPlanner2026.Tests.E2E.Screenshots;
+using MyGardenPlanner2026.Tests.E2E.Smtp;
 using System.Text;
 
 /// <summary>
-/// Tjekliste C1: skift e-mail. Ny bruger logger ind, skifter e-mail på /Account/Manage/Email og følger
-/// bekræftelseslinket (vises på siden, fordi appen bruger IdentityNoOpEmailSender). Efter bekræftelse
+/// Tjekliste C1: skift e-mail. Ny bruger logger ind, skifter e-mail på /Account/Manage/Email og følger bekræftelseslinket (læses fra SMTP-sinken). Efter bekræftelse
 /// virker den nye e-mail ved login og den gamle afvises. Negative tests: uændret e-mail, ugyldig e-mail
 /// og ugyldigt link. Skærmbilleder: SkiftEmail_Email og SkiftEmail_EmailEfterSkift (&lt;bredde&gt;).
 /// </summary>
@@ -24,8 +24,6 @@ public sealed class SkiftEmailTests(PlaywrightAppFixture fixture)
     private const string ManageHeading = "Administrer din konto";
     private const string ChangeSentText = "Bekræftelseslink til skift af e-mail er sendt. Tjek din e-mail.";
     private const string UnchangedText = "Din e-mail er uændret.";
-    private const string ConfirmLinkText = "Klik her for at bekræfte din nye e-mail";
-
     // ConfirmEmailChange er oversat og ligger i PublicLayout (AuthPageShell: h1 = Title).
     private const string ConfirmTitle = "Bekræft e-mailskift – MyGardenPlanner";
     private const string ConfirmHeading = "Bekræft e-mailskift";
@@ -55,7 +53,8 @@ public sealed class SkiftEmailTests(PlaywrightAppFixture fixture)
         await SubmitNewEmailAsync(page, newEmail);
         await Assertions.Expect(page.GetByText(ChangeSentText)).ToBeVisibleAsync();
 
-        await page.GetByRole(AriaRole.Link, new() { Name = ConfirmLinkText }).ClickAsync();
+        var link = await UserMailbox.WaitForConfirmationLinkAsync(page, newEmail);
+        await page.GotoAsync(link);
         await SmokePageAssertions.ExpectPageAsync(page, ConfirmTitle, ConfirmHeading);
         await Assertions.Expect(page.GetByText(ConfirmedText)).ToBeVisibleAsync();
 
@@ -79,9 +78,10 @@ public sealed class SkiftEmailTests(PlaywrightAppFixture fixture)
 
         await ScreenshotRecorder.CaptureAsync(page, Chapter, Checklist, TestName, "Email");
 
-        await SubmitNewEmailAsync(page, RegisteredUserFlow.NewEmail());
+        var newEmail = RegisteredUserFlow.NewEmail();
+        await SubmitNewEmailAsync(page, newEmail);
         await Assertions.Expect(page.GetByText(ChangeSentText)).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = ConfirmLinkText })).ToBeVisibleAsync();
+        (await UserMailbox.WaitForConfirmationLinkAsync(page, newEmail)).Should().Contain("/Account/ConfirmEmailChange?");
 
         await ScreenshotRecorder.CaptureAsync(page, Chapter, Checklist, TestName, "EmailEfterSkift");
     }
@@ -90,25 +90,27 @@ public sealed class SkiftEmailTests(PlaywrightAppFixture fixture)
     public async Task SkiftEmail_UaendretEmail_ViserBeskedUdenBekraeftelseslink()
     {
         var (page, _) = await LoginNewUserOnEmailPageAsync();
+        var mailsBefore = UserMailbox.ConfirmationMailCount(page);
 
         // Feltet "Ny e-mail" er forudfyldt med den nuværende e-mail.
         await page.GetByRole(AriaRole.Button, new() { Name = "Skift e-mail", Exact = true }).ClickAsync();
 
         await Assertions.Expect(page.GetByText(UnchangedText)).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = ConfirmLinkText })).ToHaveCountAsync(0);
+        UserMailbox.ConfirmationMailCount(page).Should().Be(mailsBefore);
     }
 
     [Fact]
     public async Task SkiftEmail_UgyldigEmail_ViserValideringsfejlUdenBekraeftelseslink()
     {
         var (page, _) = await LoginNewUserOnEmailPageAsync();
+        var mailsBefore = UserMailbox.ConfirmationMailCount(page);
 
         await SubmitNewEmailAsync(page, "ikke-en-email");
 
         await Assertions.Expect(page.Locator("[data-valmsg-for='Input.NewEmail']"))
             .ToContainTextAsync("Angiv en gyldig e-mailadresse.");
         await Assertions.Expect(page.GetByText(ChangeSentText)).ToHaveCountAsync(0);
-        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = ConfirmLinkText })).ToHaveCountAsync(0);
+        UserMailbox.ConfirmationMailCount(page).Should().Be(mailsBefore);
     }
 
     [Fact]

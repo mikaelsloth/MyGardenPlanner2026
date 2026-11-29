@@ -21,7 +21,7 @@ Indeks til manual smoke tests i MyGardenPlanner2026.Tests.E2E. Kun det, der er v
   - `SmtpServer` (`TestSmtpServer`), `SecurityAlertRecipient`, `SecurityAlertSubject` (bruges af B2 og D2)
   - `ReAuthMaxAgeMinutes = 1`: sendes som `ReAuthenticationPolicy__MaxAgeMinutes` til E2E-appen (appsettings: 15)
   - `SmokeTestDataSeeder.SeedExtraUserAsync(connectionString, role, twoFactorEnabled)`: ny bruger (e2e-`<guid>`@test.dk). Uden rolle (null) har brugeren ingen rolle. Angives en rolle, skal den findes (oprettes af SeedAsync). Giver en test egen fejltæller/session uden at røre personas.
-  - Identity__ShowEmailLinks=true sendes til E2E-appen (links på RegisterConfirmation/Email vises kun med flaget, R2.1/R2.2)
+  - Email__Provider=Smtp sendes til E2E-appen: bekræftelsesmails går til SMTP-sinken. Sider oprettet via fixture.NewPageAsync knyttes til sinken (UserMailbox).
 - Skærmbilleder: `ScreenshotRecorder.CaptureAsync(page, kapitel, tjekliste, testnavn, komponent)`
   - Gemmer TestResults/Screenshots/`<kapitel>`/`<tjekliste>`/`<testnavn>`_`<komponent>`_`<bredde>`.png (fuld side).
   - CI uploader mappen som artefakt e2e-screenshots.
@@ -59,7 +59,7 @@ Smoke-brugere (`SmokeTestPersonas`, seedes af `SmokeTestDataSeeder`):
     - AttemptAsync(page, rootUri, user): ryd cookies, åbn login, send formularen (ingen 2FA) og returnér LoginAttemptResponse(Status, Body, RetryAfter) for POST’en (Body kun ved status ≥ 400). Bruges af H1. AttemptStatusAsync returnerer kun statussen (bruges af G2f). Til tests, hvor svaret kan være 429.
 - `PublicNavigation.ClickRegisterAsync(page)`: klikker "Opret bruger" i headeren, eller åbner NavDrawer, hvis linket er skjult.
 - `RegisteredUserFlow` (nye brugere via UI, adgangskode = `SmokeTestDataSeeder.SharedPassword`, e-mail e2e-`<guid>`@test.dk):
-  - `NewEmail()`, `RegisterAsync(page, email?)` (fra /Account/Register til RegisterConfirmation), `ConfirmAsync(page)` (følger bekræftelseslinket), `RegisterAndConfirmAsync(page, rootUri)`
+  - `NewEmail()`, `RegisterAsync(page, email?)` (fra /Account/Register til RegisterConfirmation), `ConfirmAsync(page)` læser linket i den nyeste bekræftelsesmail til e-mailen i RegisterConfirmation-URL'en (SMTP-sinken) og åbner det, `RegisterAndConfirmAsync(page, rootUri)`
 - `SmokeTestDataSeeder`: `LockOutUserAsync(connectionString, email)` (LockoutEnd +30 min), `GetUserIdAsync(connectionString, email)`.
 - `TwoFactorSetup` (bruger skal være logget ind uden 2FA):
   - `ReadSharedKeyAsync(page)`: læser `<kbd>`, giver Base32 med store bogstaver
@@ -73,7 +73,8 @@ Smoke-brugere (`SmokeTestPersonas`, seedes af `SmokeTestDataSeeder`):
 - `fixture.SmtpServer` (`TestSmtpServer`): SMTP-sink i testprocessen. `Messages`, `WaitForMessageAsync(predicate, timeout)`.
 - App-processen får `Smtp__Host=127.0.0.1`, `Smtp__Port=<sinkens port>`, `Smtp__EnableSsl=false`, tomme `Smtp__UserName/Password`, og `Smtp__AdminSecurityEmails__0` = `SecurityAlertRecipient` (eneste modtager).
 - `MimeText`: dekoder RFC 2047-headere og base64/quoted-printable (bruges af `TestSmtpServer`).
-- Mails til brugere (R10.7): `IUserEmailSender` (SmtpUserEmailSender) og Email:Provider (NoOp|Smtp). E2E-appen sættes eksplicit til `Email__Provider=NoOp` (PR 1A), indtil PR 1B flytter flowene til SMTP-sinken. Test uden browser: `SmtpUserEmailSenderTests` (Smtp/).
+- Mails til brugere (R10.7): IUserEmailSender (SmtpUserEmailSender), Email:Provider (NoOp|Smtp). E2E kører med Smtp. UserMailbox (Smtp/): WaitForConfirmationLinkAsync(page, email) (nyeste mail, HTML-dekodet link), ConfirmationMailCount(page), SinkFor(page). Test uden browser: SmtpUserEmailSenderTests (Smtp/).
+  - Bekræftelsesmails indeholder Bruger-ID i linket: find sikkerhedsalarmer på emne OG Bruger-ID.
 - `SecurityAlerts.CountPolicyChangedMails(mails, userId, policyName)`: antal "Sikkerhedspolicy ændret"-mails for brugeren og policyen (bekræfter hvert gem, når UI ikke har unik besked).
 - `SecurityAlerts.ExpectJitRequestedAsync/ExpectJitApprovedAsync(smtp, ...)`: venter på JIT-alarmen for ansøgerens Bruger-ID og kontrollerer felterne.
 
@@ -218,7 +219,7 @@ Smoke-brugere (`SmokeTestPersonas`, seedes af `SmokeTestDataSeeder`):
 ### Identity-sider
 - Manage-siderne ligger i ManageLayout (se 4.3).
 - Ingen log ud-knap i PublicLayout/ManageLayout: log ud i E2E = `page.Context.ClearCookiesAsync()`.
-- Email.razor RegisterConfirmation viser links til e-mailskift på siden, når EmailSender er IdentityNoOpEmailSender og Identity:ShowEmailLinks er true (E2E-fixturen sætter flaget). Uden det kan skiftet ikke bekræftes i E2E.
+- Bekræftelseslinks (registrering, e-mailskift, bekræft e-mail) sendes kun som mail; siderne viser aldrig links.
 - ConfirmEmailChange: forkert token eller ugyldigt Base64Url-format i code giver "Error: Der opstod en fejl ved skift af e-mail." (status 200).
 - ChangePassword: succes redirecter til samme side (`RedirectToCurrentPageWithStatus`) med "Din adgangskode er ændret.". Man forbliver logget ind (`RefreshSignInAsync`). Labels i markup og Display-navne er ens ("Nuværende adgangskode", "Ny adgangskode", "Bekræft ny adgangskode").
 - PersonalData: "Download" er en almindelig POST-formular (ikke enhanced) til /Account/Manage/DownloadPersonalData. Brug `page.RunAndWaitForDownloadAsync` og læs filen via `download.PathAsync()`. "Slet" er et link (`<a>`), ikke en knap.
@@ -301,7 +302,7 @@ Filer: Register.razor (+ .cs)
 ```
 /Account/RegisterConfirmation
 Titel: Bekræft registrering – MyGardenPlanner. h1: Bekræft registrering.
-Link "Klik her for at bekræfte din konto" vises kun med IdentityNoOpEmailSender og Identity:ShowEmailLinks = true (E2E-fixturen sætter flaget). Ukendt e-mail (flag til): status 404 og "Error: Kunne ikke finde bruger for den angivne e-mail.". Uden flaget (eller med anden sender) slås brugeren ikke op, og siden viser <p role="alert"> "Tjek venligst din e-mail for at bekræfte din konto." uanset om e-mailen findes. Flag-fra er kun dækket af bUnit.
+Viser altid <p role="alert"> "Tjek venligst din e-mail for at bekræfte din konto." Slår aldrig brugeren op. Bekræftelseslinket sendes kun som mail (E2E: UserMailbox).
 Filer: RegisterConfirmation.razor (+ .cs)
 ```
 ```
@@ -393,7 +394,6 @@ Filer: RenamePasskey.razor (+ .cs)
 Titel: Administrer e-mail – MyGardenPlanner. h3 "Administrer e-mail". Static SSR.
 Labels: "Ny e-mail" (Exact = true, forudfyldt med nuværende e-mail), deaktiveret felt "E-mail". Knap: "Skift e-mail".
 Besked: "Bekræftelseslink til skift af e-mail er sendt. Tjek din e-mail." (success), "Din e-mail er uændret." ved uændret e-mail.
-Link "Klik her for at bekræfte din nye e-mail" vises kun med IdentityNoOpEmailSender og Identity:ShowEmailLinks = true.
 Ugyldig e-mail: ValidationMessage (.validation-message) "Angiv en gyldig e-mailadresse.".
 Ubekræftet e-mail: knappen "Send bekræftelses-e-mail" giver "Bekræftelses-e-mail er sendt. Tjek din e-mail." og (samme betingelser) linket "Klik her for at bekræfte din e-mail". Ikke dækket af E2E: brugere med ubekræftet e-mail kan ikke logge ind (RequireConfirmedAccount), så kun bUnit dækker det.
 Filer: Email.razor (+ .cs)
@@ -728,7 +728,7 @@ Filer til Upload: AuditLogFilterBar, AdminAuditLogPage, AuditLogExportService, A
 ~~Filer til Upload: AccountDeletionService, DeletePersonalData, Garden-entiteterne~~
 
 ### R12 – Kontosletning: notifikation, overdragelse med accept, backup-import og fortrydelse
-- R10.7 (backlog) Rigtig IEmailSender: PR 1A leveret (IUserEmailSender, Email:Provider, danske skabeloner). Mangler: PR 1B (E2E via SMTP-sinken, fjern ShowLinks) og notifikationsmail til ny ejer (PR 2).
+- R10.7 (backlog) Rigtig IEmailSender: PR 1A leveret (IUserEmailSender, Email:Provider, danske skabeloner). PR 1B leveret: E2E via SMTP-sinken, fjern ShowLinks. Mangler: notifikationsmail til ny ejer (PR 2).
 - R10.8 (backlog) Overdragelse med modtagerens accept og betaling af eventuel forskel (i dag hæves kun Category til Administrator uden nyt entitlement).
 - R10.9 (backlog) Backup-filen (R10.2) bundet til en anden e-mail end den oprindelige (intet sikkert design endnu).
 - R10.10 (backlog) Fortrydelse af hele kontosletningen i 30 dage (deaktivering af Identity-brugeren i stedet for sletning).

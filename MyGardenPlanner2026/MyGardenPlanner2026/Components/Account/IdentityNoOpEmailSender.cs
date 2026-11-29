@@ -4,7 +4,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using MyGardenPlanner2026.Core.Entities;
 
-// Når en rigtig IEmailSender er på plads: fjern EmailLinkDisplayOptions samt ShowLinks-grenene i RegisterConfirmation og Manage/Email.
+// Bruges kun, når Email:Provider = NoOp (sender ingen mails). Sider viser aldrig bekræftelseslinks;
+// rigtige mails sendes af IdentityEmailSender (Email:Provider = Smtp).
 internal sealed class IdentityNoOpEmailSender : IEmailSender<ApplicationUser>
 {
     private readonly NoOpEmailSender emailSender = new(); // change to IEmailSender emailSender later

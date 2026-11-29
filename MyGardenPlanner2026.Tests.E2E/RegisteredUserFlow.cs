@@ -1,6 +1,8 @@
 ﻿namespace MyGardenPlanner2026.Tests.E2E;
 
 using Microsoft.Playwright;
+using MyGardenPlanner2026.Tests.E2E.Smtp;
+using System.Web;
 
 /// <summary>
 /// Opretter og bekræfter en ny bruger via UI (Register → RegisterConfirmation → ConfirmEmail).
@@ -9,7 +11,6 @@ using Microsoft.Playwright;
 /// </summary>
 public static class RegisteredUserFlow
 {
-    private const string ConfirmationLinkText = "Klik her for at bekræfte din konto";
     private const string ConfirmedText = "Tak, fordi du bekræftede din e-mail.";
 
     public static string NewEmail() => $"e2e-{Guid.NewGuid():N}@test.dk";
@@ -49,9 +50,18 @@ public static class RegisteredUserFlow
     }
 
     /// <summary>Følger bekræftelseslinket på RegisterConfirmation og verificerer, at kontoen er bekræftet.</summary>
+    /// <summary>
+    /// Åbner bekræftelseslinket fra den nyeste mail til adressen i RegisterConfirmation-URL'en (SMTP-sinken)
+    /// og verificerer, at kontoen er bekræftet. Siden skal være /Account/RegisterConfirmation?email=...
+    /// </summary>
     public static async Task ConfirmAsync(IPage page)
     {
-        await page.GetByRole(AriaRole.Link, new() { Name = ConfirmationLinkText }).ClickAsync();
+        var email = HttpUtility.ParseQueryString(new Uri(page.Url).Query)["email"]
+            ?? throw new InvalidOperationException(
+                $"URL'en har ingen email-parameter: '{page.Url}'. ConfirmAsync kræver RegisterConfirmation.");
+
+        var link = await UserMailbox.WaitForConfirmationLinkAsync(page, email);
+        await page.GotoAsync(link);
         await Assertions.Expect(page.GetByText(ConfirmedText)).ToBeVisibleAsync();
     }
 

@@ -2,9 +2,7 @@
 
 @using Microsoft.AspNetCore.Identity
 @using MyGardenPlanner2026.Core.Entities;
-@using Microsoft.Extensions.Options
 
-@inject IOptions<EmailLinkDisplayOptions> EmailLinkOptions
 @inject UserManager<ApplicationUser> UserManager
 @inject IEmailSender<ApplicationUser> EmailSender
 @inject NavigationManager NavigationManager
@@ -15,20 +13,6 @@
 <h3>Administrer e-mail</h3>
 
 <StatusMessage Message="@message" />
-@if (emailChangeConfirmationLink is not null)
-{
-    <p>
-        Appen har endnu ingen rigtig e-mailudbyder. Normalt ville dette blive sendt på e-mail:
-        <a href="@emailChangeConfirmationLink">Klik her for at bekræfte din nye e-mail</a>
-    </p>
-}
-@if (verificationLink is not null)
-{
-    <p>
-        Appen har endnu ingen rigtig e-mailudbyder. Normalt ville dette blive sendt på e-mail:
-        <a href="@verificationLink">Klik her for at bekræfte din e-mail</a>
-    </p>
-}
 <div class="row">
     <div class="col-xl-6">
         <form @onsubmit="OnSendEmailVerificationAsync" @formname="send-verification" id="send-verification-form" method="post">

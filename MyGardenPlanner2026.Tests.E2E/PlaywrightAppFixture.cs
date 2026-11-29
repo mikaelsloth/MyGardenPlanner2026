@@ -103,7 +103,9 @@ public sealed class PlaywrightAppFixture : IAsyncLifetime
         await _contexts.ReleaseIfNewTestAsync();
         var context = await Browser.NewContextAsync();
         _contexts.Add(context);
-        return await context.NewPageAsync();
+        var page = await context.NewPageAsync();
+        UserMailbox.Attach(page, SmtpServer);
+        return page;
     }
 
     /// <summary>Åbner en ny side med viewport fra <see cref="Screenshots.Viewports"/>.</summary>
@@ -116,7 +118,9 @@ public sealed class PlaywrightAppFixture : IAsyncLifetime
             ViewportSize = Screenshots.Viewports.For(viewportWidth),
         });
         _contexts.Add(context);
-        return await context.NewPageAsync();
+        var page = await context.NewPageAsync();
+        UserMailbox.Attach(page, SmtpServer);
+        return page;
     }
 
     public Task<SmokeTestUser> SeedExtraUserAsync(string? role = null, bool twoFactorEnabled = true) =>
@@ -175,11 +179,8 @@ public sealed class PlaywrightAppFixture : IAsyncLifetime
         startInfo.EnvironmentVariables["ConnectionStrings__SqlExpressConnection"] = appConnectionString;
         startInfo.EnvironmentVariables["ConnectionStrings__AdminSqlExpressConnection"] = adminConnectionString;
 
-        // Links (RegisterConfirmation/Email) vises kun med dette flag (R2.1/R2.2). E2E bygger på dem.
-        startInfo.EnvironmentVariables["Identity__ShowEmailLinks"] = "true";
-
-        // PR 1A: E2E bruger stadig NoOp-afsenderen og links på siden. Overstyrer user-secrets.
-        startInfo.EnvironmentVariables["Email__Provider"] = "NoOp";
+        // Mails til brugere sendes via SMTP til TestSmtpServer (se Smtp__*-linjerne nedenfor). Overstyrer user-secrets.
+        startInfo.EnvironmentVariables["Email__Provider"] = "Smtp";
 
         // Neutraliserer Program.cs' #if DEBUG SeedSmokeTestUsersAsync(): uden dette
         // overskriver appens egen (evt. user-secrets-konfigurerede) smoke-test-seeder

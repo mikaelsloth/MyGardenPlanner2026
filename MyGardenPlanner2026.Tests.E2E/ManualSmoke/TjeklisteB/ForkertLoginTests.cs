@@ -49,13 +49,15 @@ public sealed partial class ForkertLoginTests(PlaywrightAppFixture fixture)
             if (attempt < WrongAttempts)
             {
                 fixture.SmtpServer.Messages.Should().NotContain(
-                    m => m.Body.Contains(userId, StringComparison.Ordinal),
+                    m => m.Subject == PlaywrightAppFixture.SecurityAlertSubject
+                        && m.Body.Contains(userId, StringComparison.Ordinal),
                     "forsøg {0} ligger under tærsklen for sikkerhedsalarm", attempt);
             }
         }
 
         var alert = await fixture.SmtpServer.WaitForMessageAsync(
-            m => m.Body.Contains(userId, StringComparison.Ordinal));
+            m => m.Subject == PlaywrightAppFixture.SecurityAlertSubject
+                && m.Body.Contains(userId, StringComparison.Ordinal));
 
         alert.Recipients.Should().Equal(PlaywrightAppFixture.SecurityAlertRecipient);
         alert.Subject.Should().Be(PlaywrightAppFixture.SecurityAlertSubject);

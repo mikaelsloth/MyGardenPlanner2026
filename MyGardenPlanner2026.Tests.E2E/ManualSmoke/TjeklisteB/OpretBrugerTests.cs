@@ -3,11 +3,12 @@
 using FluentAssertions;
 using Microsoft.Playwright;
 using MyGardenPlanner2026.Tests.E2E.Screenshots;
+using MyGardenPlanner2026.Tests.E2E.Smtp;
 using System.Text.RegularExpressions;
 
 /// <summary>
 /// Tjekliste B1: opret bruger. Fra forsiden via headerens "Opret bruger" til /Account/Register,
-/// derefter /Account/RegisterConfirmation med bekræftelseslinket (no-op sender). Alle faste
+/// derefter /Account/RegisterConfirmation (neutral besked); bekræftelseslinket læses fra SMTP-sinken. Alle faste
 /// viewports. Skærmbilleder: Oprettelse_Register_&lt;bredde&gt; og Oprettelse_RegisterConfirmation_&lt;bredde&gt;.
 /// </summary>
 [Collection(PlaywrightAppCollection.Name)]
@@ -51,12 +52,12 @@ public sealed partial class OpretBrugerTests(PlaywrightAppFixture fixture)
         await SmokePageAssertions.ExpectPageAsync(page, "Opret bruger – MyGardenPlanner", "Opret bruger");
         await ScreenshotRecorder.CaptureAsync(page, Chapter, Checklist, TestName, "Register");
 
-        await RegisteredUserFlow.RegisterAsync(page);
+        var user = await RegisteredUserFlow.RegisterAsync(page);
 
         await Assertions.Expect(page).ToHaveURLAsync(RegisterConfirmationUrl);
         await SmokePageAssertions.ExpectPageAsync(page, "Bekræft registrering – MyGardenPlanner", "Bekræft registrering");
-        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Klik her for at bekræfte din konto" }))
-            .ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByText("Tjek venligst din e-mail for at bekræfte din konto.")).ToBeVisibleAsync();
+        (await UserMailbox.WaitForConfirmationLinkAsync(page, user.Email)).Should().Contain("/Account/ConfirmEmail?");
         await ScreenshotRecorder.CaptureAsync(page, Chapter, Checklist, TestName, "RegisterConfirmation");
 
         pageErrors.Should().BeEmpty();

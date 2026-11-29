@@ -4,12 +4,11 @@ using Bunit;
 using FluentAssertions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
-using MyGardenPlanner2026.Components.Account;
 using MyGardenPlanner2026.Components.Account.Pages.Manage;
 using MyGardenPlanner2026.Core.Entities;
 using MyGardenPlanner2026.Tests.UI;
 using NSubstitute;
+using System.Net;
 using System.Security.Claims;
 using Xunit;
 
@@ -22,158 +21,71 @@ public class EmailTests : BunitContext
     private const string EncodedToken = "dG9rZW4";
 
     private const string ChangeEmailForm = "form:not(#send-verification-form)";
-    private const string ConfirmationLink = "a[href*='ConfirmEmailChange']";
-    private const string SentMessage = "Bekræftelseslink til skift af e-mail er sendt. Tjek din e-mail.";
-    private const string VerificationLink = "a[href*='Account/ConfirmEmail?']";
-    private const string VerificationSentMessage = "Bekræftelses-e-mail er sendt. Tjek din e-mail.";
     private const string SendVerificationForm = "#send-verification-form";
-
-    private void RegisterEmailLinkOptions(bool showEmailLinks) =>
-        Services.AddSingleton(Options.Create(new EmailLinkDisplayOptions { ShowEmailLinks = showEmailLinks }));
+    private const string AnyConfirmationLink = "a[href*='ConfirmEmail']";
+    private const string SentMessage = "Bekræftelseslink til skift af e-mail er sendt. Tjek din e-mail.";
+    private const string VerificationSentMessage = "Bekræftelses-e-mail er sendt. Tjek din e-mail.";
 
     [Fact]
-    public async Task OnValidSubmitAsync_NoOpEmailSender_ShowsConfirmationLinkWithCallbackUrl()
+    public async Task OnValidSubmitAsync_SendsConfirmationLinkToNewEmailWithoutShowingIt()
     {
-        var (userManager, _) = CreateUserManagerWithUser();
-        RegisterEmailLinkOptions(showEmailLinks: true);
-        Services.AddSingleton(userManager);
-        Services.AddSingleton<IEmailSender<ApplicationUser>>(new IdentityNoOpEmailSender());
-        this.UseIdentityRedirectManager();
+        var (_, emailSender) = Arrange();
 
         var cut = this.RenderWithHttpContext<Email>();
         await cut.Find("#Input\\.NewEmail").ChangeAsync(NewEmail);
         await cut.Find(ChangeEmailForm).SubmitAsync();
 
         cut.Markup.Should().Contain(SentMessage);
-
-        var link = cut.Find(ConfirmationLink);
-        link.TextContent.Should().Contain("Klik her for at bekræfte din nye e-mail");
-
-        var href = link.GetAttribute("href");
-        href.Should().Contain("Account/ConfirmEmailChange");
-        href.Should().Contain("userId=user-1");
-        href.Should().Contain($"email={Uri.EscapeDataString(NewEmail)}");
-        href.Should().Contain($"code={EncodedToken}");
-    }
-
-    [Fact]
-    public async Task OnValidSubmitAsync_OtherEmailSender_SendsLinkWithoutShowingItOnPage()
-    {
-        var (userManager, _) = CreateUserManagerWithUser();
-        RegisterEmailLinkOptions(showEmailLinks: true);
-        var emailSender = Substitute.For<IEmailSender<ApplicationUser>>();
-        Services.AddSingleton(userManager);
-        Services.AddSingleton(emailSender);
-        this.UseIdentityRedirectManager();
-
-        var cut = this.RenderWithHttpContext<Email>();
-        await cut.Find("#Input\\.NewEmail").ChangeAsync(NewEmail);
-        await cut.Find(ChangeEmailForm).SubmitAsync();
-
-        cut.Markup.Should().Contain(SentMessage);
-        cut.FindAll(ConfirmationLink).Should().BeEmpty();
-        await emailSender.Received().SendConfirmationLinkAsync(
+        cut.FindAll(AnyConfirmationLink).Should().BeEmpty();
+        await emailSender.Received(1).SendConfirmationLinkAsync(
             Arg.Is<ApplicationUser>(u => u.Id == "user-1"),
             Arg.Is<string>(e => e == NewEmail),
-            Arg.Any<string>());
+            Arg.Is<string>(l => LinkHasParts(l, "Account/ConfirmEmailChange", $"email={Uri.EscapeDataString(NewEmail)}")));
     }
 
     [Fact]
-    public async Task OnValidSubmitAsync_UnchangedEmail_ShowsUnchangedMessageWithoutLinkOrToken()
+    public async Task OnValidSubmitAsync_UnchangedEmail_ShowsUnchangedMessageAndSendsNothing()
     {
-        var (userManager, _) = CreateUserManagerWithUser();
-        RegisterEmailLinkOptions(showEmailLinks: true);
-        Services.AddSingleton(userManager);
-        Services.AddSingleton<IEmailSender<ApplicationUser>>(new IdentityNoOpEmailSender());
-        this.UseIdentityRedirectManager();
+        var (userManager, emailSender) = Arrange();
 
         var cut = this.RenderWithHttpContext<Email>();
 
-        // Feltet "New email" er forudfyldt med den nuværende e-mail.
+        // Feltet "Ny e-mail" er forudfyldt med den nuværende e-mail.
         await cut.Find(ChangeEmailForm).SubmitAsync();
 
         cut.Markup.Should().Contain("Din e-mail er uændret.");
-        cut.FindAll(ConfirmationLink).Should().BeEmpty();
         await userManager.DidNotReceive().GenerateChangeEmailTokenAsync(
             Arg.Any<ApplicationUser>(), Arg.Any<string>());
+        await emailSender.DidNotReceive().SendConfirmationLinkAsync(
+            Arg.Any<ApplicationUser>(), Arg.Any<string>(), Arg.Any<string>());
     }
 
     [Fact]
-    public async Task OnValidSubmitAsync_NoOpEmailSenderFlagOff_DoesNotShowConfirmationLink()
+    public async Task OnSendEmailVerificationAsync_SendsVerificationLinkToCurrentEmailWithoutShowingIt()
     {
-        var (userManager, _) = CreateUserManagerWithUser();
-        RegisterEmailLinkOptions(showEmailLinks: false);
-        Services.AddSingleton(userManager);
-        Services.AddSingleton<IEmailSender<ApplicationUser>>(new IdentityNoOpEmailSender());
-        this.UseIdentityRedirectManager();
-
-        var cut = this.RenderWithHttpContext<Email>();
-        await cut.Find("#Input\\.NewEmail").ChangeAsync(NewEmail);
-        await cut.Find(ChangeEmailForm).SubmitAsync();
-
-        cut.Markup.Should().Contain(SentMessage);
-        cut.FindAll(ConfirmationLink).Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task OnSendEmailVerificationAsync_NoOpEmailSenderFlagOn_ShowsVerificationLink()
-    {
-        var (userManager, _) = CreateUserManagerWithUser(emailConfirmed: false);
-        RegisterEmailLinkOptions(showEmailLinks: true);
-        Services.AddSingleton(userManager);
-        Services.AddSingleton<IEmailSender<ApplicationUser>>(new IdentityNoOpEmailSender());
-        this.UseIdentityRedirectManager();
+        var (_, emailSender) = Arrange(emailConfirmed: false);
 
         var cut = this.RenderWithHttpContext<Email>();
         await cut.Find(SendVerificationForm).SubmitAsync();
 
         cut.Markup.Should().Contain(VerificationSentMessage);
-        var link = cut.Find(VerificationLink);
-        link.TextContent.Should().Contain("Klik her for at bekræfte din e-mail");
-
-        var href = link.GetAttribute("href");
-        href.Should().Contain("userId=user-1");
-        href.Should().Contain($"code={EncodedToken}");
-        href.Should().NotContain("ConfirmEmailChange");
-    }
-
-    [Fact]
-    public async Task OnSendEmailVerificationAsync_NoOpEmailSenderFlagOff_DoesNotShowVerificationLink()
-    {
-        var (userManager, _) = CreateUserManagerWithUser(emailConfirmed: false);
-        RegisterEmailLinkOptions(showEmailLinks: false);
-        Services.AddSingleton(userManager);
-        Services.AddSingleton<IEmailSender<ApplicationUser>>(new IdentityNoOpEmailSender());
-        this.UseIdentityRedirectManager();
-
-        var cut = this.RenderWithHttpContext<Email>();
-        await cut.Find(SendVerificationForm).SubmitAsync();
-
-        cut.Markup.Should().Contain(VerificationSentMessage);
-        cut.FindAll(VerificationLink).Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task OnSendEmailVerificationAsync_OtherEmailSenderFlagOn_SendsLinkWithoutShowingIt()
-    {
-        var (userManager, _) = CreateUserManagerWithUser(emailConfirmed: false);
-        var emailSender = Substitute.For<IEmailSender<ApplicationUser>>();
-        RegisterEmailLinkOptions(showEmailLinks: true);
-        Services.AddSingleton(userManager);
-        Services.AddSingleton(emailSender);
-        this.UseIdentityRedirectManager();
-
-        var cut = this.RenderWithHttpContext<Email>();
-        await cut.Find(SendVerificationForm).SubmitAsync();
-
-        cut.FindAll(VerificationLink).Should().BeEmpty();
-        await emailSender.Received().SendConfirmationLinkAsync(
+        cut.FindAll(AnyConfirmationLink).Should().BeEmpty();
+        await emailSender.Received(1).SendConfirmationLinkAsync(
             Arg.Is<ApplicationUser>(u => u.Id == "user-1"),
             Arg.Is<string>(e => e == CurrentEmail),
-            Arg.Any<string>());
+            Arg.Is<string>(l => LinkHasParts(l, "Account/ConfirmEmail?") && !WebUtility.HtmlDecode(l).Contains("ConfirmEmailChange")));
     }
 
-    private static (UserManager<ApplicationUser> UserManager, ApplicationUser User) CreateUserManagerWithUser(
+    // Linket sendes HTML-encodet (HtmlEncoder), så det dekodes før sammenligning.
+    private static bool LinkHasParts(string encodedLink, params string[] parts)
+    {
+        var link = WebUtility.HtmlDecode(encodedLink);
+        return link.Contains("userId=user-1")
+            && link.Contains($"code={EncodedToken}")
+            && parts.All(link.Contains);
+    }
+
+    private (UserManager<ApplicationUser> UserManager, IEmailSender<ApplicationUser> EmailSender) Arrange(
         bool emailConfirmed = true)
     {
         var user = new ApplicationUser { Id = "user-1" };
@@ -186,6 +98,11 @@ public class EmailTests : BunitContext
         userManager.GenerateChangeEmailTokenAsync(user, NewEmail).Returns(Task.FromResult("token"));
         userManager.GenerateEmailConfirmationTokenAsync(user).Returns(Task.FromResult("token"));
 
-        return (userManager, user);
+        var emailSender = Substitute.For<IEmailSender<ApplicationUser>>();
+        Services.AddSingleton(userManager);
+        Services.AddSingleton(emailSender);
+        this.UseIdentityRedirectManager();
+
+        return (userManager, emailSender);
     }
 }

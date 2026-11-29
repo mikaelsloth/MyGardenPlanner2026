@@ -1,30 +1,9 @@
 ﻿@page "/Account/RegisterConfirmation"
 
-@using Microsoft.AspNetCore.Identity
-@using MyGardenPlanner2026.Core.Entities;
-@using Microsoft.Extensions.Options
-
-@inject IOptions<EmailLinkDisplayOptions> EmailLinkOptions
-@inject UserManager<ApplicationUser> UserManager
-@inject IEmailSender<ApplicationUser> EmailSender
-@inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 
 <PageTitle>Bekræft registrering – MyGardenPlanner</PageTitle>
 
 <AuthPageShell Title="Bekræft registrering">
-    <StatusMessage Message="@statusMessage" />
-
-    @if (emailConfirmationLink is not null)
-    {
-        <p>
-            Denne app har ikke en rigtig e-mailudbyder konfigureret endnu, se
-            <a href="https://aka.ms/aspaccountconf">denne dokumentation</a> for opsætning.
-            Normalt ville dette blive sendt via e-mail: <a href="@emailConfirmationLink">Klik her for at bekræfte din konto</a>
-        </p>
-    }
-    else
-    {
-        <p role="alert">Tjek venligst din e-mail for at bekræfte din konto.</p>
-    }
+    <p role="alert">Tjek venligst din e-mail for at bekræfte din konto.</p>
 </AuthPageShell>

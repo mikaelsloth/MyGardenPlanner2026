@@ -39,6 +39,11 @@ public sealed class KontosletningHaverTests(PlaywrightAppFixture fixture)
         await SubmitAsync(page, owner);
         await ExpectLandingPageAsync(page);
 
+        // R10.7: den nye ejer får en notifikation med havens navn og den tidligere ejers e-mail.
+        var mail = await fixture.SmtpServer.WaitForMessageAsync(m => m.Recipients.Contains(recipient.Email));
+        mail.Subject.Should().Be("Du er blevet ejer af en have – MyGardenPlanner");
+        mail.Body.Should().Contain(garden.Name).And.Contain(owner.Email);
+
         (await GardenTestData.FindGardenAsync(ConnectionString, garden.Id))!.IsDeleted.Should().BeFalse();
 
         // Modtageren er ejer og Administrator; niveauet er uændret. Ejerens rækker er væk, og der er intet nyt entitlement.
@@ -98,6 +103,9 @@ public sealed class KontosletningHaverTests(PlaywrightAppFixture fixture)
         await ChooseDeleteForAllAsync(page, 0, garden.Name);
         await SubmitAsync(page, owner);
         await ExpectLandingPageAsync(page);
+
+        // Ingen overdragelse: det øvrige medlem får ingen notifikation.
+        fixture.SmtpServer.Messages.Should().NotContain(m => m.Recipients.Contains(other.Email));
 
         var found = await GardenTestData.FindGardenAsync(ConnectionString, garden.Id);
         found.Should().NotBeNull();

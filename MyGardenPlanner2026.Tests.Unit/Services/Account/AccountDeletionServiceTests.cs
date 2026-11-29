@@ -58,7 +58,7 @@ public sealed class AccountDeletionServiceTests : IDisposable
 
         return new AccountDeletionService(
             new TestFactory(_options), _tracker, _adminScrubber, _currentUser, restoreOptions, new FixedTimeProvider(Now),
-            NullLogger<AccountDeletionService>.Instance);
+            Substitute.For<IOwnershipTransferNotifier>(), NullLogger<AccountDeletionService>.Instance);
     }
 
     private async Task<List<AuditLog>> GetAuditAsync()

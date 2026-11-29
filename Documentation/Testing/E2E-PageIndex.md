@@ -425,9 +425,9 @@ Tests: ManualSmoke/TjeklisteC/BackupDownloadTests (format, ikke signatur).
 Tests: ManualSmoke/TjeklisteC/KontosletningHaverTests (overdragelse, slet for alle, fejl, flere haver, flere ejere).
 Er brugeren eneste ejer i haver med andre medlemmer, vises pr. have en fieldset (legend = havens navn) med select #garden-choice-<n> ("Vælg…", "Overdrag ejerskab til <e-mail> (<kategori>, <niveau>)", "Slet haven for alle medlemmer"; n = 0, 1, …), felt #garden-confirm-<n> (havens navn, kun ved sletning for alle) og et skjult felt Input.Gardens[n].GardenId.
 Forkert password: "Error: Adgangskoden er forkert.". Mangler valg: "Error: Vælg, hvad der skal ske med haven '<navn>'.". Forkert navn ved sletning for alle (trimmet, versalfølsomt ikke): "Error: Skriv havens navn '<navn>' for at bekræfte, at haven slettes for alle medlemmer.". Service afviser stadig (fx ugyldig modtager): "Error: Du er eneste ejer af haver, der deles med andre medlemmer: <haver>. Ejerskabet skal overdrages, før din konto kan slettes." Fejlet DeleteAsync: "Error: Din konto kunne ikke slettes. Prøv igen."
-  Overdragelse: modtageren får IsOwner og hæves til Administrator (Layer uændret, intet nyt entitlement). Sletning for alle: haven soft-slettes i GardenRestore:RetentionDays, andre medlemmers adgang slettes fysisk.
+  Overdragelse: modtageren får IsOwner og hæves til Administrator (Layer uændret, intet nyt entitlement). Modtageren får en mail (emne "Du er blevet ejer af en have – MyGardenPlanner") med havens navn og den tidligere ejers e-mail (R10.7); mailen sendes efter commit, og en mailfejl logges (EventId 1175, 1178) uden at påvirke sletningen. Sletning for alle: haven soft-slettes i GardenRestore:RetentionDays, andre medlemmers adgang slettes fysisk.
   Succes: data og konto slettes, bruger logges ud, redirect til forsiden. Haver, hvor brugeren er eneste medlem, bevares soft-slettet i GardenRestore:RetentionDays (standard 30) og kan gendannes ved registrering med samme e-mail (R10.1b; UI i R10.1d).
-Filer: DeletePersonalData.razor (+ .cs), AccountDeletionService.cs, IAccountDeletionService.cs, GardenRestoreService.cs, AccountBackupService.cs, IAccountBackupService.cs, PersonalDataExporter.cs
+Filer: DeletePersonalData.razor (+ .cs), AccountDeletionService.cs, IAccountDeletionService.cs, GardenRestoreService.cs, AccountBackupService.cs, IAccountBackupService.cs, PersonalDataExporter.cs, OwnershipTransferNotifier.cs
 ```
 
 ### 4.4 Admin
@@ -728,7 +728,7 @@ Filer til Upload: AuditLogFilterBar, AdminAuditLogPage, AuditLogExportService, A
 ~~Filer til Upload: AccountDeletionService, DeletePersonalData, Garden-entiteterne~~
 
 ### R12 – Kontosletning: notifikation, overdragelse med accept, backup-import og fortrydelse
-- R10.7 (backlog) Rigtig IEmailSender: PR 1A leveret (IUserEmailSender, Email:Provider, danske skabeloner). PR 1B leveret: E2E via SMTP-sinken, fjern ShowLinks. Mangler: notifikationsmail til ny ejer (PR 2).
+~~- R10.7 (backlog) Rigtig IEmailSender: PR 1A leveret (IUserEmailSender, Email:Provider, danske skabeloner). PR 1B leveret: E2E via SMTP-sinken, fjern ShowLinks. Mangler: notifikationsmail til ny ejer (PR 2).~~
 - R10.8 (backlog) Overdragelse med modtagerens accept og betaling af eventuel forskel (i dag hæves kun Category til Administrator uden nyt entitlement).
 - R10.9 (backlog) Backup-filen (R10.2) bundet til en anden e-mail end den oprindelige (intet sikkert design endnu).
 - R10.10 (backlog) Fortrydelse af hele kontosletningen i 30 dage (deaktivering af Identity-brugeren i stedet for sletning).

@@ -559,7 +559,7 @@ public sealed class OnboardingServiceRestoreTests : IDisposable
         restoreOptions.CurrentValue.Returns(new GardenRestoreOptions { RetentionDays = 30 });
         var deletion = new AccountDeletionService(
             new TestFactory(_options), Substitute.For<IReAuthFailureTracker>(), Substitute.For<IAdminSoftDeleteActorScrubber>(), _currentUser, restoreOptions,
-            new FixedTimeProvider(Now), NullLogger<AccountDeletionService>.Instance);
+            new FixedTimeProvider(Now), Substitute.For<IOwnershipTransferNotifier>(), NullLogger<AccountDeletionService>.Instance);
         var restoreService = new GardenRestoreService(new TestFactory(_options), new FixedTimeProvider(Now));
 
         await deletion.DeleteUserDataAsync(FormerUserId, OwnerEmail, Ct);

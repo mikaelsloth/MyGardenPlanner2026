@@ -48,4 +48,35 @@ public sealed class EmailTemplatesTests
         reset.Should().Throw<ArgumentException>();
         code.Should().Throw<ArgumentException>();
     }
+
+    [Fact]
+    public void OwnershipTransferred_UsesGenericSubjectAndEncodesValues()
+    {
+        var content = EmailTemplates.OwnershipTransferred("Min <have>", "tidligere@example.dk");
+
+        content.Subject.Should().Be("Du er blevet ejer af en have – MyGardenPlanner");
+        content.HtmlBody.Should().Contain("Min &lt;have&gt;");
+        content.HtmlBody.Should().NotContain("Min <have>");
+        content.HtmlBody.Should().Contain("tidligere@example.dk");
+    }
+
+    [Fact]
+    public void OwnershipTransferred_WithoutFormerEmail_UsesGenericWording()
+    {
+        var content = EmailTemplates.OwnershipTransferred("Rosenhaven", null);
+
+        content.HtmlBody.Should().Contain("Den tidligere ejer");
+        content.HtmlBody.Should().Contain("Rosenhaven");
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void OwnershipTransferred_RejectsBlankGardenName(string? gardenName)
+    {
+        var act = () => EmailTemplates.OwnershipTransferred(gardenName!, "a@b.dk");
+
+        act.Should().Throw<ArgumentException>();
+    }
 }

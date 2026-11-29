@@ -48,6 +48,25 @@ public static class EmailTemplates
             "Hvis du ikke selv har bedt om dette, kan du ignorere denne mail.");
     }
 
+    public static EmailContent OwnershipTransferred(string gardenName, string? formerOwnerEmail)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(gardenName);
+
+        // Havenavnet står bevidst ikke i emnet: det er brugerstyret og må ikke havne i en mailheader.
+        var former = string.IsNullOrWhiteSpace(formerOwnerEmail)
+            ? "Den tidligere ejer"
+            : WebUtility.HtmlEncode(formerOwnerEmail);
+
+        return Build(
+            "Du er blevet ejer af en have – MyGardenPlanner",
+            "Du er blevet ejer af en have",
+            $"{former} har slettet sin konto og overdraget ejerskabet af haven <strong>{WebUtility.HtmlEncode(gardenName)}</strong> til dig. "
+                + "Du er nu ejer af haven og har fået administratoradgang.",
+            link: null,
+            linkText: null,
+            "Log ind på MyGardenPlanner for at se haven.");
+    }
+
     private static EmailContent Build(
         string subject, string heading, string introHtml, string? link, string? linkText, string footer)
     {

@@ -8,6 +8,7 @@ using Microsoft.Extensions.Options;
 using MyGardenPlanner2026.Core.Contracts.Account;
 using MyGardenPlanner2026.Core.Contracts.Admin;
 using MyGardenPlanner2026.Core.Contracts.Common;
+using MyGardenPlanner2026.Core.Entities;
 using MyGardenPlanner2026.Core.Entities.Admin;
 using MyGardenPlanner2026.Core.Entities.Common;
 using MyGardenPlanner2026.Core.Entities.Gardens;
@@ -32,6 +33,7 @@ public sealed class AccountDeletionServiceTests : IDisposable
     private readonly IAdminSoftDeleteActorScrubber _adminScrubber = Substitute.For<IAdminSoftDeleteActorScrubber>();
     private static readonly CurrentUserInfo Actor = new(UserId, UserEmail, "10.0.0.1");
     private readonly ICurrentUserAccessor _currentUser = Substitute.For<ICurrentUserAccessor>();
+    private readonly IOwnershipTransferNotifier _notifier = Substitute.For<IOwnershipTransferNotifier>();
     private static readonly DateTimeOffset Now = new(2026, 11, 20, 12, 0, 0, TimeSpan.Zero);
 
     private readonly AccountDeletionService _sut;
@@ -58,7 +60,7 @@ public sealed class AccountDeletionServiceTests : IDisposable
 
         return new AccountDeletionService(
             new TestFactory(_options), _tracker, _adminScrubber, _currentUser, restoreOptions, new FixedTimeProvider(Now),
-            Substitute.For<IOwnershipTransferNotifier>(), NullLogger<AccountDeletionService>.Instance);
+                _notifier, NullLogger<AccountDeletionService>.Instance);
     }
 
     private async Task<List<AuditLog>> GetAuditAsync()
@@ -129,6 +131,29 @@ public sealed class AccountDeletionServiceTests : IDisposable
             LastFilterJson = "{\"UserEmail\":\"admin@example.dk\"}"
         });
         await context.SaveChangesAsync(Ct);
+    }
+
+    private async Task SeedUserAsync(string userId, string? email)
+    {
+        await using var context = new PlannerDbContext(_options);
+        context.Users.Add(new ApplicationUser
+        {
+            Id = userId,
+            UserName = userId,
+            NormalizedUserName = userId.ToUpperInvariant(),
+            Email = email
+        });
+        await context.SaveChangesAsync(Ct);
+    }
+
+    /// <summary>Opsnapper de notifikationer, servicen sender til notifieren.</summary>
+    private List<OwnershipTransferNotice> CaptureNotices()
+    {
+        var captured = new List<OwnershipTransferNotice>();
+        _ = _notifier.NotifyAsync(
+            Arg.Do<IReadOnlyList<OwnershipTransferNotice>>(captured.AddRange),
+            Arg.Any<CancellationToken>());
+        return captured;
     }
 
     private async Task<int> CountViewerPreferencesAsync(string userId)
@@ -1003,5 +1028,134 @@ public sealed class AccountDeletionServiceTests : IDisposable
         result.IsBlocked.Should().BeTrue();
         (await FindGardenAsync(stamped.Id))!.DeletedByEmail.Should().Be(UserEmail);
         await _adminScrubber.DidNotReceive().ClearActorEmailAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+    }
+
+    // ---------- R10.7: notifikation af ny ejer ----------
+
+    [Fact]
+    public async Task DeleteUserDataAsync_Transfer_NotifiesNewOwnerWithGardenNameAndFormerOwnersEmail()
+    {
+        var garden = await SeedGardenWithRolesAsync("Overdrages",
+            (UserId, true, GardenAccessLevel.Planlaegger, AccessCategory.Administrator),
+            (OtherUserId, false, GardenAccessLevel.BedDesigner, AccessCategory.Editor));
+        await SeedUserAsync(OtherUserId, "ny.ejer@example.dk");
+        var notices = CaptureNotices();
+
+        await _sut.DeleteUserDataAsync(UserId, UserEmail, Transfer(garden.Id, OtherUserId), Ct);
+
+        notices.Should().BeEquivalentTo(
+        [
+            new OwnershipTransferNotice(garden.Id, "Overdrages", OtherUserId, "ny.ejer@example.dk", UserEmail)
+        ]);
+    }
+
+    [Fact]
+    public async Task DeleteUserDataAsync_TwoTransfers_NotifiesEachNewOwnerInOneCall()
+    {
+        var first = await SeedGardenWithRolesAsync("A - første",
+            (UserId, true, GardenAccessLevel.Planlaegger, AccessCategory.Administrator),
+            (OtherUserId, false, GardenAccessLevel.Planlaegger, AccessCategory.Editor));
+        var second = await SeedGardenWithRolesAsync("B - anden",
+            (UserId, true, GardenAccessLevel.Planlaegger, AccessCategory.Administrator),
+            (ThirdUserId, false, GardenAccessLevel.Planlaegger, AccessCategory.Editor));
+        await SeedUserAsync(OtherUserId, "en@example.dk");
+        await SeedUserAsync(ThirdUserId, "to@example.dk");
+        var resolutions = new Dictionary<Guid, GardenOwnershipResolution>
+        {
+            [first.Id] = GardenOwnershipResolution.TransferTo(OtherUserId),
+            [second.Id] = GardenOwnershipResolution.TransferTo(ThirdUserId)
+        };
+        var notices = CaptureNotices();
+
+        await _sut.DeleteUserDataAsync(UserId, UserEmail, resolutions, Ct);
+
+        notices.Should().BeEquivalentTo(
+        [
+            new OwnershipTransferNotice(first.Id, "A - første", OtherUserId, "en@example.dk", UserEmail),
+            new OwnershipTransferNotice(second.Id, "B - anden", ThirdUserId, "to@example.dk", UserEmail)
+        ]);
+    }
+
+    [Fact]
+    public async Task DeleteUserDataAsync_TransferWithoutFormerEmail_NotifiesWithNullFormerOwnerEmail()
+    {
+        var garden = await SeedGardenWithRolesAsync("Overdrages",
+            (UserId, true, GardenAccessLevel.Planlaegger, AccessCategory.Administrator),
+            (OtherUserId, false, GardenAccessLevel.Planlaegger, AccessCategory.Editor));
+        await SeedUserAsync(OtherUserId, "ny.ejer@example.dk");
+        var notices = CaptureNotices();
+
+        await _sut.DeleteUserDataAsync(UserId, null, Transfer(garden.Id, OtherUserId), Ct);
+
+        notices.Should().ContainSingle().Which.FormerOwnerEmail.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(true, null)]
+    [InlineData(true, " ")]
+    [InlineData(false, null)]
+    public async Task DeleteUserDataAsync_RecipientWithoutEmail_SendsNoNotificationButCompletes(bool seedUser, string? email)
+    {
+        var garden = await SeedGardenWithRolesAsync("Overdrages",
+            (UserId, true, GardenAccessLevel.Planlaegger, AccessCategory.Administrator),
+            (OtherUserId, false, GardenAccessLevel.Planlaegger, AccessCategory.Editor));
+        if (seedUser)
+        {
+            await SeedUserAsync(OtherUserId, email);
+        }
+
+        var result = await _sut.DeleteUserDataAsync(UserId, UserEmail, Transfer(garden.Id, OtherUserId), Ct);
+
+        result.IsBlocked.Should().BeFalse();
+        (await FindMembershipAsync(garden.Id, OtherUserId))!.IsOwner.Should().BeTrue();
+        await _notifier.DidNotReceive().NotifyAsync(
+            Arg.Any<IReadOnlyList<OwnershipTransferNotice>>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task DeleteUserDataAsync_Blocked_SendsNoNotification()
+    {
+        await SeedGardenAsync("Blokeret have", (UserId, true), (OtherUserId, false));
+        await SeedUserAsync(OtherUserId, "ny.ejer@example.dk");
+
+        var result = await _sut.DeleteUserDataAsync(UserId, UserEmail, Ct);
+
+        result.IsBlocked.Should().BeTrue();
+        await _notifier.DidNotReceive().NotifyAsync(
+            Arg.Any<IReadOnlyList<OwnershipTransferNotice>>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task DeleteUserDataAsync_SoleMemberAndDeleteForAll_SendNoNotification()
+    {
+        await SeedGardenAsync("Min have", (UserId, true));
+        var shared = await SeedGardenWithRolesAsync("Slettes for alle",
+            (UserId, true, GardenAccessLevel.Planlaegger, AccessCategory.Administrator),
+            (OtherUserId, false, GardenAccessLevel.Planlaegger, AccessCategory.Editor));
+        await SeedUserAsync(OtherUserId, "medlem@example.dk");
+
+        var result = await _sut.DeleteUserDataAsync(UserId, UserEmail, DeleteForAll(shared.Id), Ct);
+
+        result.IsBlocked.Should().BeFalse();
+        await _notifier.DidNotReceive().NotifyAsync(
+            Arg.Any<IReadOnlyList<OwnershipTransferNotice>>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task DeleteUserDataAsync_NotifierThrows_DeletionStillCompletes()
+    {
+        var garden = await SeedGardenWithRolesAsync("Overdrages",
+            (UserId, true, GardenAccessLevel.Planlaegger, AccessCategory.Administrator),
+            (OtherUserId, false, GardenAccessLevel.Planlaegger, AccessCategory.Editor));
+        await SeedUserAsync(OtherUserId, "ny.ejer@example.dk");
+        _notifier.NotifyAsync(Arg.Any<IReadOnlyList<OwnershipTransferNotice>>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException(new InvalidOperationException("Mail fejlede")));
+
+        var result = await _sut.DeleteUserDataAsync(UserId, UserEmail, Transfer(garden.Id, OtherUserId), Ct);
+
+        result.IsBlocked.Should().BeFalse();
+        (await FindMembershipAsync(garden.Id, UserId)).Should().BeNull();
+        (await FindMembershipAsync(garden.Id, OtherUserId))!.IsOwner.Should().BeTrue();
+        await _tracker.Received(1).ClearFailuresAsync(UserId, Arg.Any<CancellationToken>());
     }
 }

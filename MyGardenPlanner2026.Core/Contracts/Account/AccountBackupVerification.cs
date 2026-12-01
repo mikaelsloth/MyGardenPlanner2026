@@ -15,7 +15,10 @@ public enum AccountBackupStatus
     InvalidSignature = 3,
 
     /// <summary>Filen er ægte, men tilhører en anden e-mail.</summary>
-    EmailMismatch = 4
+    EmailMismatch = 4,
+
+    /// <summary>Filen er ægte, men gendannelseskoden er forkert eller har et ugyldigt format.</summary>
+    RecoveryCodeMismatch = 5
 }
 
 /// <summary>Resultat af verifikation. <see cref="Payload"/> er kun sat, når status er Valid.</summary>

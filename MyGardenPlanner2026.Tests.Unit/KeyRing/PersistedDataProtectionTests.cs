@@ -12,6 +12,8 @@ using Xunit;
 
 public class PersistedDataProtectionTests : TestDbContext
 {
+    private const string RecoveryCode = "K7QD-4M2X-WH3P-2RTA-5NBE";
+
     private sealed class ContextFactory(Func<PlannerDbContext> create) : IDbContextFactory<PlannerDbContext>
     {
         public PlannerDbContext CreateDbContext() => create();
@@ -74,12 +76,15 @@ public class PersistedDataProtectionTests : TestDbContext
         using (var first = BuildProvider())
         {
             file = await CreateBackupService(first).CreateAsync(
-                "user-1", "bruger@example.dk", new Dictionary<string, string> { ["Email"] = "bruger@example.dk" }, Ct);
+                "user-1", "bruger@example.dk", new Dictionary<string, string> { ["Email"] = "bruger@example.dk" },
+                RecoveryCode, Ct);
         }
 
         using var second = BuildProvider();
+        var sut = CreateBackupService(second);
 
-        CreateBackupService(second).Verify(file, "bruger@example.dk").Status.Should().Be(AccountBackupStatus.Valid);
+        sut.Verify(file, "bruger@example.dk").Status.Should().Be(AccountBackupStatus.Valid);
+        sut.VerifyWithRecoveryCode(file, RecoveryCode).Status.Should().Be(AccountBackupStatus.Valid);
     }
 
     [Fact]

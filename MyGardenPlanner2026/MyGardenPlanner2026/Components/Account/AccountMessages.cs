@@ -81,4 +81,5 @@ internal static class AccountMessages
         $"Error: Skriv havens navn '{gardenName}' for at bekræfte, at haven slettes for alle medlemmer.";
 
     public const string BackupNeedsEmail = "Kontoen har ingen e-mailadresse og kan ikke sikkerhedskopieres.";
+    public const string BackupNeedsRecoveryCode = "Backup kræver en gyldig gendannelseskode.";
 }

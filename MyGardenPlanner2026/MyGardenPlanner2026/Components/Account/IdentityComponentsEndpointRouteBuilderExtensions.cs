@@ -143,9 +143,15 @@ internal static partial class IdentityComponentsEndpointRouteBuilderExtensions
             [FromServices] UserManager<ApplicationUser> userManager,
             [FromServices] PersonalDataExporter personalDataExporter,
             [FromServices] IAccountBackupService backupService,
-            [FromServices] IAntiforgery antiforgery) =>
+            [FromServices] IAntiforgery antiforgery,
+            [FromForm] string? recoveryCode) =>
         {
             await antiforgery.ValidateRequestAsync(context);
+
+            if (!BackupRecoveryCode.TryNormalize(recoveryCode, out _))
+            {
+                return Results.BadRequest(AccountMessages.BackupNeedsRecoveryCode);
+            }
 
             var user = await userManager.GetUserAsync(context.User);
             if (user is null)
@@ -161,7 +167,7 @@ internal static partial class IdentityComponentsEndpointRouteBuilderExtensions
             }
 
             var personalData = await personalDataExporter.GetPersonalDataAsync(user);
-            var fileBytes = await backupService.CreateAsync(userId, email, personalData, context.RequestAborted);
+            var fileBytes = await backupService.CreateAsync(userId, email, personalData, recoveryCode!, context.RequestAborted);
 
             AccountBackupDownloaded(backupLogger, userId);
 

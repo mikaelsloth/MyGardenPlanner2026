@@ -35,8 +35,21 @@
         så den kun kan bruges af en bruger med samme bekræftede e-mailadresse. Funktionen til at indlæse filen kommer senere.
         Filen er ikke krypteret, så opbevar den sikkert.
     </p>
+    <p class="mb-2">
+        Til backuppen hører en gendannelseskode. Med koden kan filen bruges, selvom du ikke længere har adgang til din nuværende
+        e-mailadresse. Gem koden adskilt fra filen, fx i en adgangskodemanager. Koden kan ikke gendannes, hvis du mister den.
+    </p>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <code id="backup-recovery-code" class="fs-5 user-select-all">@Input.BackupRecoveryCode</code>
+        <CopyButton TargetId="backup-recovery-code" Text="Kopiér kode" />
+    </div>
     <form id="account-backup-form" action="Account/Manage/DownloadAccountBackup" method="post">
         <AntiforgeryToken />
+        <input type="hidden" name="recoveryCode" value="@Input.BackupRecoveryCode" />
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="backup-code-saved" required />
+            <label class="form-check-label" for="backup-code-saved">Jeg har gemt gendannelseskoden</label>
+        </div>
         <button class="btn btn-secondary" type="submit">Download backup</button>
     </form>
 </div>
@@ -45,6 +58,7 @@
     <EditForm id="delete-user-form" Model="Input" FormName="delete-user" OnValidSubmit="OnValidSubmitAsync" method="post">
         <DataAnnotationsValidator />
         <ValidationSummary class="text-danger" role="alert" />
+        <input type="hidden" name="Input.BackupRecoveryCode" value="@Input.BackupRecoveryCode" />
 
         @if (blockingGardens.Count > 0)
         {

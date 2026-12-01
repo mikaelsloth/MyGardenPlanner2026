@@ -39,6 +39,13 @@ public partial class DeletePersonalData
     {
         Input ??= new();
 
+        // Koden bæres i et skjult felt i begge formularer, så den ikke skifter, hvis sletningen afvises
+        // (static SSR genindlæser siden), og brugeren allerede har gemt den.
+        if (!BackupRecoveryCode.TryNormalize(Input.BackupRecoveryCode, out _))
+        {
+            Input.BackupRecoveryCode = BackupRecoveryCode.Generate();
+        }
+
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
@@ -176,6 +183,7 @@ public partial class DeletePersonalData
     {
         [DataType(DataType.Password)]
         public string Password { get; set; } = "";
+        public string BackupRecoveryCode { get; set; } = "";
 
         public List<GardenChoiceInput> Gardens { get; set; } = [];
     }

@@ -11,10 +11,13 @@ using System.Text.Json.Serialization;
 
 /// <summary>
 /// Standardimplementering af IAccountBackupService. Signatur = Data Protection-token (Protect) over et
-/// SHA-256-hash af en KANONISK serialisering af filens øvrige felter (format, version, tidspunkt, e-mail-hash
-/// og indhold, personlige data sorteret). Verifikation gen-serialiserer det indlæste indhold på samme måde,
-/// så omformatering af filen er uden betydning, mens enhver ændring af indholdet gør signaturen ugyldig.
-/// Signaturen dækker e-mail-hashen, så den ikke kan udskiftes.
+/// SHA-256-hash af en KANONISK serialisering af filens øvrige felter (format, version, tidspunkt, e-mail-hash,
+/// hash af gendannelseskoden og indhold, personlige data sorteret). Verifikation gen-serialiserer det indlæste
+/// indhold på samme måde, så omformatering af filen er uden betydning, mens enhver ændring af indholdet gør
+/// signaturen ugyldig. Signaturen dækker e-mail-hashen og kode-hashen, så de ikke kan udskiftes.
+///
+/// Version 2 (R10.9): filen indeholder hashet af en gendannelseskode, som brugeren opbevarer adskilt fra filen.
+/// Version 1 understøttes ikke (ingen produktionsserver; gamle filer er ugyldige, jf. R10.13).
 ///
 /// OBS: Verifikation kræver samme Data Protection-nøglering som ved oprettelsen. Nøgleringen persisteres i
 /// admin.DataProtectionKeys (R10.13, krypteret med certifikat i Production) og ApplicationName er fast
@@ -26,7 +29,7 @@ public sealed class AccountBackupService(
     TimeProvider timeProvider) : IAccountBackupService
 {
     public const string FormatName = "MyGardenPlanner.AccountBackup";
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     private const string ProtectorPurpose = "MyGardenPlanner.AccountBackup.v1";
 
@@ -41,19 +44,22 @@ public sealed class AccountBackupService(
     private readonly IDataProtector protector = dataProtectionProvider.CreateProtector(ProtectorPurpose);
 
     public async Task<byte[]> CreateAsync(
-        string userId, string email, IReadOnlyDictionary<string, string> personalData,
+        string userId, string email, IReadOnlyDictionary<string, string> personalData, string recoveryCode,
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
         ArgumentException.ThrowIfNullOrWhiteSpace(email);
         ArgumentNullException.ThrowIfNull(personalData);
+        ArgumentException.ThrowIfNullOrWhiteSpace(recoveryCode);
 
+        var recoveryCodeHash = BackupRecoveryCode.Hash(recoveryCode);
         var payload = new AccountBackupPayload(personalData, await LoadGardensAsync(userId, cancellationToken));
         var createdUtc = timeProvider.GetUtcNow();
         var emailHash = RestoreEmailHasher.Hash(email);
 
-        var hash = ComputeHash(FormatName, CurrentVersion, createdUtc, emailHash, payload);
-        var file = new AccountBackupFile(FormatName, CurrentVersion, createdUtc, emailHash, payload, protector.Protect(hash));
+        var hash = ComputeHash(FormatName, CurrentVersion, createdUtc, emailHash, recoveryCodeHash, payload);
+        var file = new AccountBackupFile(
+            FormatName, CurrentVersion, createdUtc, emailHash, recoveryCodeHash, payload, protector.Protect(hash));
 
         return JsonSerializer.SerializeToUtf8Bytes(file, FileOptions);
     }
@@ -63,6 +69,36 @@ public sealed class AccountBackupService(
         ArgumentNullException.ThrowIfNull(backupFile);
         ArgumentException.ThrowIfNullOrWhiteSpace(email);
 
+        var (file, failure) = ReadAndVerifySignature(backupFile);
+        return file is null
+            ? Rejected(failure)
+            : string.Equals(file.EmailHash, RestoreEmailHasher.Hash(email), StringComparison.Ordinal)
+            ? new AccountBackupVerification(AccountBackupStatus.Valid, file.Payload)
+            : Rejected(AccountBackupStatus.EmailMismatch);
+    }
+
+    public AccountBackupVerification VerifyWithRecoveryCode(byte[] backupFile, string recoveryCode)
+    {
+        ArgumentNullException.ThrowIfNull(backupFile);
+        ArgumentException.ThrowIfNullOrWhiteSpace(recoveryCode);
+
+        var (file, failure) = ReadAndVerifySignature(backupFile);
+        return file is null
+            ? Rejected(failure)
+            : BackupRecoveryCode.TryNormalize(recoveryCode, out _)
+            && HashesMatch(file.RecoveryCodeHash, BackupRecoveryCode.Hash(recoveryCode))
+            ? new AccountBackupVerification(AccountBackupStatus.Valid, file.Payload)
+            : Rejected(AccountBackupStatus.RecoveryCodeMismatch);
+    }
+
+    private static AccountBackupVerification Rejected(AccountBackupStatus status) => new(status, null);
+
+    private static bool HashesMatch(string actual, string expected) =>
+        CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(actual), Encoding.UTF8.GetBytes(expected));
+
+    /// <summary>Fælles kontrol for begge verifikationer: format, version og signatur (i den rækkefølge).</summary>
+    private (AccountBackupFile? File, AccountBackupStatus Failure) ReadAndVerifySignature(byte[] backupFile)
+    {
         AccountBackupFile? file;
         try
         {
@@ -70,7 +106,7 @@ public sealed class AccountBackupService(
         }
         catch (JsonException)
         {
-            return Rejected(AccountBackupStatus.InvalidFormat);
+            return (null, AccountBackupStatus.InvalidFormat);
         }
 
         if (file is null
@@ -80,31 +116,33 @@ public sealed class AccountBackupService(
             || string.IsNullOrWhiteSpace(file.EmailHash)
             || string.IsNullOrWhiteSpace(file.Signature))
         {
-            return Rejected(AccountBackupStatus.InvalidFormat);
+            return (null, AccountBackupStatus.InvalidFormat);
         }
 
+        // Versionen kontrolleres før kode-hashen, så en version 1-fil (uden kode-hash) giver UnsupportedVersion.
         if (file.Version != CurrentVersion)
         {
-            return Rejected(AccountBackupStatus.UnsupportedVersion);
+            return (null, AccountBackupStatus.UnsupportedVersion);
         }
 
-        var expectedHash = ComputeHash(file.Format, file.Version, file.CreatedUtc, file.EmailHash, file.Payload);
-        return !SignatureMatches(file.Signature, expectedHash)
-            ? Rejected(AccountBackupStatus.InvalidSignature)
-            : !string.Equals(file.EmailHash, RestoreEmailHasher.Hash(email), StringComparison.Ordinal)
-            ? Rejected(AccountBackupStatus.EmailMismatch)
-            : new AccountBackupVerification(AccountBackupStatus.Valid, file.Payload);
-    }
+        if (string.IsNullOrWhiteSpace(file.RecoveryCodeHash))
+        {
+            return (null, AccountBackupStatus.InvalidFormat);
+        }
 
-    private static AccountBackupVerification Rejected(AccountBackupStatus status) => new(status, null);
+        var expectedHash = ComputeHash(
+            file.Format, file.Version, file.CreatedUtc, file.EmailHash, file.RecoveryCodeHash, file.Payload);
+
+        return SignatureMatches(file.Signature, expectedHash)
+            ? (file, AccountBackupStatus.Valid)
+            : (null, AccountBackupStatus.InvalidSignature);
+    }
 
     private bool SignatureMatches(string signature, string expectedHash)
     {
         try
         {
-            var actualHash = protector.Unprotect(signature);
-            return CryptographicOperations.FixedTimeEquals(
-                Encoding.UTF8.GetBytes(actualHash), Encoding.UTF8.GetBytes(expectedHash));
+            return HashesMatch(protector.Unprotect(signature), expectedHash);
         }
         catch (Exception ex) when (ex is CryptographicException or FormatException)
         {
@@ -113,7 +151,8 @@ public sealed class AccountBackupService(
     }
 
     private static string ComputeHash(
-        string format, int version, DateTimeOffset createdUtc, string emailHash, AccountBackupPayload payload)
+        string format, int version, DateTimeOffset createdUtc, string emailHash, string recoveryCodeHash,
+        AccountBackupPayload payload)
     {
         var personalData = new SortedDictionary<string, string>(StringComparer.Ordinal);
         foreach (var (key, value) in payload.PersonalData)
@@ -121,7 +160,8 @@ public sealed class AccountBackupService(
             personalData[key] = value;
         }
 
-        var signedPart = new SignedPart(format, version, createdUtc, emailHash, personalData, payload.Gardens);
+        var signedPart = new SignedPart(
+            format, version, createdUtc, emailHash, recoveryCodeHash, personalData, payload.Gardens);
         var canonicalBytes = JsonSerializer.SerializeToUtf8Bytes(signedPart, JsonOptions);
 
         return Convert.ToHexStringLower(SHA256.HashData(canonicalBytes));
@@ -182,6 +222,7 @@ public sealed class AccountBackupService(
         int Version,
         DateTimeOffset CreatedUtc,
         string EmailHash,
+        string RecoveryCodeHash,
         SortedDictionary<string, string> PersonalData,
         IReadOnlyList<AccountBackupGarden> Gardens);
 }

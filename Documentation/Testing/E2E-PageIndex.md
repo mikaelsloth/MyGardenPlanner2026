@@ -156,6 +156,7 @@ Smoke-brugere (`SmokeTestPersonas`, seedes af `SmokeTestDataSeeder`):
   - Tjekliste C: DeletePersonalDataPage (selektorer og handlinger på sletsiden) og GardenRestoreFlow.RegisterAndLoginAsync (registrér, bekræft og log ind, også med en slettet brugers e-mail).
   - SeedPendingRestoreAsync(connectionString, PendingRestoreSeed(navn, ejerEmail, lag, kategori, udløb)): soft-slettet have med ejerens soft-slettede medlemskab og entitlement og en billet (tidligere bruger-ID findes ikke). Udløb i fortiden giver en udløben billet.
   - Tjekliste C: WelcomePage (tekster og link på /onboarding/welcome), CheckoutPage (selektorer og handlinger på /onboarding/checkout) og GardenRestoreFlow.DeleteAccountAndReRegisterAsync.
+  - Clipboard: kopiér-test kræver `page.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"])` før klik. Læs udklipsholderen med `navigator.clipboard.readText()`.
 
 ## 3. Læringer (undgå gentagelser)
 
@@ -185,6 +186,7 @@ Smoke-brugere (`SmokeTestPersonas`, seedes af `SmokeTestDataSeeder`):
 - bUnit: FakeFocusTrapService (AddFakeFocusTrap, idempotent, registreret af RegisterReAuthFakes). NavDrawer-tests bruger den rigtige service med modulopsætning (SetupNavDrawerModule).
 - En udløser (fx "Gem"), der åbner en modal, må ikke få native disabled: Chromium flytter fokus til body, og fokus kan ikke returneres til udløseren (StepUpModalTastaturTests.Escape). Brug aria-disabled.
 - Checkout (InteractiveServer): indtast havenavnet med ActUntilAsync (fill + blur), til prisberegneren vises. Først da er kredsløbet forbundet, og valg i beregneren og klik på "Fortsæt" når serveren i rækkefølge.
+- Clipboard: kopiér-test kræver `page.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"])` før klik. Læs udklipsholderen med `navigator.clipboard.readText()`.
 
 ### Testdesign og delt data
 - Tests er hardcodede forventede værdier. De udledes ikke af produktionskoden.
@@ -420,14 +422,16 @@ Filer: PersonalData.razor (+ .cs), IdentityComponentsEndpointRouteBuilderExtensi
 /Account/Manage/DeletePersonalData
 Titel: Slet personlige data – MyGardenPlanner. h3 "Slet personlige data". Static SSR.
 Felt "Adgangskode" (kun hvis brugeren har password), knap "Slet data og luk min konto". Advarselsboksen viser opbevaringsperioden (GardenRestore:RetentionDays, standard 30 dage).
-Over formularen: kort "Hent en backup, før du sletter" med knappen "Download backup" (POST til /Account/Manage/DownloadAccountBackup, kræver login og antiforgery, filnavn MyGardenPlanner-backup.json). Filen er læsbar JSON (format MyGardenPlanner.AccountBackup, version 1) med personlige data og egne haver, signeret via Data Protection og bundet til e-mailen med et hash (R10.2). Ingen import endnu.
+Over formularen: kort "Hent en backup, før du sletter" med gendannelseskode (#backup-recovery-code, 20 tegn Base32 i fem grupper, "Kopiér kode"-knap [data-copy-target], skjult felt Input.
+  BackupRecoveryCode, så koden bevares ved en afvist sletning), afkrydsning #backup-code-saved ("Jeg har gemt gendannelseskoden", required) og knappen "Download backup" (POST til /Account/Manage/DownloadAccountBackup, kræver login, antiforgery og recoveryCode, filnavn MyGardenPlanner-backup.json). 
+  Filen er læsbar JSON (format MyGardenPlanner.AccountBackup, version 2) med personlige data og egne haver, signeret via Data Protection og bundet til e-mailen med et hash (R10.2). Den indeholder kun et hash af gendannelseskoden (recoveryCodeHash), aldrig koden selv (R10.9). Ingen import endnu.
 Tests: ManualSmoke/TjeklisteC/BackupDownloadTests (format, ikke signatur).
 Tests: ManualSmoke/TjeklisteC/KontosletningHaverTests (overdragelse, slet for alle, fejl, flere haver, flere ejere).
 Er brugeren eneste ejer i haver med andre medlemmer, vises pr. have en fieldset (legend = havens navn) med select #garden-choice-<n> ("Vælg…", "Overdrag ejerskab til <e-mail> (<kategori>, <niveau>)", "Slet haven for alle medlemmer"; n = 0, 1, …), felt #garden-confirm-<n> (havens navn, kun ved sletning for alle) og et skjult felt Input.Gardens[n].GardenId.
 Forkert password: "Error: Adgangskoden er forkert.". Mangler valg: "Error: Vælg, hvad der skal ske med haven '<navn>'.". Forkert navn ved sletning for alle (trimmet, versalfølsomt ikke): "Error: Skriv havens navn '<navn>' for at bekræfte, at haven slettes for alle medlemmer.". Service afviser stadig (fx ugyldig modtager): "Error: Du er eneste ejer af haver, der deles med andre medlemmer: <haver>. Ejerskabet skal overdrages, før din konto kan slettes." Fejlet DeleteAsync: "Error: Din konto kunne ikke slettes. Prøv igen."
   Overdragelse: modtageren får IsOwner og hæves til Administrator (Layer uændret, intet nyt entitlement). Modtageren får en mail (emne "Du er blevet ejer af en have – MyGardenPlanner") med havens navn og den tidligere ejers e-mail (R10.7); mailen sendes efter commit, og en mailfejl logges (EventId 1175, 1178) uden at påvirke sletningen. Sletning for alle: haven soft-slettes i GardenRestore:RetentionDays, andre medlemmers adgang slettes fysisk.
   Succes: data og konto slettes, bruger logges ud, redirect til forsiden. Haver, hvor brugeren er eneste medlem, bevares soft-slettet i GardenRestore:RetentionDays (standard 30) og kan gendannes ved registrering med samme e-mail (R10.1b; UI i R10.1d).
-Filer: DeletePersonalData.razor (+ .cs), AccountDeletionService.cs, IAccountDeletionService.cs, GardenRestoreService.cs, AccountBackupService.cs, IAccountBackupService.cs, PersonalDataExporter.cs, OwnershipTransferNotifier.cs
+Filer: DeletePersonalData.razor (+ .cs), AccountDeletionService.cs, IAccountDeletionService.cs, GardenRestoreService.cs, AccountBackupService.cs, IAccountBackupService.cs, PersonalDataExporter.cs, OwnershipTransferNotifier.cs, CopyButton.razor (+ .cs, .js), BackupRecoveryCode.cs
 ```
 
 ### 4.4 Admin

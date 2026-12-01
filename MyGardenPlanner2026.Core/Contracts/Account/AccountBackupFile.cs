@@ -4,16 +4,18 @@ using MyGardenPlanner2026.Core.Entities.Common;
 using MyGardenPlanner2026.Core.Entities.Layer1;
 
 /// <summary>
-/// Kuverten i en backup-fil (R10.2). Filen er læsbar JSON. <paramref name="Signature"/> er en Data
-/// Protection-token over et hash af alle øvrige felter (se IAccountBackupService), så filen ikke kan
-/// ændres uden at signaturen fejler. <paramref name="EmailHash"/> (RestoreEmailHasher) binder filen
-/// til en e-mail.
+/// Kuverten i en backup-fil (R10.2, version 2). Filen er læsbar JSON. <paramref name="Signature"/> er en
+/// Data Protection-token over et hash af alle øvrige felter (se IAccountBackupService), så filen ikke kan
+/// ændres uden at signaturen fejler. <paramref name="EmailHash"/> (RestoreEmailHasher) binder filen til en
+/// e-mail. <paramref name="RecoveryCodeHash"/> er hashet af brugerens gendannelseskode (BackupRecoveryCode);
+/// koden selv står ikke i filen.
 /// </summary>
 public sealed record AccountBackupFile(
     string Format,
     int Version,
     DateTimeOffset CreatedUtc,
     string EmailHash,
+    string RecoveryCodeHash,
     AccountBackupPayload Payload,
     string Signature);
 

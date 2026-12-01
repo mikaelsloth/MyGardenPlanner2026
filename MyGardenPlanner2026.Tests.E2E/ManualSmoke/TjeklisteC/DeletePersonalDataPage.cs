@@ -27,6 +27,12 @@ internal static class DeletePersonalDataPage
     public static ILocator DeleteButton(IPage page) =>
         page.GetByRole(AriaRole.Button, new() { Name = DeleteButtonName, Exact = true });
 
+    public static ILocator BackupCode(IPage page) => page.Locator("#backup-recovery-code");
+
+    public static ILocator BackupSavedCheckbox(IPage page) => page.Locator("#backup-code-saved");
+
+    public static ILocator CopyCodeButton(IPage page) => page.Locator("[data-copy-target='backup-recovery-code']");
+
     public static Task ChooseTransferAsync(IPage page, int index, string newOwnerUserId) =>
         Choice(page, index).SelectOptionAsync(new SelectOptionValue { Value = TransferPrefix + newOwnerUserId });
 

@@ -17,7 +17,7 @@ partial class PlannerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261123121616_AddDataProtectionKeys";
+    public override string LastMigrationId => "20261203200437_AddBackupEmailChallenges";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -214,6 +214,78 @@ partial class PlannerDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("UserId", "LoginProvider", "Name");
 
                 b.ToTable("AspNetUserTokens");
+            });
+
+        modelBuilder.Entity("MyGardenPlanner2026.Core.Entities.Account.BackupEmailChallenge", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("BackupFingerprint")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<string>("CodeProtected")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("nvarchar(1000)");
+
+                b.Property<DateTimeOffset>("CreatedAtUtc")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<DateTimeOffset>("ExpiresUtc")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<int>("FailedAttempts")
+                    .HasColumnType("int");
+
+                b.Property<DateTimeOffset>("LastIssuedAtUtc")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("RequestedByUserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("nvarchar(450)");
+
+                b.Property<DateTimeOffset?>("VerifiedAtUtc")
+                    .HasColumnType("datetimeoffset");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ExpiresUtc");
+
+                b.HasIndex("RequestedByUserId", "BackupFingerprint")
+                    .IsUnique();
+
+                b.ToTable("BackupEmailChallenges");
+            });
+
+        modelBuilder.Entity("MyGardenPlanner2026.Core.Entities.Account.BackupEmailChallengeSend", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTimeOffset>("SentAtUtc")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("TargetEmailHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("nvarchar(450)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TargetEmailHash", "SentAtUtc");
+
+                b.HasIndex("UserId", "SentAtUtc");
+
+                b.ToTable("BackupEmailChallengeSends");
             });
 
         modelBuilder.Entity("MyGardenPlanner2026.Core.Entities.Admin.AdminApiRateLimitSettings", b =>

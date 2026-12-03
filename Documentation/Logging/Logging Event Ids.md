@@ -124,3 +124,10 @@ EventId | Fil | Metode |
 1176 | AccountDeletionService.cs | OwnershipRecipientHasNoEmail |
 1177 | OwnershipTransferNotifier.cs | NotificationSent |
 1178 | OwnershipTransferNotifier.cs | NotificationNotSent |
+1179 | BackupEmailChallengeSweepService.cs | ExpiredRowsPurged |
+1180 | BackupEmailChallengeSweepService.cs | SweepFailed |
+1181 | BackupEmailChallengeService.cs | CodeSent |
+1182 | BackupEmailChallengeService.cs | CodeNotSent |
+1183 | BackupEmailChallengeService.cs | CodeRequestThrottled |
+1184 | BackupEmailChallengeService.cs | WrongCodeEntered |
+1185 | BackupEmailChallengeService.cs | CodeVerified |

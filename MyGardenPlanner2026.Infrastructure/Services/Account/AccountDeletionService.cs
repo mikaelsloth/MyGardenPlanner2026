@@ -228,6 +228,14 @@ public sealed partial class AccountDeletionService(
             .Where(d => d.UserId == userId)
             .ExecuteDeleteAsync(cancellationToken);
 
+        await context.BackupEmailChallenges
+            .Where(c => c.RequestedByUserId == userId)
+            .ExecuteDeleteAsync(cancellationToken);
+
+        await context.BackupEmailChallengeSends
+            .Where(s => s.UserId == userId)
+            .ExecuteDeleteAsync(cancellationToken);
+
         // D11/D14: invitationer brugeren har sendt og som er accepteret eller tilbagekaldt, slettes.
         var invitationsDeleted = await context.GardenInvitations.IgnoreQueryFilters()
             .Where(i => i.InvitedByUserId == userId && (i.IsAccepted || i.IsRevoked))

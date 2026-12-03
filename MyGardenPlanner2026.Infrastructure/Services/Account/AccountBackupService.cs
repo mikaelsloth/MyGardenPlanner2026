@@ -73,7 +73,7 @@ public sealed class AccountBackupService(
         return file is null
             ? Rejected(failure)
             : string.Equals(file.EmailHash, RestoreEmailHasher.Hash(email), StringComparison.Ordinal)
-            ? new AccountBackupVerification(AccountBackupStatus.Valid, file.Payload)
+            ? new AccountBackupVerification(AccountBackupStatus.Valid, file.Payload, FingerprintOf(file))
             : Rejected(AccountBackupStatus.EmailMismatch);
     }
 
@@ -87,9 +87,23 @@ public sealed class AccountBackupService(
             ? Rejected(failure)
             : BackupRecoveryCode.TryNormalize(recoveryCode, out _)
             && HashesMatch(file.RecoveryCodeHash, BackupRecoveryCode.Hash(recoveryCode))
-            ? new AccountBackupVerification(AccountBackupStatus.Valid, file.Payload)
+            ? new AccountBackupVerification(AccountBackupStatus.Valid, file.Payload, FingerprintOf(file))
             : Rejected(AccountBackupStatus.RecoveryCodeMismatch);
     }
+
+    public AccountBackupVerification VerifyIntegrity(byte[] backupFile)
+    {
+        ArgumentNullException.ThrowIfNull(backupFile);
+
+        var (file, failure) = ReadAndVerifySignature(backupFile);
+        return file is null
+            ? Rejected(failure)
+            : new AccountBackupVerification(AccountBackupStatus.Valid, file.Payload, FingerprintOf(file));
+    }
+
+    /// <summary>SHA-256 (hex) af signaturen: samme fil (også omformateret) giver samme fingeraftryk.</summary>
+    private static string FingerprintOf(AccountBackupFile file) =>
+        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(file.Signature)));
 
     private static AccountBackupVerification Rejected(AccountBackupStatus status) => new(status, null);
 

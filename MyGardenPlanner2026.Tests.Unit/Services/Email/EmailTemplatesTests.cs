@@ -79,4 +79,25 @@ public sealed class EmailTemplatesTests
 
         act.Should().Throw<ArgumentException>();
     }
+
+    [Fact]
+    public void BackupEmailCode_ContainsEncodedCodeLifetimeAndAttempts()
+    {
+        var content = EmailTemplates.BackupEmailCode("AB<D-EFGH", 360, 5);
+
+        content.Subject.Should().Be("Din engangskode til MyGardenPlanner-backup");
+        content.HtmlBody.Should().Contain("AB&lt;D-EFGH").And.Contain("360 dage").And.Contain("5 forkerte");
+        content.HtmlBody.Should().NotContain("AB<D-EFGH");
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void BackupEmailCode_RejectsBlankCode(string? code)
+    {
+        var act = () => EmailTemplates.BackupEmailCode(code!, 360, 5);
+
+        act.Should().Throw<ArgumentException>();
+    }
 }

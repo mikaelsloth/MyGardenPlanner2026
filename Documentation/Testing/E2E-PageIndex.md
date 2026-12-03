@@ -217,6 +217,7 @@ Smoke-brugere (`SmokeTestPersonas`, seedes af `SmokeTestDataSeeder`):
 - Admin-API-limiter (`AdminActionRateLimiter`): sliding window pr. bruger (singleton, 60 sek., 6 segmenter), genopbygges kun ved ændring af `AdminApiRateLimitOptions` (ny kvote). Forbruges efter step-up og før service-validering, så et afvist gem giver rate-limit-teksten uanset værdi. Et afvist forsøg bruger ingen permit.
 - Login-limiter (`ReloadableLoginRateLimiter`): fixed window pr. IP, kun beskyttede auth-POST'er, genopbygges (tæller nulstilles) ved policyændring. 429 med dansk klartekst-body ("For mange loginforsøg. Vent et øjeblik og prøv igen.") og Retry-After (OnRejected logger også).
 - G2e bruger ugyldige JIT-anmodninger (minutter under grænsen) til at forbruge permits: et permit bruges før service-validering, og der oprettes ingen rækker.
+- Engangskode ved backup-import (`BackupEmailChallengeService`): throttling er databaseret (3 koder/time pr. bruger, 10/døgn pr. mål-e-mail), ikke via `AdminActionRateLimiter` eller `ReloadableLoginRateLimiter`. Forkerte forsøg tælles samlet pr. bruger og fil (5). Rækker ryddes af `BackupEmailChallengeSweepService`.
 
 ### Identity-sider
 - Manage-siderne ligger i ManageLayout (se 4.3).
@@ -734,7 +735,7 @@ Filer til Upload: AuditLogFilterBar, AdminAuditLogPage, AuditLogExportService, A
 ### R12 – Kontosletning: notifikation, overdragelse med accept, backup-import og fortrydelse
 ~~- R10.7 (backlog) Rigtig IEmailSender: PR 1A leveret (IUserEmailSender, Email:Provider, danske skabeloner). PR 1B leveret: E2E via SMTP-sinken, fjern ShowLinks. Mangler: notifikationsmail til ny ejer (PR 2).~~
 - R10.8 (backlog) Overdragelse med modtagerens accept og betaling af eventuel forskel (i dag hæves kun Category til Administrator uden nyt entitlement).
-- R10.9 (backlog) Backup-filen (R10.2) bundet til en anden e-mail end den oprindelige (intet sikkert design endnu).
+- R10.9 (delvist leveret) Backup bundet til en anden e-mail: gendannelseskode (PR 4, `VerifyWithRecoveryCode`) og engangskode i mail (PR 5, `IBackupEmailChallengeService`, ingen UI). Mangler: UI og E2E sammen med importen (R10.12).
 - R10.10 (backlog) Fortrydelse af hele kontosletningen i 30 dage (deaktivering af Identity-brugeren i stedet for sletning).
 - R10.12 (backlog) Import af backup-filen (kræver Layer 2/3-data; brug IAccountBackupService.Verify med den nye brugers BEKRÆFTEDE e-mail).
 

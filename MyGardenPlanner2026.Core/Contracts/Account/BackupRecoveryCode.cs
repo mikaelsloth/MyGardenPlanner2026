@@ -14,52 +14,16 @@ public static class BackupRecoveryCode
     public const int Length = 20;
 
     private const int GroupSize = 4;
-    private const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
     /// <summary>Genererer en ny kode med bindestreger mellem grupperne.</summary>
-    public static string Generate()
-    {
-        var raw = RandomNumberGenerator.GetString(Alphabet, Length);
-        return string.Join('-', raw.Chunk(GroupSize).Select(group => new string(group)));
-    }
+    public static string Generate() => Base32Code.Generate(Length, GroupSize);
 
     /// <summary>
     /// Normaliserer en indtastet kode: ignorerer bindestreger, mellemrum og forskel på store/små
     /// bogstaver. Returnerer false, hvis resultatet ikke er præcis 20 tegn i alfabetet A–Z og 2–7.
     /// </summary>
-    public static bool TryNormalize(string? input, [NotNullWhen(true)] out string? normalized)
-    {
-        normalized = null;
-        if (string.IsNullOrWhiteSpace(input))
-        {
-            return false;
-        }
-
-        var builder = new StringBuilder(Length);
-        foreach (var c in input)
-        {
-            if (c == '-' || char.IsWhiteSpace(c))
-            {
-                continue;
-            }
-
-            if (!char.IsAsciiLetterOrDigit(c))
-            {
-                return false;
-            }
-
-            builder.Append(char.ToUpperInvariant(c));
-        }
-
-        var candidate = builder.ToString();
-        if (candidate.Length != Length || candidate.Any(c => !Alphabet.Contains(c)))
-        {
-            return false;
-        }
-
-        normalized = candidate;
-        return true;
-    }
+    public static bool TryNormalize(string? input, [NotNullWhen(true)] out string? normalized) =>
+        Base32Code.TryNormalize(input, Length, out normalized);
 
     /// <summary>SHA-256 (64 lowercase hex-tegn) af den normaliserede kode. Kaster ArgumentException ved ugyldigt format.</summary>
     public static string Hash(string code) => !TryNormalize(code, out var normalized)

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using MyGardenPlanner2026.Core.Entities;
+using MyGardenPlanner2026.Core.Entities.Account;
 using MyGardenPlanner2026.Core.Entities.Admin;
 using MyGardenPlanner2026.Core.Entities.Common;
 using MyGardenPlanner2026.Core.Entities.Gardens;
@@ -67,6 +68,11 @@ public sealed class AccountDeletionCoverageTests
         [typeof(ReAuthFailureAttempt)] = (EntityKind.DeletedWithUser,
             "Ryddes via IReAuthFailureTracker.ClearFailuresAsync (admin-schema)."),
 
+        [typeof(BackupEmailChallenge)] = (EntityKind.DeletedWithUser,
+            "Slettes af AccountDeletionService (RequestedByUserId); udløbne rækker ryddes af BackupEmailChallengeSweepService."),
+        [typeof(BackupEmailChallengeSend)] = (EntityKind.DeletedWithUser,
+            "Slettes af AccountDeletionService (UserId); gamle rækker ryddes af BackupEmailChallengeSweepService."),
+
         [typeof(AuditLog)] = (EntityKind.RetainedByDesign, "Append-only revisionslog, bevares 5 år (R2 D4)."),
         [typeof(RoleElevationRequest)] = (EntityKind.RetainedByDesign, "R2 D7: beholdes ved kontosletning."),
         [typeof(AuditLogExportJob)] = (EntityKind.RetainedByDesign,
@@ -102,6 +108,9 @@ public sealed class AccountDeletionCoverageTests
         ["AuditLogViewerPreference.UserId"] = (UserReferenceKind.DeletedWithUser, "AccountDeletionService (R10.3)."),
         ["ReAuthFailureAttempt.UserId"] = (UserReferenceKind.DeletedWithUser, "IReAuthFailureTracker.ClearFailuresAsync."),
         ["ReAuthFailureAttempt.IpAddress"] = (UserReferenceKind.DeletedWithUser, "Samme række som ReAuthFailureAttempt.UserId."),
+
+        ["BackupEmailChallenge.RequestedByUserId"] = (UserReferenceKind.DeletedWithUser, "AccountDeletionService."),
+        ["BackupEmailChallengeSend.UserId"] = (UserReferenceKind.DeletedWithUser, "AccountDeletionService."),
 
         ["PendingGardenRestore.FormerUserId"] = (UserReferenceKind.RetainedByDesign, "Pseudonymt bruger-id nødvendigt til gendannelse; slettes ved gendannelse og af oprydnings-sweep (R10.1b)."),
         ["PendingGardenRestore.OwnerEmailHash"] = (UserReferenceKind.RetainedByDesign, "Kun SHA-256-hash af e-mailen; slettes sammen med rækken."),

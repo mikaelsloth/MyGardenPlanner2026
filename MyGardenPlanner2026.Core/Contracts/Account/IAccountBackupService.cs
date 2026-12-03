@@ -29,4 +29,11 @@ public interface IAccountBackupService
     /// versalfølsomhed er uden betydning). Kaster aldrig på ugyldigt indhold, men returnerer en status.
     /// </summary>
     AccountBackupVerification VerifyWithRecoveryCode(byte[] backupFile, string recoveryCode);
+
+    /// <summary>
+    /// Verificerer kun filens integritet: format, version og signatur (ingen e-mail eller kode). Bruges af
+    /// engangskode-flowet (R10.9a), som selv afgør, hvem der må bruge filen. Fingeraftrykket binder en kode til én fil.
+    /// Kaster aldrig på ugyldigt indhold, men returnerer en status.
+    /// </summary>
+    AccountBackupVerification VerifyIntegrity(byte[] backupFile);
 }

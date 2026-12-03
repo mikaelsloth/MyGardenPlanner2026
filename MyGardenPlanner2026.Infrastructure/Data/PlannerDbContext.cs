@@ -19,6 +19,7 @@ public partial class PlannerDbContext(DbContextOptions<PlannerDbContext> options
         ConfigureAdmin(modelBuilder);
         ConfigureAuditLogViewerPreference(modelBuilder);
         ConfigureAuditLogExportJobs(modelBuilder);
+        ConfigureBackupEmailChallenges(modelBuilder);
         ApplySoftDeleteQueryFilters(modelBuilder);
 
         modelBuilder.Entity<DummyEntityPlant>(entity =>

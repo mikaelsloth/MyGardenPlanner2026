@@ -628,4 +628,57 @@ public sealed class AccountBackupServiceTests : IDisposable
 
         act.Should().Throw<ArgumentException>();
     }
+
+    // ---------- VerifyIntegrity ----------
+
+    [Fact]
+    public async Task VerifyIntegrity_UntouchedFile_IsValidWithPayloadAndFingerprint()
+    {
+        var file = await CreateFileAsync();
+
+        var result = _sut.VerifyIntegrity(file);
+
+        result.Status.Should().Be(AccountBackupStatus.Valid);
+        result.Payload!.PersonalData.Should().BeEquivalentTo(PersonalData);
+        result.Fingerprint.Should().MatchRegex("^[0-9a-f]{64}$");
+    }
+
+    [Fact]
+    public async Task VerifyIntegrity_ReformattedFile_HasTheSameFingerprint()
+    {
+        var file = await CreateFileAsync();
+        var compact = Tamper(file, _ => { });
+
+        _sut.VerifyIntegrity(compact).Fingerprint.Should().Be(_sut.VerifyIntegrity(file).Fingerprint);
+    }
+
+    [Fact]
+    public async Task VerifyIntegrity_TwoBackups_HaveDifferentFingerprints()
+    {
+        var first = await CreateFileAsync();
+        var second = await CreateFileAsync();
+
+        _sut.VerifyIntegrity(first).Fingerprint.Should().NotBe(_sut.VerifyIntegrity(second).Fingerprint);
+    }
+
+    [Fact]
+    public async Task VerifyIntegrity_TamperedFile_ReturnsInvalidSignatureWithoutPayloadOrFingerprint()
+    {
+        var file = await CreateFileAsync();
+        var tampered = Tamper(file, n => n["payload"]!["personalData"]!["PhoneNumber"] = "00000000");
+
+        var result = _sut.VerifyIntegrity(tampered);
+
+        result.Status.Should().Be(AccountBackupStatus.InvalidSignature);
+        result.Payload.Should().BeNull();
+        result.Fingerprint.Should().BeNull();
+    }
+
+    [Fact]
+    public void VerifyIntegrity_NullFile_Throws()
+    {
+        var act = () => _sut.VerifyIntegrity(null!);
+
+        act.Should().Throw<ArgumentNullException>();
+    }
 }

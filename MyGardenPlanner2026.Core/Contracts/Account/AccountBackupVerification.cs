@@ -21,8 +21,12 @@ public enum AccountBackupStatus
     RecoveryCodeMismatch = 5
 }
 
-/// <summary>Resultat af verifikation. <see cref="Payload"/> er kun sat, når status er Valid.</summary>
-public sealed record AccountBackupVerification(AccountBackupStatus Status, AccountBackupPayload? Payload)
+/// <summary>
+/// Resultat af verifikation. <see cref="Payload"/> og <see cref="Fingerprint"/> (SHA-256 hex af filens signatur)
+/// er kun sat, når status er Valid.
+/// </summary>
+public sealed record AccountBackupVerification(
+    AccountBackupStatus Status, AccountBackupPayload? Payload, string? Fingerprint = null)
 {
     public bool IsValid => Status == AccountBackupStatus.Valid;
 }

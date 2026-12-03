@@ -67,6 +67,21 @@ public static class EmailTemplates
             "Log ind på MyGardenPlanner for at se haven.");
     }
 
+    public static EmailContent BackupEmailCode(string code, int lifetimeDays, int maxFailedAttempts)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(code);
+
+        return Build(
+            "Din engangskode til MyGardenPlanner-backup",
+            "Din engangskode",
+            $"Der er bedt om en engangskode til en MyGardenPlanner-backup-fil, der er knyttet til din e-mailadresse. "
+                + $"Din kode er: <strong>{WebUtility.HtmlEncode(code)}</strong>. "
+                + $"Koden gælder i {lifetimeDays} dage, og der kan højst indtastes {maxFailedAttempts} forkerte koder i alt for denne backup-fil.",
+            link: null,
+            linkText: null,
+            "Hvis du ikke selv har bedt om koden, kan du ignorere denne mail. Koden kan kun bruges sammen med backup-filen.");
+    }
+
     private static EmailContent Build(
         string subject, string heading, string introHtml, string? link, string? linkText, string footer)
     {

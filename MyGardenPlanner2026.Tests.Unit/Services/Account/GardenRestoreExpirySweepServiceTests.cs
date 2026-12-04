@@ -3,6 +3,7 @@
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using MyGardenPlanner2026.Core.Contracts.Account;
@@ -20,7 +21,9 @@ public sealed class GardenRestoreExpirySweepServiceTests : IDisposable
     private const string FormerUserId = "user-old";
     private const string ActiveUserId = "user-active";
     private const string OwnerEmail = "bruger@example.dk";
+    private const int SweepFailedEventId = 1167;
 
+    private readonly ListLogger<GardenRestoreExpirySweepService> _logger = new();
     private static readonly DateTimeOffset Now = new(2026, 11, 20, 12, 0, 0, TimeSpan.Zero);
 
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
@@ -61,6 +64,54 @@ public sealed class GardenRestoreExpirySweepServiceTests : IDisposable
     private sealed class TestFactory(DbContextOptions<PlannerDbContext> options) : IDbContextFactory<PlannerDbContext>
     {
         public PlannerDbContext CreateDbContext() => new(options);
+    }
+
+    private static async Task<bool> WaitUntilAsync(Func<Task<bool>> condition, TimeSpan timeout)
+    {
+        var deadline = DateTimeOffset.UtcNow + timeout;
+        while (DateTimeOffset.UtcNow < deadline)
+        {
+            if (await condition())
+            {
+                return true;
+            }
+
+            await Task.Delay(25, Ct);
+        }
+
+        return await condition();
+    }
+
+    private sealed class ListLogger<T> : ILogger<T>
+    {
+        private readonly List<(LogLevel Level, EventId EventId)> _entries = [];
+
+        public IReadOnlyList<(LogLevel Level, EventId EventId)> Entries
+        {
+            get
+            {
+                lock (_entries)
+                {
+                    return [.. _entries];
+                }
+            }
+        }
+
+        public string Describe() => string.Join(", ", Entries.Select(e => $"{e.Level}:{e.EventId.Id}"));
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            lock (_entries)
+            {
+                _entries.Add((logLevel, eventId));
+            }
+        }
     }
 
     // ---------- Seed og opslag ----------
@@ -254,25 +305,27 @@ public sealed class GardenRestoreExpirySweepServiceTests : IDisposable
     // ---------- ExecuteAsync ----------
 
     [Fact]
-    public async Task ExecuteAsync_SweepsOnStartAndStopsOnCancellation()
+    public async Task ExecuteAsync_SweepsOnStart_AndTheServiceStopsWhenStopped()
     {
         await SeedTicketAsync("Udløbet", Now.AddDays(-1));
 
         await _sut.StartAsync(Ct);
         try
         {
-            for (var attempt = 0; attempt < 50 && await CountGardensAsync() > 0; attempt++)
-            {
-                await Task.Delay(100, Ct);
-            }
+            var swept = await WaitUntilAsync(async () => await CountGardensAsync() == 0, TimeSpan.FromSeconds(20));
 
-            (await CountGardensAsync()).Should().Be(0);
+            swept.Should().BeTrue("den første sweep kører straks ved start. Logget: {0}", _logger.Describe());
+            _logger.Entries.Should().NotContain(e => e.EventId.Id == SweepFailedEventId);
             (await GetTicketsAsync()).Should().BeEmpty();
         }
         finally
         {
-            await _sut.StopAsync(CancellationToken.None);
+            // Fejler i stedet for at hænge, hvis ExecuteAsync ikke afsluttes ved annullering.
+            await _sut.StopAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10), Ct);
         }
+
+        _sut.ExecuteTask.Should().NotBeNull();
+        _sut.ExecuteTask!.IsCompleted.Should().BeTrue();
     }
 
     private async Task<List<AuditLog>> GetAuditAsync()

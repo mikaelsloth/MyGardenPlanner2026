@@ -134,7 +134,7 @@
   <Folder Name="/Solution Items/.github/workflows/">
     <File Path=".github/workflows/E2E Tests.yml" />
     <File Path=".github/workflows/Pull Request Quality Gate.yml" />
-    <File Path="Dependabot-auto-merge.yml" />
+    <File Path="Dependabot Auto Merge.yml" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="MyGardenPlanner2026.Core/MyGardenPlanner2026.Core.csproj" />

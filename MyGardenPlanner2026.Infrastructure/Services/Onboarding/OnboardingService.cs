@@ -685,7 +685,7 @@ public sealed partial class OnboardingService(
         (int)grantedLayer >= (int)invitation.MaxAllowedLayer && (int)grantedLayer <= (int)invitation.TargetLayer
         && (int)grantedCategory <= (int)invitation.MaxAllowedCategory && (int)grantedCategory >= (int)invitation.TargetCategory;
 
-    private static DateTimeOffset? ComputeValidTo(BillingCycle billingCycle, DateTimeOffset now) => billingCycle switch
+    internal static DateTimeOffset? ComputeValidTo(BillingCycle billingCycle, DateTimeOffset now) => billingCycle switch
     {
         BillingCycle.Annual => now.AddYears(1),
         BillingCycle.Monthly => now.AddMonths(1),
@@ -693,7 +693,7 @@ public sealed partial class OnboardingService(
         _ => throw new ArgumentOutOfRangeException(nameof(billingCycle), billingCycle, "Ukendt BillingCycle.")
     };
 
-    private static async Task ApplyAddOnQuantitiesAsync(
+    internal static async Task ApplyAddOnQuantitiesAsync(
         PlannerDbContext context, UserEntitlement entitlement,
         IReadOnlyDictionary<Guid, int> addOnQuantities, CancellationToken cancellationToken)
     {

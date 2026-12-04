@@ -34,6 +34,7 @@ public static class OffboardingServicesExtensions
             .Validate(o => o.SweepIntervalMinutes is >= 1 and <= 1440, "BackupEmailChallenge:SweepIntervalMinutes skal være mellem 1 og 1440.")
             .ValidateOnStart();
         services.AddScoped<IBackupEmailChallengeService, BackupEmailChallengeService>();
+        services.AddScoped<IBackupImportService, BackupImportService>();
         services.AddHostedService<BackupEmailChallengeSweepService>();
         services.AddHostedService<GardenRestoreExpirySweepService>();
         return services;

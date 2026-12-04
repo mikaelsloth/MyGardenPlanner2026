@@ -243,20 +243,46 @@ public sealed partial class BackupEmailChallengeService(
         var challenge = await context.BackupEmailChallenges.AsNoTracking().FirstOrDefaultAsync(
             c => c.RequestedByUserId == userId && c.BackupFingerprint == fingerprint, cancellationToken);
 
-        if (challenge?.VerifiedAtUtc is not { } verifiedAt
-            || challenge.ExpiresUtc < now
-            || verifiedAt.AddHours(settings.VerifiedWindowHours) < now)
+        if (!IsStillVerified(challenge, now, settings))
         {
             return false;
         }
 
         // Atomisk engangsbrug: kun ét kald når at slette rækken.
         var deleted = await context.BackupEmailChallenges
-            .Where(c => c.Id == challenge.Id && c.VerifiedAtUtc != null)
+            .Where(c => c.Id == challenge!.Id && c.VerifiedAtUtc != null)
             .ExecuteDeleteAsync(cancellationToken);
 
         return deleted == 1;
     }
+
+    public async Task<bool> IsVerifiedAsync(
+    string userId, byte[] backupFile, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        ArgumentNullException.ThrowIfNull(backupFile);
+
+        var integrity = backupService.VerifyIntegrity(backupFile);
+        if (!integrity.IsValid)
+        {
+            return false;
+        }
+
+        var fingerprint = integrity.Fingerprint!;
+
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        var challenge = await context.BackupEmailChallenges.AsNoTracking().FirstOrDefaultAsync(
+            c => c.RequestedByUserId == userId && c.BackupFingerprint == fingerprint, cancellationToken);
+
+        return IsStillVerified(challenge, timeProvider.GetUtcNow(), optionsMonitor.CurrentValue);
+    }
+
+    private static bool IsStillVerified(
+        BackupEmailChallenge? challenge, DateTimeOffset now, BackupEmailChallengeOptions settings) =>
+        challenge?.VerifiedAtUtc is { } verifiedAt
+        && challenge.ExpiresUtc >= now
+        && verifiedAt.AddHours(settings.VerifiedWindowHours) >= now;
 
     private static BackupChallengeRequestResult Requested(BackupChallengeRequestStatus status) => new(status);
 

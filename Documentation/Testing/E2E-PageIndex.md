@@ -737,7 +737,7 @@ Filer til Upload: AuditLogFilterBar, AdminAuditLogPage, AuditLogExportService, A
 - R10.8 (backlog) Overdragelse med modtagerens accept og betaling af eventuel forskel (i dag hæves kun Category til Administrator uden nyt entitlement).
 - R10.9 (delvist leveret) Backup bundet til en anden e-mail: gendannelseskode (PR 4, `VerifyWithRecoveryCode`) og engangskode i mail (PR 5, `IBackupEmailChallengeService`, ingen UI). Mangler: UI og E2E sammen med importen (R10.12).
 - R10.10 (backlog) Fortrydelse af hele kontosletningen i 30 dage (deaktivering af Identity-brugeren i stedet for sletning).
-- R10.12 (backlog) Import af backup-filen (kræver Layer 2/3-data; brug IAccountBackupService.Verify med den nye brugers BEKRÆFTEDE e-mail).
+- R10.12 (delvist leveret) Import af backup: service og tests leveret i PR 6 (`IBackupImportService`: preview, gendannelse i et køb og overskrivning). Mangler: UI (gendannelse i checkout, overskrivning) og E2E (R10.12b), samt Layer 2/3-indhold i backuppen.
 
 ### Backlog (ikke tildelt gruppe)
 - B1 `EnableAuthenticator.razor.cs`: issuer i otpauth-URI'en er "Microsoft.AspNetCore.Identity.UI" og vises som kontonavn i authenticator-apps. Overvej "MyGardenPlanner". Ændrer ikke nøglen, men eksisterende poster i brugernes apps beholder det gamle navn. Tjek E2E-hjælpere, der læser URI'en.

@@ -462,6 +462,44 @@ public sealed partial class BackupEmailChallengeServiceTests : IDisposable
         (await _sut.ConsumeVerifiedAsync(UserId, [1, 2, 3], Ct)).Should().BeFalse();
     }
 
+    // ---------- IsVerifiedAsync ----------
+
+    [Fact]
+    public async Task IsVerified_AfterVerification_IsTrueRepeatedlyWithinTheWindowAndDoesNotConsume()
+    {
+        var file = await CreateFileAsync();
+        await VerifyAsync(file, await IssueCodeAsync(file));
+
+        (await _sut.IsVerifiedAsync(UserId, file, Ct)).Should().BeTrue();
+        _time.Advance(TimeSpan.FromHours(23));
+        (await _sut.IsVerifiedAsync(UserId, file, Ct)).Should().BeTrue();
+        (await _sut.ConsumeVerifiedAsync(UserId, file, Ct)).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task IsVerified_AfterTheWindow_IsFalse()
+    {
+        var file = await CreateFileAsync();
+        await VerifyAsync(file, await IssueCodeAsync(file));
+
+        _time.Advance(TimeSpan.FromHours(25));
+
+        (await _sut.IsVerifiedAsync(UserId, file, Ct)).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task IsVerified_WithoutVerificationOrForOtherUserOrInvalidFile_IsFalse()
+    {
+        var file = await CreateFileAsync();
+        await IssueCodeAsync(file);
+
+        (await _sut.IsVerifiedAsync(UserId, file, Ct)).Should().BeFalse();
+
+        await VerifyAsync(file, LastCode());
+        (await _sut.IsVerifiedAsync("user-2", file, Ct)).Should().BeFalse();
+        (await _sut.IsVerifiedAsync(UserId, [1, 2, 3], Ct)).Should().BeFalse();
+    }
+
     [GeneratedRegex("[A-Z2-7]{4}-[A-Z2-7]{4}")]
     private static partial Regex MyRegex { get; }
 }

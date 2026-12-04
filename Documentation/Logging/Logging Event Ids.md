@@ -131,3 +131,7 @@ EventId | Fil | Metode |
 1183 | BackupEmailChallengeService.cs | CodeRequestThrottled |
 1184 | BackupEmailChallengeService.cs | WrongCodeEntered |
 1185 | BackupEmailChallengeService.cs | CodeVerified |
+1186 | BackupImportService.cs | GardenImportedFromBackup |
+1187 | BackupImportService.cs | GardenOverwrittenFromBackup |
+1188 | BackupImportService.cs | ImportRejected |
+1189 | BackupImportService.cs | ImportProofRejected |

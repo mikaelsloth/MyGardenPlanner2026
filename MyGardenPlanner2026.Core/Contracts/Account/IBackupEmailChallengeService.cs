@@ -29,4 +29,10 @@ public interface IBackupEmailChallengeService
     /// forbrugt. Kaldes af importen.
     /// </summary>
     Task<bool> ConsumeVerifiedAsync(string userId, byte[] backupFile, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Er der en bekræftet (men endnu ikke udløbet) kode for brugeren og filen? Forbruger ikke koden, så preview og
+    /// flere gendannelser kan bruge samme bekræftelse inden for VerifiedWindowHours.
+    /// </summary>
+    Task<bool> IsVerifiedAsync(string userId, byte[] backupFile, CancellationToken cancellationToken = default);
 }

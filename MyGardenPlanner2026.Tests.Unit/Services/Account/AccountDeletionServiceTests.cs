@@ -9,6 +9,7 @@ using MyGardenPlanner2026.Core.Contracts.Account;
 using MyGardenPlanner2026.Core.Contracts.Admin;
 using MyGardenPlanner2026.Core.Contracts.Common;
 using MyGardenPlanner2026.Core.Entities;
+using MyGardenPlanner2026.Core.Entities.Account;
 using MyGardenPlanner2026.Core.Entities.Admin;
 using MyGardenPlanner2026.Core.Entities.Common;
 using MyGardenPlanner2026.Core.Entities.Gardens;
@@ -131,6 +132,35 @@ public sealed class AccountDeletionServiceTests : IDisposable
             LastFilterJson = "{\"UserEmail\":\"admin@example.dk\"}"
         });
         await context.SaveChangesAsync(Ct);
+    }
+
+    private async Task SeedBackupChallengeRowsAsync(string userId)
+    {
+        await using var context = new PlannerDbContext(_options);
+        context.BackupEmailChallenges.Add(new BackupEmailChallenge
+        {
+            RequestedByUserId = userId,
+            BackupFingerprint = new string('a', 64),
+            CodeProtected = "token",
+            CreatedAtUtc = Now,
+            LastIssuedAtUtc = Now,
+            ExpiresUtc = Now.AddDays(360)
+        });
+        context.BackupEmailChallengeSends.Add(new BackupEmailChallengeSend
+        {
+            UserId = userId,
+            TargetEmailHash = new string('b', 64),
+            SentAtUtc = Now
+        });
+        await context.SaveChangesAsync(Ct);
+    }
+
+    private async Task<(int Challenges, int Sends)> CountBackupChallengeRowsAsync(string userId)
+    {
+        await using var context = new PlannerDbContext(_options);
+        return (
+            await context.BackupEmailChallenges.CountAsync(c => c.RequestedByUserId == userId, Ct),
+            await context.BackupEmailChallengeSends.CountAsync(s => s.UserId == userId, Ct));
     }
 
     private async Task SeedUserAsync(string userId, string? email)
@@ -1157,5 +1187,32 @@ public sealed class AccountDeletionServiceTests : IDisposable
         (await FindMembershipAsync(garden.Id, UserId)).Should().BeNull();
         (await FindMembershipAsync(garden.Id, OtherUserId))!.IsOwner.Should().BeTrue();
         await _tracker.Received(1).ClearFailuresAsync(UserId, Arg.Any<CancellationToken>());
+    }
+
+    // ---------- R10.9a: engangskode ----------
+
+    [Fact]
+    public async Task DeleteUserDataAsync_RemovesUsersBackupEmailChallengeRows_ButNotOthers()
+    {
+        await SeedGardenAsync("Min have", (UserId, true));
+        await SeedBackupChallengeRowsAsync(UserId);
+        await SeedBackupChallengeRowsAsync(OtherUserId);
+
+        await _sut.DeleteUserDataAsync(UserId, UserEmail, Ct);
+
+        (await CountBackupChallengeRowsAsync(UserId)).Should().Be((0, 0));
+        (await CountBackupChallengeRowsAsync(OtherUserId)).Should().Be((1, 1));
+    }
+
+    [Fact]
+    public async Task DeleteUserDataAsync_Blocked_KeepsBackupEmailChallengeRows()
+    {
+        await SeedGardenAsync("Blokeret have", (UserId, true), (OtherUserId, false));
+        await SeedBackupChallengeRowsAsync(UserId);
+
+        var result = await _sut.DeleteUserDataAsync(UserId, UserEmail, Ct);
+
+        result.IsBlocked.Should().BeTrue();
+        (await CountBackupChallengeRowsAsync(UserId)).Should().Be((1, 1));
     }
 }

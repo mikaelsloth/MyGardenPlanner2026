@@ -136,6 +136,16 @@ public static class GardenTestData
             .SingleOrDefaultAsync());
 
     /// <summary>
+    /// Sletter en have fysisk (cascade fjerner medlemskaber, entitlements, invitationer og gendannelsesbillet), så
+    /// Id'et er ledigt. Bruges til backup-import, hvor haven ellers ville findes som slettet eller tilhøre en anden.
+    /// </summary>
+    public static async Task DeleteGardenAsync(string connectionString, Guid gardenId) =>
+        _ = await ReadAsync(connectionString, context => context.Gardens
+            .IgnoreQueryFilters()
+            .Where(g => g.Id == gardenId)
+            .ExecuteDeleteAsync());
+
+    /// <summary>
     /// Uafhængig implementering af specifikationen for PendingGardenRestore.OwnerEmailHash: trim + lowercase,
     /// SHA-256, 64 lowercase hex-tegn. Kalder bevidst ikke produktionskoden (RestoreEmailHasher).
     /// </summary>

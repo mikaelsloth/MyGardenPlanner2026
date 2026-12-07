@@ -8,7 +8,7 @@
 
     <div class="form-check">
         <input class="form-check-input" type="radio" name="restore-garden-choice" id="restore-garden-none"
-               checked="@(SelectedPendingRestoreId is null)"
+               checked="@(SelectedPendingRestoreId is null && !OtherChoiceActive)"
                @onchange="() => SelectAsync(null)" />
         <label class="form-check-label" for="restore-garden-none">Opret en ny have</label>
     </div>

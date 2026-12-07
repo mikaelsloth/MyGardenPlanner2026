@@ -18,6 +18,20 @@ internal static class CheckoutPage
     public const string CreateConfirmLabel = "Gennemfør betaling og opret have";
     public const string ConfigurationStep = "1. Konfiguration";
     public const string PaymentStep = "3. Betaling";
+    public const string BackupConfirmLabel = "Gennemfør betaling og gendan fra backup";
+
+    public static ILocator BackupChoice(IPage page) => page.Locator(".restore-from-backup");
+
+    public static ILocator BackupFileInput(IPage page) => page.Locator("#backup-file");
+
+    public static ILocator BackupGardenRadio(IPage page, string gardenName) =>
+        page.GetByRole(AriaRole.Radio, new() { Name = $"Gendan fra backup: {gardenName}" });
+
+    public static async Task ExpectGardenAccessPageAsync(IPage page, SeededGarden garden)
+    {
+        await page.WaitForURLAsync(url => new Uri(url).AbsolutePath == $"/gardens/{garden.Id}/access");
+        await SmokePageAssertions.ExpectPageAsync(page, "Haveadgang – MyGardenPlanner", $"Haveadgang – {garden.Name}");
+    }
 
     public static async Task OpenAsync(PlaywrightAppFixture fixture, IPage page)
     {

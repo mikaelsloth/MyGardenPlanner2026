@@ -1,0 +1,132 @@
+﻿@namespace MyGardenPlanner2026.Components.Domain.Subscriptions
+
+<fieldset class="restore-from-backup card" data-density="default">
+    <legend class="h5">Gendan fra en backup-fil?</legend>
+    <p class="card-description">
+        Har du en backup-fil fra MyGardenPlanner, kan du gendanne en have fra den. Gendanner du en have, bruges dit køb til den i stedet for at oprette en ny have.
+    </p>
+
+    <div class="field">
+        <label class="field-label" for="backup-file">Backup-fil <span class="optional-label">(valgfri)</span></label>
+        <InputFile id="backup-file" class="form-control" accept=".json,application/json"
+                   OnChange="HandleFileSelectedAsync" disabled="@isBusy" />
+        @if (Session.FileName is not null)
+        {
+            <p class="form-text">
+                Valgt fil: @Session.FileName
+                <button type="button" class="btn btn-link btn-sm p-0 ms-1" @onclick="ResetFileAsync">Fjern filen</button>
+            </p>
+        }
+    </div>
+
+    @if (errorMessage is not null)
+    {
+        <div class="status-message status-danger status-form" role="alert">
+            <span class="status-dot" aria-hidden="true"></span>
+            <div class="status-message-text"><p>@errorMessage</p></div>
+        </div>
+    }
+
+    @if (infoMessage is not null)
+    {
+        <div class="status-message status-info status-form" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <div class="status-message-text"><p>@infoMessage</p></div>
+        </div>
+    }
+
+    @if (NeedsProof)
+    {
+        <div class="restore-from-backup-proof stack-sm">
+            <p>Filen er ikke knyttet til din e-mailadresse. Vælg, hvordan du vil dokumentere, at filen er din.</p>
+
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="backup-proof" id="backup-proof-recovery"
+                       checked="@(proofChoice == ProofChoice.RecoveryCode)"
+                       @onchange="() => ChooseProof(ProofChoice.RecoveryCode)" />
+                <label class="form-check-label" for="backup-proof-recovery">Jeg har gendannelseskoden</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="backup-proof" id="backup-proof-original"
+                       checked="@(proofChoice == ProofChoice.OriginalEmail)"
+                       @onchange="() => ChooseProof(ProofChoice.OriginalEmail)" />
+                <label class="form-check-label" for="backup-proof-original">Send en engangskode til den oprindelige e-mailadresse</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="backup-proof" id="backup-proof-typed"
+                       checked="@(proofChoice == ProofChoice.TypedEmail)"
+                       @onchange="() => ChooseProof(ProofChoice.TypedEmail)" />
+                <label class="form-check-label" for="backup-proof-typed">Jeg kender den oprindelige e-mailadresse – send koden til min nuværende</label>
+            </div>
+
+            @if (proofChoice == ProofChoice.RecoveryCode)
+            {
+                <div class="field">
+                    <label class="field-label" for="backup-code-input">Gendannelseskode</label>
+                    <input id="backup-code-input" class="form-control" autocomplete="off" @bind="recoveryCodeInput" />
+                </div>
+                <Button Variant="Button.ButtonVariant.Secondary" Loading="isBusy" OnClick="SubmitRecoveryCodeAsync">Fortsæt</Button>
+            }
+
+            @if (proofChoice == ProofChoice.OriginalEmail && !codeSent)
+            {
+                <p class="form-text">Vi sender koden til den e-mailadresse, filen er knyttet til.</p>
+                <Button Variant="Button.ButtonVariant.Secondary" Loading="isBusy" OnClick="SendOriginalCodeAsync">Send engangskode</Button>
+            }
+
+            @if (proofChoice == ProofChoice.TypedEmail && !codeSent)
+            {
+                <div class="field">
+                    <label class="field-label" for="backup-original-email">Oprindelig e-mailadresse</label>
+                    <input id="backup-original-email" type="email" class="form-control" autocomplete="off" @bind="typedOriginalEmail" />
+                </div>
+                <p class="form-text">Koden sendes til din nuværende e-mailadresse.</p>
+                <Button Variant="Button.ButtonVariant.Secondary" Loading="isBusy" OnClick="SendTypedCodeAsync">Send engangskode</Button>
+            }
+
+            @if (codeSent)
+            {
+                <div class="field">
+                    <label class="field-label" for="backup-challenge-code">Engangskode</label>
+                    <input id="backup-challenge-code" class="form-control" autocomplete="off" @bind="challengeCodeInput" />
+                </div>
+                <Button Variant="Button.ButtonVariant.Secondary" Loading="isBusy" OnClick="VerifyCodeAsync">Bekræft kode</Button>
+            }
+        </div>
+    }
+    else if (Session.Preview is not null)
+    {
+        @if (Session.Preview.Gardens.Count == 0)
+        {
+            <p class="form-text">Backuppen indeholder ingen haver.</p>
+        }
+
+        @foreach (var garden in Session.Preview.Gardens)
+        {
+            var inputId = $"backup-garden-{garden.GardenId}";
+            var hintId = $"{inputId}-hint";
+
+            <div class="form-check" @key="garden.GardenId">
+                <input class="form-check-input" type="radio" name="restore-garden-choice" id="@inputId"
+                       checked="@(Session.SelectedGardenId == garden.GardenId)"
+                       disabled="@(!IsSelectable(garden))"
+                       aria-describedby="@hintId"
+                       @onchange="() => SelectGardenAsync(garden.GardenId)" />
+                <label class="form-check-label" for="@inputId">Gendan fra backup: <strong>@garden.Name</strong></label>
+                <p class="form-text restore-from-backup-hint" id="@hintId">
+                    @HintFor(garden)
+                    @if (IsCandidate(garden) && !IsCovered(garden))
+                    {
+                        <span class="restore-from-backup-upgrade">Kræver mindst @RequiredLabel(garden). Dit nuværende valg dækker ikke haven.</span>
+                        <button type="button" class="btn btn-link btn-sm p-0 ms-1" @onclick="OnChangeSubscription">Ændr abonnement</button>
+                    }
+                </p>
+            </div>
+        }
+
+        @if (Session.SelectedGardenId is not null)
+        {
+            <button type="button" class="btn btn-link btn-sm p-0" @onclick="ClearSelectionAsync">Fortryd valg</button>
+        }
+    }
+</fieldset>

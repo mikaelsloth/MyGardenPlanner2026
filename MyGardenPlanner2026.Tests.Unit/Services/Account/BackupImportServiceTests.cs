@@ -150,12 +150,28 @@ public sealed class BackupImportServiceTests : IDisposable
         GardenAccessLevel layer = GardenAccessLevel.HaveArkitekt,
         AccessCategory category = AccessCategory.Administrator,
         IReadOnlyDictionary<Guid, int>? addOns = null,
-        string email = Email) =>
+        string email = Email,
+        Guid? draftId = null) =>
         _sut.ImportGardenAsync(
             new BackupGardenImportRequestDto(
                 NewUserId, email, file, proof ?? BackupImportProof.UsingConfirmedEmail(), gardenId,
-                layer, category, BillingCycle.Annual, addOns ?? new Dictionary<Guid, int>()),
+                layer, category, BillingCycle.Annual, addOns ?? new Dictionary<Guid, int>(), draftId),
             Ct);
+
+    private async Task<Guid> SeedDraftAsync()
+    {
+        await using var context = new PlannerDbContext(_dbOptions);
+        var draft = new CheckoutDraft { UserId = NewUserId, GardenName = "Kladde", ExpiresUtc = Start.AddMinutes(30) };
+        context.CheckoutDrafts.Add(draft);
+        await context.SaveChangesAsync(Ct);
+        return draft.Id;
+    }
+
+    private async Task<int> CountDraftsAsync()
+    {
+        await using var context = new PlannerDbContext(_dbOptions);
+        return await context.CheckoutDrafts.CountAsync(Ct);
+    }
 
     private Task OverwriteAsync(byte[] file, Guid gardenId, BackupImportProof? proof = null, string email = Email) =>
         _sut.OverwriteGardenAsync(
@@ -619,6 +635,49 @@ public sealed class BackupImportServiceTests : IDisposable
         {
             await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*kunne ikke bekræftes*");
         }
+    }
+
+    [Fact]
+    public async Task Import_WithCheckoutDraft_DeletesTheDraftTogetherWithTheImport()
+    {
+        var garden = await SeedGardenAsync("Rosenhaven", null, false, (OldUserId, true));
+        var file = await CreateFileAsync();
+        await ForgetOldAccountAsync();
+        var draftId = await SeedDraftAsync();
+
+        await ImportAsync(file, garden.Id, draftId: draftId);
+
+        (await CountDraftsAsync()).Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Import_WhenRejected_KeepsTheCheckoutDraft()
+    {
+        var garden = await SeedGardenAsync("Rosenhaven", null, false, (OldUserId, true));
+        var file = await CreateFileAsync();
+        await ForgetOldAccountAsync();
+        var draftId = await SeedDraftAsync();
+
+        var act = () => ImportAsync(
+            file, garden.Id, layer: GardenAccessLevel.Planlaegger, draftId: draftId);
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        (await CountDraftsAsync()).Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Import_WhenThePurchaseFailsAfterTheDraftIsDeleted_RollsTheDraftBack()
+    {
+        var garden = await SeedGardenAsync("Rosenhaven", null, false, (OldUserId, true));
+        var file = await CreateFileAsync();
+        await ForgetOldAccountAsync();
+        var draftId = await SeedDraftAsync();
+
+        var act = () => ImportAsync(
+            file, garden.Id, addOns: new Dictionary<Guid, int> { [Guid.NewGuid()] = 1 }, draftId: draftId);
+
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*Tilkøb*findes ikke*");
+        (await CountDraftsAsync()).Should().Be(1);
     }
 
     [Fact]

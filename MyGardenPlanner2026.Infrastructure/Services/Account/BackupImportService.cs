@@ -159,6 +159,12 @@ public sealed partial class BackupImportService(
         await context.GardenMemberships.AddAsync(membership, CancellationToken.None);
         await context.UserEntitlements.AddAsync(entitlement, CancellationToken.None);
 
+        if (request.CheckoutDraftId is { } draftId)
+        {
+            // Samme transaktion som gendannelsen: afvises købet, bevares kladden.
+            await context.CheckoutDrafts.Where(d => d.Id == draftId).ExecuteDeleteAsync(cancellationToken);
+        }
+
         var current = currentUser?.GetCurrent();
         var actor = current is { UserId: not null }
             ? current

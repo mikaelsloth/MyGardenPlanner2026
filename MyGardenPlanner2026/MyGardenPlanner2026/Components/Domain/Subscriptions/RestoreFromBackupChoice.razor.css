@@ -1,0 +1,17 @@
+/* CSS for RestoreFromBackupChoice component */
+.restore-from-backup {
+    margin-bottom: var(--mgp-space-md);
+}
+
+.restore-from-backup-proof {
+    margin-top: var(--mgp-space-sm);
+}
+
+.restore-from-backup-hint {
+    margin-bottom: var(--mgp-space-sm);
+}
+
+.restore-from-backup-upgrade {
+    color: var(--mgp-text);
+    font-weight: var(--font-weight-medium);
+}

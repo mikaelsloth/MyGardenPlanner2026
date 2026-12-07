@@ -149,6 +149,7 @@ Smoke-brugere (`SmokeTestPersonas`, seedes af `SmokeTestDataSeeder`):
 ### 2.7 Haver
 
 - `GardenTestData` (seeder og læser haver i engangsdatabasen via app-forbindelsen; dbo, ikke admin):
+  - DeleteGardenAsync(connectionString, gardenId)
   - `SeedAsync(connectionString, GardenSeed(navn, medlemmer))` → `SeededGarden(Id, Name)`. Brugerne skal findes (`fixture.SeedExtraUserAsync`). Mindst én ejer (flere tilladt), ingen dublet-e-mails.
   - `GardenMemberSeed.Owner(email, layer?)`: IsOwner, Administrator, med entitlement (Annual, gyldigt 1 år, ikke trial). `GardenMemberSeed.Member(email, category = Editor, layer?, withEntitlement = false)`. Standardniveau er HaveArkitekt.
   - Læsere (IgnoreQueryFilters, også soft-slettede): `FindGardenAsync` → `GardenSnapshot?`, `GetMembershipsAsync` → `MembershipSnapshot`, `GetEntitlementsAsync` → `EntitlementSnapshot`, FindPendingRestoreAsync → PendingRestoreSnapshot?.
@@ -157,6 +158,7 @@ Smoke-brugere (`SmokeTestPersonas`, seedes af `SmokeTestDataSeeder`):
   - SeedPendingRestoreAsync(connectionString, PendingRestoreSeed(navn, ejerEmail, lag, kategori, udløb)): soft-slettet have med ejerens soft-slettede medlemskab og entitlement og en billet (tidligere bruger-ID findes ikke). Udløb i fortiden giver en udløben billet.
   - Tjekliste C: WelcomePage (tekster og link på /onboarding/welcome), CheckoutPage (selektorer og handlinger på /onboarding/checkout) og GardenRestoreFlow.DeleteAccountAndReRegisterAsync.
   - Clipboard: kopiér-test kræver `page.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"])` før klik. Læs udklipsholderen med `navigator.clipboard.readText()`.
+  - Tjekliste C: BackupImportTests (backup via UI, upload, bevis, gendannelse)
 
 ## 3. Læringer (undgå gentagelser)
 
@@ -557,6 +559,9 @@ Titel: Opret betalt have – MyGardenPlanner. h1: Opret betalt have. Layout: Pub
 Trin (.onboarding-steps .context-tab; det aktive har klassen "active"): "1. Konfiguration", "2. Konto", "3. Betaling".
 Konfiguration: "Havenavn" (#garden-name, @bind, udløses ved blur) og "Beskrivelse (valgfri)" (#garden-description). Prisberegneren (PricingCalculator med faste aktive/arkiverede haver) vises først, når havenavnet er udfyldt (backlog B3); "Fortsæt" i beregneren beregner prisen og går videre. Med gemte haver vises en StatusBanner: "Du har gemte haver, der kan gendannes. Når du har valgt abonnement, kan du vælge at gendanne en af dem i stedet for at oprette en ny have."
 Betaling (logget ind): RestoreGardenChoice (.restore-garden-choice, fieldset "Gendan en gemt have?") med radioerne "Opret en ny have" (#restore-garden-none, valgt som standard) og "Gendan <havenavn>" (#restore-garden-<billet-id>) pr. gemt have, med "Kan gendannes til <dd.MM.yyyy> (UTC).". Dækkes havens tidligere niveau ikke (GardenRestoreCoverage), er valget deaktiveret med "Kræver mindst <niveau> / <kategori>. Dit nuværende valg dækker ikke haven." og knappen "Ændr abonnement" (tilbage til trin 1; havenavnet bevares, beregneren nulstilles).
+  Gendan fra backup (Betaling, logget ind): RestoreFromBackupChoice (.restore-from-backup, fieldset "Gendan fra en backup-fil?"): upload #backup-file (.json, højst 5 MB). Filens e-mail prøves automatisk mod den bekræftede e-mail; passer den ikke, vælges bevis (radioer #backup-proof-recovery, #backup-proof-original, #backup-proof-typed): gendannelseskode (#backup-code-input, "Fortsæt") eller engangskode ("Send engangskode"; #backup-original-email ved indtastet oprindelig e-mail; #backup-challenge-code, "Bekræft kode"). Haver vises som radioer "Gendan fra backup: <navn>" (name restore-garden-choice) med hint pr. status; uden dækning deaktiveret med "Kræver mindst <niveau> / <kategori>. Dit nuværende valg dækker ikke haven." og "Ændr abonnement". Filen, beviset og havelisten bevares ved "Ændr abonnement" (BackupImportSession). Knap: "Gennemfør betaling og gendan fra backup". Importen opretter haven med det oprindelige Id og filens navn, beskrivelse, arkiveret og oprettelsestidspunkt, og gør brugeren til ejer med det købte niveau (filens entitlement bruges ikke).
+  Filer: RestoreFromBackupChoice.razor (+ .cs, .css), BackupImportSession.cs, BackupImportService.cs
+  Tests: ManualSmoke/TjeklisteC/BackupImportTests.
 PaymentMockPage (.payment-mock-page): h2 "Betaling", simuleret betaling. Knap "Gennemfør betaling og opret have", eller "Gennemfør betaling og gendan have" ved gendannelsesvalg (havenavnet er da den gendannede haves).
 Succes: navigerer til /gardens/<id>/access. Gendannelse: haven er ikke længere slettet, ejerens medlemskab flyttes til den nye bruger med det købte niveau, det gamle entitlement erstattes af et nyt (Annual som standard), billetten slettes, og AuditLog får Update-rækker for Garden og GardenMembership.
 Filer: OnboardingCheckoutPage.razor (+ .cs, .css), RestoreGardenChoice.razor (+ .cs, .css), PaymentMockPage.razor (+ .cs), PricingCalculator.razor (+ .cs, .css), OnboardingService.cs, GardenRestoreCoverage.cs
@@ -592,6 +597,7 @@ Filer: GardenAccessManagementPage.razor (+ .cs, .css)
 | C5 | Slet konto: haver med flere medlemmer | KontosletningHaverTests | ingen | ikke kørt |
 | C6 | Slet konto: gemte haver og tilbud om gendannelse | GemteHaverTests | ingen | ikke kørt |
 | C7 | Gendan en gemt have i checkout | GendannelseTests | ingen | ikke kørt |
+| C8 | Gendan fra backup-fil i checkout | BackupImportTests | ingen | ikke kørt |
 | D1 | Modal vises ved beskyttet handling (+ AccessDenied for Requester) | ModalVisesTests | StepUp_`<Side>`_Side (20), StepUp_`<Side>`_Modal (15), StepUp_AccessDenied_`<bredde>` (5) | grøn |
 | D1b | Step-up-modal: Esc, fokus-trap, fokus-returnering, ingen baggrundslukning | StepUpModalTastaturTests | ingen | ikke kørt |
 | D2 | Forkert password/TOTP i modal + alarm ved 5. fejl | ForkertPasswordModalTests | StepUp_AdminSecurityPolicies_ForkertPassword_`<bredde>` (5) | grøn |
@@ -737,7 +743,7 @@ Filer til Upload: AuditLogFilterBar, AdminAuditLogPage, AuditLogExportService, A
 - R10.8 (backlog) Overdragelse med modtagerens accept og betaling af eventuel forskel (i dag hæves kun Category til Administrator uden nyt entitlement).
 - R10.9 (delvist leveret) Backup bundet til en anden e-mail: gendannelseskode (PR 4, `VerifyWithRecoveryCode`) og engangskode i mail (PR 5, `IBackupEmailChallengeService`, ingen UI). Mangler: UI og E2E sammen med importen (R10.12).
 - R10.10 (backlog) Fortrydelse af hele kontosletningen i 30 dage (deaktivering af Identity-brugeren i stedet for sletning).
-- R10.12 (delvist leveret) Import af backup: service og tests leveret i PR 6 (`IBackupImportService`: preview, gendannelse i et køb og overskrivning). Mangler: UI (gendannelse i checkout, overskrivning) og E2E (R10.12b), samt Layer 2/3-indhold i backuppen.
+- R10.12 (delvist leveret) Import af backup: service (PR 6) og checkout-UI med E2E (PR 7) leveret. Mangler: UI til overskrivning af en eksisterende, betalt have (venter på haveside), og Layer 2/3-indhold i backuppen.
 
 ### Backlog (ikke tildelt gruppe)
 - B1 `EnableAuthenticator.razor.cs`: issuer i otpauth-URI'en er "Microsoft.AspNetCore.Identity.UI" og vises som kontonavn i authenticator-apps. Overvej "MyGardenPlanner". Ændrer ikke nøglen, men eksisterende poster i brugernes apps beholder det gamle navn. Tjek E2E-hjælpere, der læser URI'en.

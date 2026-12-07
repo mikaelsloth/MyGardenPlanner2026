@@ -113,8 +113,21 @@
                             <RestoreGardenChoice Gardens="restorableGardens"
                                                  SelectedLayer="pendingSelection.Level"
                                                  SelectedCategory="pendingSelection.Category"
-                                                 @bind-SelectedPendingRestoreId="selectedRestoreId"
+                                                 SelectedPendingRestoreId="selectedRestoreId"
+                                                 SelectedPendingRestoreIdChanged="HandleRestoreSelectionChanged"
+                                                 OtherChoiceActive="@(backupSession.SelectedGardenId is not null)"
                                                  OnChangeSubscription="BackToConfiguration" />
+                        }
+
+                        @if (currentUserId is not null && currentUserEmail is not null)
+                        {
+                            <RestoreFromBackupChoice Session="backupSession"
+                                                     UserId="@currentUserId"
+                                                     Email="@currentUserEmail"
+                                                     SelectedLayer="pendingSelection.Level"
+                                                     SelectedCategory="pendingSelection.Category"
+                                                     OnSelectionChanged="HandleBackupSelectionChanged"
+                                                     OnChangeSubscription="BackToConfiguration" />
                         }
 
                         <PaymentMockPage GardenName="@PaymentGardenName"

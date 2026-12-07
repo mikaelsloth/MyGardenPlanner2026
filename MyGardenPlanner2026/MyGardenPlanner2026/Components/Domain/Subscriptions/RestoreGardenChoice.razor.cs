@@ -27,6 +27,9 @@ public partial class RestoreGardenChoice
     /// <summary>Rejses ved klik på "Ændr abonnement" (tilbage til valg af abonnement).</summary>
     [Parameter] public EventCallback OnChangeSubscription { get; set; }
 
+    /// <summary>True, når en anden gendannelseskilde (backup-fil) er valgt: "Opret en ny have" er da ikke markeret.</summary>
+    [Parameter] public bool OtherChoiceActive { get; set; }
+
     private bool IsCovered(RestorableGardenDto garden) =>
         GardenRestoreCoverage.Covers(SelectedLayer, SelectedCategory, garden.Layer, garden.Category);
 

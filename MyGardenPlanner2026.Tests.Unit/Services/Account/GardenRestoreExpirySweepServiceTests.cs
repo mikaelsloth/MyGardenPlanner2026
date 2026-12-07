@@ -29,6 +29,7 @@ public sealed class GardenRestoreExpirySweepServiceTests : IDisposable
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
     private readonly DbContextOptions<PlannerDbContext> _options;
     private readonly GardenRestoreExpirySweepService _sut;
+    private readonly FixedTimeProvider _time = new(Now);
 
     public GardenRestoreExpirySweepServiceTests()
     {
@@ -44,7 +45,7 @@ public sealed class GardenRestoreExpirySweepServiceTests : IDisposable
         restoreOptions.CurrentValue.Returns(new GardenRestoreOptions { RetentionDays = 30, SweepIntervalMinutes = 60 });
 
         _sut = new GardenRestoreExpirySweepService(
-            new TestFactory(_options), restoreOptions, new FixedTimeProvider(Now),
+            new TestFactory(_options), restoreOptions, _time,
             NullLogger<GardenRestoreExpirySweepService>.Instance);
     }
 
@@ -58,28 +59,23 @@ public sealed class GardenRestoreExpirySweepServiceTests : IDisposable
 
     private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
     {
+        private readonly TaskCompletionSource _firstDelay = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        /// <summary>Fuldført, når servicen første gang går i dvale, dvs. efter den første sweep.</summary>
+        public Task FirstDelayStarted => _firstDelay.Task;
+
         public override DateTimeOffset GetUtcNow() => now;
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            _firstDelay.TrySetResult();
+            return base.CreateTimer(callback, state, dueTime, period);
+        }
     }
 
     private sealed class TestFactory(DbContextOptions<PlannerDbContext> options) : IDbContextFactory<PlannerDbContext>
     {
         public PlannerDbContext CreateDbContext() => new(options);
-    }
-
-    private static async Task<bool> WaitUntilAsync(Func<Task<bool>> condition, TimeSpan timeout)
-    {
-        var deadline = DateTimeOffset.UtcNow + timeout;
-        while (DateTimeOffset.UtcNow < deadline)
-        {
-            if (await condition())
-            {
-                return true;
-            }
-
-            await Task.Delay(25, Ct);
-        }
-
-        return await condition();
     }
 
     private sealed class ListLogger<T> : ILogger<T>
@@ -312,10 +308,12 @@ public sealed class GardenRestoreExpirySweepServiceTests : IDisposable
         await _sut.StartAsync(Ct);
         try
         {
-            var swept = await WaitUntilAsync(async () => await CountGardensAsync() == 0, TimeSpan.FromSeconds(20));
+            // Servicen går først i dvale EFTER den første sweep. Derefter er baggrundstråden i ro, og testen kan
+            // læse databasen uden at dele SQLite-forbindelsen med en kørende sweep.
+            await _time.FirstDelayStarted.WaitAsync(TimeSpan.FromSeconds(20), Ct);
 
-            swept.Should().BeTrue("den første sweep kører straks ved start. Logget: {0}", _logger.Describe());
             _logger.Entries.Should().NotContain(e => e.EventId.Id == SweepFailedEventId);
+            (await CountGardensAsync()).Should().Be(0);
             (await GetTicketsAsync()).Should().BeEmpty();
         }
         finally

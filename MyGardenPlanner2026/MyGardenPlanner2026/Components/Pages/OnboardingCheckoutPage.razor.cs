@@ -3,6 +3,7 @@ namespace MyGardenPlanner2026.Components.Pages;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using MyGardenPlanner2026.Components.Account.Shared;
+using MyGardenPlanner2026.Components.Domain.Subscriptions;
 using MyGardenPlanner2026.Core.Contracts.Account;
 using MyGardenPlanner2026.Core.Contracts.Layer1;
 using MyGardenPlanner2026.Core.Contracts.Onboarding;
@@ -26,6 +27,7 @@ public partial class OnboardingCheckoutPage
     [Inject] private IOnboardingService OnboardingService { get; set; } = default!;
     [Inject] private IGardenAccessQueryService QueryService { get; set; } = default!;
     [Inject] private IGardenRestoreService RestoreService { get; set; } = default!;
+    [Inject] private IBackupImportService BackupImportService { get; set; } = default!;
     [Inject] private IPricingCalculatorService CalculatorService { get; set; } = default!;
     [Inject] private NavigationManager NavigationManager { get; set; } = default!;
 
@@ -85,6 +87,7 @@ public partial class OnboardingCheckoutPage
 
     private IReadOnlyList<RestorableGardenDto> restorableGardens = [];
     private Guid? selectedRestoreId;
+    private readonly BackupImportSession backupSession = new();
 
     private PricingSelectionDto? pendingSelection;
     private bool isSubmittingPayment;
@@ -93,10 +96,14 @@ public partial class OnboardingCheckoutPage
     private RestorableGardenDto? SelectedRestore =>
         selectedRestoreId is { } id ? restorableGardens.FirstOrDefault(g => g.PendingRestoreId == id) : null;
 
-    private string PaymentGardenName => SelectedRestore?.Name ?? gardenName;
+    private string PaymentGardenName =>
+        backupSession.SelectedGarden?.Name ?? SelectedRestore?.Name ?? gardenName;
 
-    private string ConfirmButtonLabel =>
-        SelectedRestore is null ? "Gennemfør betaling og opret have" : "Gennemfør betaling og gendan have";
+    private string ConfirmButtonLabel => backupSession.SelectedGarden is not null
+                ? "Gennemfør betaling og gendan fra backup"
+                : SelectedRestore is null
+                ? "Gennemfør betaling og opret have"
+                : "Gennemfør betaling og gendan have";
 
     protected override async Task OnInitializedAsync()
     {
@@ -178,10 +185,25 @@ public partial class OnboardingCheckoutPage
         // Et nyt valg erstatter en evt. indlæst kladde og et tidligere gendannelsesvalg (som skal dækkes af det nye køb).
         loadedDraftId = null;
         selectedRestoreId = null;
+        backupSession.ClearSelection();
 
         currentStep = isAuthenticated ? CheckoutStep.Payment : CheckoutStep.ChooseAuthentication;
 
         return Task.CompletedTask;
+    }
+
+    private void HandleRestoreSelectionChanged(Guid? pendingRestoreId)
+    {
+        selectedRestoreId = pendingRestoreId;
+        backupSession.ClearSelection();
+    }
+
+    private void HandleBackupSelectionChanged()
+    {
+        if (backupSession.SelectedGardenId is not null)
+        {
+            selectedRestoreId = null;
+        }
     }
 
     private void BackToConfiguration()
@@ -193,6 +215,7 @@ public partial class OnboardingCheckoutPage
         // Betalingen skal bruge det nye valg, ikke den tidligere indlæste kladde.
         loadedDraftId = null;
         selectedRestoreId = null;
+        backupSession.ClearSelection();
     }
 
     private Task ContinueToRegisterAsync() => SaveDraftAndRedirectAsync("/Account/Register");
@@ -260,18 +283,7 @@ public partial class OnboardingCheckoutPage
 
         try
         {
-            PaidGardenProvisionResultDto result = restore is not null && currentUserEmail is not null
-                ? loadedDraftId is { } restoreDraftId
-                    ? await OnboardingService.ProvisionRestoredGardenFromDraftAsync(
-                        restoreDraftId, currentUserId, currentUserEmail, restore.PendingRestoreId)
-                    : await OnboardingService.ProvisionRestoredGardenAsync(new PaidGardenRestoreRequestDto(
-                        currentUserId, currentUserEmail, restore.PendingRestoreId, pendingSelection.Level,
-                        pendingSelection.Category, pendingSelection.BillingCycle, pendingSelection.AddOnQuantities))
-                : loadedDraftId is { } draftId
-                    ? await OnboardingService.ProvisionPaidGardenFromDraftAsync(draftId, currentUserId)
-                    : await OnboardingService.ProvisionPaidGardenAsync(new PaidGardenProvisionRequestDto(
-                        currentUserId, gardenName, description, pendingSelection.Level, pendingSelection.Category,
-                        pendingSelection.BillingCycle, pendingSelection.AddOnQuantities));
+            var result = await ProvisionAsync(currentUserId, restore);
 
             // OBS: /dashboard findes endnu ikke (kommer i Prompt 4 / AppShell) — navigerer
             // midlertidigt til havens adgangsside, som er den eneste fungerende destination.
@@ -286,10 +298,39 @@ public partial class OnboardingCheckoutPage
                 // Fx udløbet gendannelse: opdater listen, så brugeren ikke fastholdes i et ugyldigt valg.
                 await RefreshRestorableGardensAsync();
             }
+
+            if (backupSession.SelectedGardenId is not null)
+            {
+                // Filens preview kan være forældet (fx udløbet bekræftelse): bed brugeren uploade og vælge igen.
+                backupSession.Reset();
+            }
         }
         finally
         {
             isSubmittingPayment = false;
         }
+    }
+
+    private async Task<PaidGardenProvisionResultDto> ProvisionAsync(string userId, RestorableGardenDto? restore)
+    {
+        var selection = pendingSelection!;
+
+        return currentUserEmail is not null
+            && backupSession is { File: { } file, Proof: { } proof, SelectedGarden: { } backupGarden }
+            ? await BackupImportService.ImportGardenAsync(new BackupGardenImportRequestDto(
+                userId, currentUserEmail, file, proof, backupGarden.GardenId, selection.Level, selection.Category,
+                selection.BillingCycle, selection.AddOnQuantities, loadedDraftId))
+            : restore is not null && currentUserEmail is not null
+            ? loadedDraftId is { } restoreDraftId
+                ? await OnboardingService.ProvisionRestoredGardenFromDraftAsync(
+                    restoreDraftId, userId, currentUserEmail, restore.PendingRestoreId)
+                : await OnboardingService.ProvisionRestoredGardenAsync(new PaidGardenRestoreRequestDto(
+                    userId, currentUserEmail, restore.PendingRestoreId, selection.Level,
+                    selection.Category, selection.BillingCycle, selection.AddOnQuantities))
+            : loadedDraftId is { } draftId
+            ? await OnboardingService.ProvisionPaidGardenFromDraftAsync(draftId, userId)
+            : await OnboardingService.ProvisionPaidGardenAsync(new PaidGardenProvisionRequestDto(
+                userId, gardenName, description, selection.Level, selection.Category,
+                selection.BillingCycle, selection.AddOnQuantities));
     }
 }

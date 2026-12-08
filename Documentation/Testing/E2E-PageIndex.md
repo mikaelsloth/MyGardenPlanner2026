@@ -740,12 +740,16 @@ Filer til Upload: AuditLogFilterBar, AdminAuditLogPage, AuditLogExportService, A
 
 ### R12 – Kontosletning: notifikation, overdragelse med accept, backup-import og fortrydelse
 ~~- R10.7 (backlog) Rigtig IEmailSender: PR 1A leveret (IUserEmailSender, Email:Provider, danske skabeloner). PR 1B leveret: E2E via SMTP-sinken, fjern ShowLinks. Mangler: notifikationsmail til ny ejer (PR 2).~~
-- R10.8 (backlog) Overdragelse med modtagerens accept og betaling af eventuel forskel (i dag hæves kun Category til Administrator uden nyt entitlement).
-- R10.9 (delvist leveret) Backup bundet til en anden e-mail: gendannelseskode (PR 4, `VerifyWithRecoveryCode`) og engangskode i mail (PR 5, `IBackupEmailChallengeService`, ingen UI). Mangler: UI og E2E sammen med importen (R10.12).
-- R10.10 (backlog) Fortrydelse af hele kontosletningen i 30 dage (deaktivering af Identity-brugeren i stedet for sletning).
-- R10.12 (delvist leveret) Import af backup: service (PR 6) og checkout-UI med E2E (PR 7) leveret. Mangler: UI til overskrivning af en eksisterende, betalt have (venter på haveside), og Layer 2/3-indhold i backuppen.
+- ~~R10.8 (backlog) Overdragelse med modtagerens accept og betaling af eventuel forskel (i dag hæves kun Category til Administrator uden nyt entitlement).~~
+~~- R10.9 (delvist leveret) Backup bundet til en anden e-mail: gendannelseskode (PR 4, `VerifyWithRecoveryCode`) og engangskode i mail (PR 5, `IBackupEmailChallengeService`, ingen UI). Mangler: UI og E2E sammen med importen (R10.12).~~
+~~- R10.10 (backlog) Fortrydelse af hele kontosletningen i 30 dage (deaktivering af Identity-brugeren i stedet for sletning).~~
+~~- R10.12 (delvist leveret) Import af backup: service (PR 6) og checkout-UI med E2E (PR 7) leveret. Mangler: UI til overskrivning af en eksisterende, betalt have (venter på haveside), og Layer 2/3-indhold i backuppen.~~
 
 ### Backlog (ikke tildelt gruppe)
 - B1 `EnableAuthenticator.razor.cs`: issuer i otpauth-URI'en er "Microsoft.AspNetCore.Identity.UI" og vises som kontonavn i authenticator-apps. Overvej "MyGardenPlanner". Ændrer ikke nøglen, men eksisterende poster i brugernes apps beholder det gamle navn. Tjek E2E-hjælpere, der læser URI'en.
 - B2 `AccessDenied.razor.cs`: statusbeskeden til brugere uden 2FA ("Adgang til denne funktion kræver, at du har totrinsbekræftelse aktiveret på din konto.") har ikke "Error"-præfiks og vises derfor som success (grøn) i StatusMessage. Overvej "Error: "-præfiks. Det er en adfærdsændring: opdatér NoMfa-assert (D3, KorrektStepUpTests) og afsnit 4.2.
 - B3 `OnboardingCheckoutPage`: prisberegneren (og dermed gendannelsesvalget i betalingstrinnet) vises først, når "Havenavn" er udfyldt, også for en bruger, der kun vil gendanne en gemt have. Navnet bruges ikke ved gendannelse (PaymentGardenName = den gendannede haves navn). Overvej at vise beregneren uden havenavn, når der findes gemte haver, eller at skjule navnefeltet ved gendannelsesvalg. Ændrer checkout-flowet: opdatér E2E (C7) og afsnit 4.5.
+- B4 Overskrivning af en eksisterende, betalt have fra en backup: `IBackupImportService.OverwriteGardenAsync` er færdig og testet, men har ingen UI. Placeres på en haveside, når flere have-komponenter findes. Senere kan modellen udvides, så en backup kan overskrive en allerede betalt have i forhold til det, der er betalt for.
+- B5 R10.8 Overdragelse af ejerskab med modtagerens accept og betaling: specifikation i Documentation/Specifications/Overdragelse af ejerskab.md (åbne punkter Å1–Å12), ikke implementeret. Erstatter den direkte overdragelse i `AccountDeletionService` (R10.1a) og mailen fra `OwnershipTransferNotifier`. Planlægges som egen rettelsesgruppe (R13).
+- B6 Backup-filen (version 2) indeholder kun profil og egne haver (navn, beskrivelse, arkiveret, oprettelsestidspunkt). Layer 2/3-indhold (bede, planer m.m.) skal med i backup og import, når det bygges (jf. R10.3: nye haveejede entiteter skal klassificeres og cascade fra Garden).
+- 

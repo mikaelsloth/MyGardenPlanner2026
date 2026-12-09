@@ -37,7 +37,7 @@
  | "/admin/security-policies" | Components\Pages\Admin\AdminSecurityPolicyPage.razor | admin-security-policies.md | Ikke startet |
  | "/admin/subscriptions" | Components\Pages\Admin\AdminSubscriptionManagementPage.razor | admin-subscriptions.md | Ikke startet |
  | "/demo-dashboard" | Components\Pages\DemoDashboardPage.razor | demo-dashboard.md | Ikke startet |
- | "/Error" | Components\Pages\Error.razor | Error.md | Ikke startet |
+ | "/Error" | Components\Pages\Error.razor | Error.md | .md oprettet |
  | "/gardens/{GardenId:guid}/access" | Components\Pages\Gardens\GardenAccessManagementPage.razor | gardens-GardenId-access.md | Ikke startet |
  | "/invite" | Components\Pages\InviteAcceptancePage.razor | invite.md | Ikke startet |
  | "/" | Components\Pages\LandingPage.razor | Root.md | Ikke startet |

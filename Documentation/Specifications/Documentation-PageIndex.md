@@ -45,5 +45,5 @@
  | "/onboarding/checkout" | Components\Pages\OnboardingCheckoutPage.razor | onboarding-checkout.md | Ikke startet |
  | "/onboarding/welcome" | Components\Pages\OnboardingWelcomePage.razor | onboarding-welcome.md | Ikke startet |
  | "/pricing" | Components\Pages\PricingPage.razor | pricing.md | Ikke startet |
- | "/privacy" | Components\Pages\PrivacyPage.razor | privacy.md | Ikke startet |
- | "/terms" | Components\Pages\TermsPage.razor | terms.md | .md oprettet |
+ | "/privacy" | Components\Pages\PrivacyPage.razor | privacy.md | .md oprettet |
+ | "/terms" | Components\Pages\TermsPage.razor | terms.md | Afsluttet |

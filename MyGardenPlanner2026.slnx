@@ -21,7 +21,9 @@
     <File Path="Documentation/Specifications/Overdragelse af ejerskab.md" />
     <File Path="Documentation/Specifications/Prismatrix.md" />
   </Folder>
-  <Folder Name="/Documentation/Specifications/Pages/" />
+  <Folder Name="/Documentation/Specifications/Pages/">
+    <File Path="Documentation/Specifications/Pages/terms.md" />
+  </Folder>
   <Folder Name="/Documentation/Testing/">
     <File Path="Documentation/Testing/E2E-PageIndex.md" />
   </Folder>

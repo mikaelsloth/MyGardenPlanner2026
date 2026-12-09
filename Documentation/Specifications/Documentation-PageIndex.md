@@ -31,7 +31,7 @@
  | "/Account/ResendEmailConfirmation" | Components\Account\Pages\ResendEmailConfirmation.razor | Account-ResendEmailConfirmation.md | Ikke startet |
  | "/Account/ResetPassword" | Components\Account\Pages\ResetPassword.razor | Account-ResetPassword.md | Ikke startet |
  | "/Account/ResetPasswordConfirmation" | Components\Account\Pages\ResetPasswordConfirmation.razor | Account-ResetPasswordConfirmation.md | Ikke startet |
- | "/about" | Components\Pages\AboutPage.razor | about.md | Ikke startet |
+ | "/about" | Components\Pages\AboutPage.razor | about.md | .md oprettet |
  | "/admin/audit-log" | Components\Pages\Admin\AdminAuditLogPage.razor | admin-audit-log.md | Ikke startet |
  | "/admin/jit-requests" | Components\Pages\Admin\AdminJitRequestsPage.razor | admin-jit-requests.md | Ikke startet |
  | "/admin/security-policies" | Components\Pages\Admin\AdminSecurityPolicyPage.razor | admin-security-policies.md | Ikke startet |
@@ -45,5 +45,5 @@
  | "/onboarding/checkout" | Components\Pages\OnboardingCheckoutPage.razor | onboarding-checkout.md | Ikke startet |
  | "/onboarding/welcome" | Components\Pages\OnboardingWelcomePage.razor | onboarding-welcome.md | Ikke startet |
  | "/pricing" | Components\Pages\PricingPage.razor | pricing.md | Ikke startet |
- | "/privacy" | Components\Pages\PrivacyPage.razor | privacy.md | .md oprettet |
+ | "/privacy" | Components\Pages\PrivacyPage.razor | privacy.md | PR oprettet |
  | "/terms" | Components\Pages\TermsPage.razor | terms.md | Afsluttet |

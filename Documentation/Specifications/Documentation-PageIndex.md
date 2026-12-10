@@ -31,19 +31,19 @@
  | "/Account/ResendEmailConfirmation" | Components\Account\Pages\ResendEmailConfirmation.razor | Account-ResendEmailConfirmation.md | Ikke startet |
  | "/Account/ResetPassword" | Components\Account\Pages\ResetPassword.razor | Account-ResetPassword.md | Ikke startet |
  | "/Account/ResetPasswordConfirmation" | Components\Account\Pages\ResetPasswordConfirmation.razor | Account-ResetPasswordConfirmation.md | Ikke startet |
- | "/about" | Components\Pages\AboutPage.razor | about.md | PR oprettet |
+ | "/about" | Components\Pages\AboutPage.razor | about.md | Afsluttet |
  | "/admin/audit-log" | Components\Pages\Admin\AdminAuditLogPage.razor | admin-audit-log.md | Ikke startet |
  | "/admin/jit-requests" | Components\Pages\Admin\AdminJitRequestsPage.razor | admin-jit-requests.md | Ikke startet |
  | "/admin/security-policies" | Components\Pages\Admin\AdminSecurityPolicyPage.razor | admin-security-policies.md | Ikke startet |
  | "/admin/subscriptions" | Components\Pages\Admin\AdminSubscriptionManagementPage.razor | admin-subscriptions.md | Ikke startet |
  | "/demo-dashboard" | Components\Pages\DemoDashboardPage.razor | demo-dashboard.md | Ikke startet |
- | "/Error" | Components\Pages\Error.razor | Error.md | .md oprettet |
+ | "/Error" | Components\Pages\Error.razor | Error.md | Afsluttet |
  | "/gardens/{GardenId:guid}/access" | Components\Pages\Gardens\GardenAccessManagementPage.razor | gardens-GardenId-access.md | Ikke startet |
  | "/invite" | Components\Pages\InviteAcceptancePage.razor | invite.md | Ikke startet |
  | "/" | Components\Pages\LandingPage.razor | Root.md | Ikke startet |
- | "/not-found" | Components\Pages\NotFound.razor | not-found.md | .md oprettet |
+ | "/not-found" | Components\Pages\NotFound.razor | not-found.md | Afsluttet |
  | "/onboarding/checkout" | Components\Pages\OnboardingCheckoutPage.razor | onboarding-checkout.md | Ikke startet |
  | "/onboarding/welcome" | Components\Pages\OnboardingWelcomePage.razor | onboarding-welcome.md | Ikke startet |
  | "/pricing" | Components\Pages\PricingPage.razor | pricing.md | Ikke startet |
- | "/privacy" | Components\Pages\PrivacyPage.razor | privacy.md | PR oprettet |
+ | "/privacy" | Components\Pages\PrivacyPage.razor | privacy.md | Afsluttet |
  | "/terms" | Components\Pages\TermsPage.razor | terms.md | Afsluttet |

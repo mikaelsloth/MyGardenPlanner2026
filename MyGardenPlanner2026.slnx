@@ -22,6 +22,10 @@
     <File Path="Documentation/Specifications/Prismatrix.md" />
   </Folder>
   <Folder Name="/Documentation/Specifications/Pages/">
+    <File Path="Documentation/Specifications/Pages/about.md" />
+    <File Path="Documentation/Specifications/Pages/error.md" />
+    <File Path="Documentation/Specifications/Pages/not-found.md" />
+    <File Path="Documentation/Specifications/Pages/privacy.md" />
     <File Path="Documentation/Specifications/Pages/terms.md" />
   </Folder>
   <Folder Name="/Documentation/Testing/">

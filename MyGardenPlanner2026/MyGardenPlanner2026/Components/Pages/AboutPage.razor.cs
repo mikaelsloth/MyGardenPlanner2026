@@ -1,5 +1,12 @@
 namespace MyGardenPlanner2026.Components.Pages;
 
+/// <summary>
+/// Offentlig informationsside (<c>/about</c>) om MyGardenPlanner: intro, fire funktionskort,
+/// teknologi, krediteringer og kontakt. Siden er statisk SSR og har hverken services, parametre eller dataadgang.
+/// </summary>
+/// <remarks>
+/// Funktionskortene stammer fra den statiske liste <c>Features</c>. Siden kaster ingen exceptions.
+/// </remarks>
 public partial class AboutPage
 {
     private static readonly IReadOnlyList<(string Title, string Description)> Features =

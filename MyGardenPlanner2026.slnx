@@ -26,6 +26,7 @@
     <File Path="Documentation/Specifications/Pages/error.md" />
     <File Path="Documentation/Specifications/Pages/not-found.md" />
     <File Path="Documentation/Specifications/Pages/privacy.md" />
+    <File Path="Documentation/Specifications/Pages/root.md" />
     <File Path="Documentation/Specifications/Pages/terms.md" />
   </Folder>
   <Folder Name="/Documentation/Testing/">

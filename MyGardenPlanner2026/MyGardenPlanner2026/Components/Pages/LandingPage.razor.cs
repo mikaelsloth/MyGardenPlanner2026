@@ -4,6 +4,13 @@ using Microsoft.AspNetCore.Components;
 using MyGardenPlanner2026.Core.Contracts.Layer1;
 using MyGardenPlanner2026.Core.Entities.Layer1;
 
+/// <summary>
+/// Offentlig forside (<c>/</c>) med hero-sektion, funktionskort, fremhævede abonnementer
+/// med årlige priser og en opfordring til at oprette en gratis konto.
+/// </summary>
+/// <remarks>
+/// Bruger <c>PublicLayout</c> og render mode <c>InteractiveServer</c>. Kræver ikke login.
+/// </remarks>
 public partial class LandingPage
 {
     [Inject]

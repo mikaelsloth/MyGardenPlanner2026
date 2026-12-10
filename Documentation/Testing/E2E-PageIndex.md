@@ -248,7 +248,7 @@ Alle er offentlige (ingen login). Titler er `<PageTitle>`.
 ```
 / LandingPage
 Titel: MyGardenPlanner – Planlæg din drømmehave
-h1 ligger i HeroBanner (tekst ikke verificeret). Fremhævede priskort vises efter skeleton.
+h1 (i HeroBanner): Planlæg, design og dyrk din drømmehave. Fremhævede priskort vises efter skeleton.
 Fil: Components/Pages/LandingPage.razor
 ```
 ```

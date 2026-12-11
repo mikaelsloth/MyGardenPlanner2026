@@ -26,7 +26,7 @@
  | "/Account/Manage/ResetAuthenticator" | Components\Account\Pages\Manage\ResetAuthenticator.razor | Account-Manage-ResetAuthenticator.md | Ikke startet |
  | "/Account/Manage/SetPassword" | Components\Account\Pages\Manage\SetPassword.razor | Account-Manage-SetPassword.md | Ikke startet |
  | "/Account/Manage/TwoFactorAuthentication" | Components\Account\Pages\Manage\TwoFactorAuthentication.razor | Account-Manage-TwoFactorAuthentication.md | Ikke startet |
- | "/Account/Register" | Components\Account\Pages\Register.razor | Account-Register.md | Ikke startet |
+ | "/Account/Register" | Components\Account\Pages\Register.razor | Account-Register.md | PR oprettet |
  | "/Account/RegisterConfirmation" | Components\Account\Pages\RegisterConfirmation.razor | Account-RegisterConfirmation.md | Ikke startet |
  | "/Account/ResendEmailConfirmation" | Components\Account\Pages\ResendEmailConfirmation.razor | Account-ResendEmailConfirmation.md | Ikke startet |
  | "/Account/ResetPassword" | Components\Account\Pages\ResetPassword.razor | Account-ResetPassword.md | Ikke startet |

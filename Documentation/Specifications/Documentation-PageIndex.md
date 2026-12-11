@@ -1,6 +1,6 @@
  | Page | File | Dokumentation | Status |
  | ---- | ---- | ---- | ---- |
- | "/Account/AccessDenied" | Components\Account\Pages\AccessDenied.razor | Account-AccessDenied.md | Ikke startet |
+ | "/Account/AccessDenied" | Components\Account\Pages\AccessDenied.razor | Account-AccessDenied.md | Afsluttet |
  | "/Account/ConfirmEmail" | Components\Account\Pages\ConfirmEmail.razor | Account-ConfirmEmail.md | Ikke startet |
  | "/Account/ConfirmEmailChange" | Components\Account\Pages\ConfirmEmailChange.razor | Account-ConfirmEmailChange.md | Ikke startet |
  | "/Account/ExternalLogin" | Components\Account\Pages\ExternalLogin.razor | Account-ExternalLogin.md | Ikke startet |
@@ -8,7 +8,7 @@
  | "/Account/ForgotPasswordConfirmation" | Components\Account\Pages\ForgotPasswordConfirmation.razor | Account-ForgotPasswordConfirmation.md | Ikke startet |
  | "/Account/InvalidPasswordReset" | Components\Account\Pages\InvalidPasswordReset.razor | Account-InvalidPasswordReset.md | Ikke startet |
  | "/Account/InvalidUser" | Components\Account\Pages\InvalidUser.razor | Account-InvalidUser.md | Ikke startet |
- | "/Account/Lockout" | Components\Account\Pages\Lockout.razor | Account-Lockout.md | Ikke startet |
+ | "/Account/Lockout" | Components\Account\Pages\Lockout.razor | Account-Lockout.md | Afsluttet |
  | "/Account/Login" | Components\Account\Pages\Login.razor | Account-Login.md | Ikke startet |
  | "/Account/LoginWith2fa" | Components\Account\Pages\LoginWith2fa.razor | Account-LoginWith2fa.md | Ikke startet |
  | "/Account/LoginWithRecoveryCode" | Components\Account\Pages\LoginWithRecoveryCode.razor | Account-LoginWithRecoveryCode.md | Ikke startet |

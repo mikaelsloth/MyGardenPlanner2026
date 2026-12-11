@@ -9,6 +9,11 @@ using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Text.Encodings.Web;
 
+/// <summary>
+/// Kodefil bag siden <c>/Account/Register</c>. Opretter en bruger med e-mail og adgangskode
+/// via ASP.NET Core Identity, sender et bekræftelseslink og videresender brugeren.
+/// Siden renderes som statisk SSR, og formularen modtages via <c>[SupplyParameterFromForm]</c>.
+/// </summary>
 public partial class Register
 {
     private IEnumerable<IdentityError>? identityErrors;
@@ -26,6 +31,22 @@ public partial class Register
 
     protected override void OnInitialized() => Input ??= new();
 
+    /// <summary>
+    /// Opretter brugeren ud fra <c>Input</c>: sætter brugernavn og e-mail til den indtastede e-mail,
+    /// opretter brugeren med adgangskoden, genererer et e-mailbekræftelsestoken og sender linket
+    /// til <c>Account/ConfirmEmail</c>. Afvises oprettelsen, gemmes Identity-fejlene til visning
+    /// på siden, og metoden afsluttes uden videresendelse. Er
+    /// <c>UserManager.Options.SignIn.RequireConfirmedAccount</c> sand, videresendes til
+    /// <c>Account/RegisterConfirmation</c>. Ellers logges brugeren ind (ikke vedvarende) og
+    /// videresendes til <c>ReturnUrl</c>.
+    /// </summary>
+    /// <param name="editContext">Edit-konteksten fra <c>EditForm.OnValidSubmit</c>. Bruges ikke.</param>
+    /// <returns>En <see cref="Task"/>, der fuldføres, når oprettelsen og videresendelsen er udført.</returns>
+    /// <exception cref="InvalidOperationException">Fra <c>CreateUser</c>, hvis <c>ApplicationUser</c> ikke kan instantieres.</exception>
+    /// <exception cref="NotSupportedException">Fra <c>GetEmailStore</c>, hvis brugerlageret ikke understøtter e-mail.</exception>
+    /// <exception cref="InvalidCastException">Fra <c>GetEmailStore</c>, hvis <c>IUserStore</c> ikke implementerer <c>IUserEmailStore</c>.</exception>
+    /// <exception cref="ArgumentException">Fra <c>IdentityRedirectManager.RedirectTo</c>, hvis <c>ReturnUrl</c> ligger uden for appens base-URI (formentlig, ikke verificeret).</exception>
+    /// <remarks>Undtagelser fra <c>UserStore</c>, <c>UserManager</c> og <c>IEmailSender</c> bobler uændret op.</remarks>
     public async Task RegisterUserAsync(EditContext editContext)
     {
         var user = CreateUser();
@@ -65,6 +86,14 @@ public partial class Register
         }
     }
 
+    /// <summary>
+    /// Opretter en ny, tom <see cref="ApplicationUser"/> med <see cref="Activator.CreateInstance{T}"/>.
+    /// </summary>
+    /// <returns>En ny <see cref="ApplicationUser"/>-instans.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// Hvis <see cref="ApplicationUser"/> ikke kan instantieres (abstrakt eller uden parameterløs konstruktør).
+    /// Den oprindelige undtagelse medtages ikke som <c>InnerException</c>.
+    /// </exception>
     private ApplicationUser CreateUser()
     {
         try
@@ -78,23 +107,35 @@ public partial class Register
         }
     }
 
+    /// <summary>
+    /// Henter den injicerede <c>IUserStore</c> som <see cref="IUserEmailStore{TUser}"/>.
+    /// </summary>
+    /// <returns>Brugerlageret som <see cref="IUserEmailStore{TUser}"/>.</returns>
+    /// <exception cref="NotSupportedException">Hvis <c>UserManager.SupportsUserEmail</c> er falsk.</exception>
+    /// <exception cref="InvalidCastException">Hvis <c>UserStore</c> ikke implementerer <see cref="IUserEmailStore{TUser}"/>.</exception>
     private IUserEmailStore<ApplicationUser> GetEmailStore() => !UserManager.SupportsUserEmail
             ? throw new NotSupportedException("The default UI requires a user store with email support.")
             : (IUserEmailStore<ApplicationUser>)UserStore;
 
+    /// <summary>
+    /// Formularmodel for oprettelse af bruger. Valideringsbeskederne er danske (<c>AccountMessages</c>).
+    /// </summary>
     private sealed class InputModel
     {
+        /// <summary>Brugerens e-mail, bruges også som brugernavn. Påkrævet og skal være en gyldig e-mailadresse.</summary>
         [Required(ErrorMessage = AccountMessages.FieldRequired)]
         [EmailAddress(ErrorMessage = AccountMessages.InvalidEmail)]
         [Display(Name = "E-mail")]
         public string Email { get; set; } = "";
 
+        /// <summary>Den valgte adgangskode. Påkrævet, 6-100 tegn. Identitys egen adgangskodepolitik gælder desuden ved oprettelsen.</summary>
         [Required(ErrorMessage = AccountMessages.FieldRequired)]
         [StringLength(100, ErrorMessage = AccountMessages.PasswordsLength, MinimumLength = 6)]
         [DataType(DataType.Password)]
         [Display(Name = "Adgangskode")]
         public string Password { get; set; } = "";
 
+        /// <summary>Gentagelse af adgangskoden. Skal være identisk med <see cref="Password"/>.</summary>
         [DataType(DataType.Password)]
         [Display(Name = "Bekræft adgangskode")]
         [Compare(nameof(Password), ErrorMessage = AccountMessages.PasswordsDoNotMatch)]

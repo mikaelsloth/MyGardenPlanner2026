@@ -248,7 +248,7 @@ Alle er offentlige (ingen login). Titler er `<PageTitle>`.
 ```
 / LandingPage
 Titel: MyGardenPlanner – Planlæg din drømmehave
-h1 ligger i HeroBanner (tekst ikke verificeret). Fremhævede priskort vises efter skeleton.
+h1 (i HeroBanner): Planlæg, design og dyrk din drømmehave. Fremhævede priskort vises efter skeleton.
 Fil: Components/Pages/LandingPage.razor
 ```
 ```
@@ -585,49 +585,49 @@ Filer: GardenAccessManagementPage.razor (+ .cs, .css)
 | A1 | Offentlige sider loader | OffentligeSiderLoadTests | Loadside_`<Side>`_`<bredde>` (25) | grøn |
 | A2 | Pricing-calculator vs. Prismatrix | PricingCalculatorTests | Prisberegning_PricingCalculator_`<bredde>` (3) | grøn |
 | A3 | Mobilmenu og fokus-trap | MobilmenuTests | ingen | grøn |
-| B1 | Opret bruger | OpretBrugerTests | Oprettelse_Register_`<bredde>` (5), Oprettelse_RegisterConfirmation_`<bredde>` (5) | ikke kørt |
-| B2 | Forkert login og Lockout | ForkertLoginTests | ForkertLogin_Lockout_`<bredde>` (3) | ikke kørt |
-| B3 | 2FA | TofaktorTests | 2FA_EnableAuthenticator, 2FA_RecoveryCodes, 2FA_LoginWith2fa (`<bredde>`) (9) | ikke kørt |
-| B4 | Recovery code | GendannelseskodeTests | Gendannelseskode_LoginWithRecoveryCode, Gendannelseskode_LoginWithRecoveryCodeFejl (`<bredde>`) (6) | ikke kørt |
-| B5 | Passkey | PasskeyTests | Passkey_Passkeys, Passkey_RenamePasskey, Passkey_Login (`<bredde>`) (9) | ikke kørt |
-| C1 | Skift e-mail | SkiftEmailTests | SkiftEmail_Email_`<bredde>` (5), SkiftEmail_EmailEfterSkift_`<bredde>` (5) | ikke kørt |
-| C2 | Skift password | SkiftPasswordTests | SkiftPassword_ChangePassword_`<bredde>` (5), SkiftPassword_ChangePasswordEfterSkift_`<bredde>` (5) | ikke kørt |
-| C3 | Download/slet personlige data | PersonligeDataTests | PersonligeData_PersonalData_`<bredde>` (5), PersonligeData_DeletePersonalData_`<bredde>` (5) | ikke kørt |
-| C4 | Download backup før sletning | BackupDownloadTests | ingen | ikke kørt |
-| C5 | Slet konto: haver med flere medlemmer | KontosletningHaverTests | ingen | ikke kørt |
-| C6 | Slet konto: gemte haver og tilbud om gendannelse | GemteHaverTests | ingen | ikke kørt |
-| C7 | Gendan en gemt have i checkout | GendannelseTests | ingen | ikke kørt |
-| C8 | Gendan fra backup-fil i checkout | BackupImportTests | ingen | ikke kørt |
+| B1 | Opret bruger | OpretBrugerTests | Oprettelse_Register_`<bredde>` (5), Oprettelse_RegisterConfirmation_`<bredde>` (5) | grøn |
+| B2 | Forkert login og Lockout | ForkertLoginTests | ForkertLogin_Lockout_`<bredde>` (3) | grøn |
+| B3 | 2FA | TofaktorTests | 2FA_EnableAuthenticator, 2FA_RecoveryCodes, 2FA_LoginWith2fa (`<bredde>`) (9) | grøn |
+| B4 | Recovery code | GendannelseskodeTests | Gendannelseskode_LoginWithRecoveryCode, Gendannelseskode_LoginWithRecoveryCodeFejl (`<bredde>`) (6) | grøn |
+| B5 | Passkey | PasskeyTests | Passkey_Passkeys, Passkey_RenamePasskey, Passkey_Login (`<bredde>`) (9) | grøn |
+| C1 | Skift e-mail | SkiftEmailTests | SkiftEmail_Email_`<bredde>` (5), SkiftEmail_EmailEfterSkift_`<bredde>` (5) | grøn |
+| C2 | Skift password | SkiftPasswordTests | SkiftPassword_ChangePassword_`<bredde>` (5), SkiftPassword_ChangePasswordEfterSkift_`<bredde>` (5) | grøn |
+| C3 | Download/slet personlige data | PersonligeDataTests | PersonligeData_PersonalData_`<bredde>` (5), PersonligeData_DeletePersonalData_`<bredde>` (5) | grøn |
+| C4 | Download backup før sletning | BackupDownloadTests | ingen | grøn |
+| C5 | Slet konto: haver med flere medlemmer | KontosletningHaverTests | ingen | grøn |
+| C6 | Slet konto: gemte haver og tilbud om gendannelse | GemteHaverTests | ingen | grøn |
+| C7 | Gendan en gemt have i checkout | GendannelseTests | ingen | grøn |
+| C8 | Gendan fra backup-fil i checkout | BackupImportTests | ingen | grøn |
 | D1 | Modal vises ved beskyttet handling (+ AccessDenied for Requester) | ModalVisesTests | StepUp_`<Side>`_Side (20), StepUp_`<Side>`_Modal (15), StepUp_AccessDenied_`<bredde>` (5) | grøn |
-| D1b | Step-up-modal: Esc, fokus-trap, fokus-returnering, ingen baggrundslukning | StepUpModalTastaturTests | ingen | ikke kørt |
+| D1b | Step-up-modal: Esc, fokus-trap, fokus-returnering, ingen baggrundslukning | StepUpModalTastaturTests | ingen | grøn |
 | D2 | Forkert password/TOTP i modal + alarm ved 5. fejl | ForkertPasswordModalTests | StepUp_AdminSecurityPolicies_ForkertPassword_`<bredde>` (5) | grøn |
-| D3 | Korrekt step-up, vindue og udløb, NoMfa | KorrektStepUpTests | StepUp_AdminSecurityPolicies_Foer, StepUp_AdminSecurityPolicies_Efter (`<bredde>`) (6) | ikke kørt |
-| E1 | Anmodning uden for policy-grænser | AnmodningUdenForGraenserTests | JIT_E1_Fejl_`<bredde>` (3) | ikke kørt |
-| E2 | Ansøger ser ikke egen anmodning i kø | EgenAnmodningIKoeTests | JIT_E2_Koe_`<bredde>` (5) | ikke kørt |
-| E3 | Godkendelse → adgang straks | GodkendelseTests | JIT_E3_Foer_`<bredde>` (3), JIT_E3_Efter_`<bredde>` (3) | ikke kørt |
-| E4 | Afvisning → adgang nægtes | AfvisningTests | JIT_E4_AccessDenied_`<bredde>` (3) | ikke kørt |
-| E5 | Sweep markerer udløbne som Expired | SweepUdloebTests | JIT_E5_Udloebet_`<bredde>` (3) | ikke kørt |
-| E6 | Anmodning afvises ved medlemskab/åben anmodning | AnmodningAfvisesTests | JIT_E6_Fejl_<bredde> (3) | ikke kørt |
-| E7 | JIT sender sikkerhedsalarm ved anmodning og godkendelse | SikkerhedsalarmTests | ingen | ikke kørt |
-| E8 | Ansøger trækker egen afventende anmodning tilbage | TilbagetraekningTests | JIT_E8_Annulleret_<bredde> (3) | ikke kørt |
-| F1 | Rediger basispris | RedigerBasisprisTests | Basispris_AdminSubscriptions_Gem, Basispris_Pricing_Efter (`<bredde>`) (4) | ikke kørt |
-| F2 | Rediger volumenrabat | RedigerVolumenrabatTests | Volumenrabat_AdminSubscriptions_Gem, Volumenrabat_Pricing_Efter (`<bredde>`) (4) | ikke kørt |
-| F3 | Tilkøb og duplikat | RedigerTilkoebTests | Tilkoeb_AdminSubscriptions_Gem, Tilkoeb_AdminSubscriptions_Duplikat, Tilkoeb_Pricing_Efter (`<bredde>`) (6) | ikke kørt |
-| G1 | Sikkerhedspolicy-faner loader seedede værdier | SikkerhedspolicyFanerTests | Sikkerhedspolicies_G1_`<Fane>`_`<bredde>` (12) | ikke kørt |
-| G2a | JIT-policy træder i kraft | JitPolicyIKraftTests | ingen | ikke kørt |
-| G2b | Fejl-tracker-policy træder i kraft | FejlTrackerPolicyIKraftTests | ingen | ikke kørt |
-| G2c | AuditLog-eksport-policy træder i kraft | ExportJobPolicyIKraftTests | ingen | ikke kørt |
-| G2d | ReAuth-policy træder i kraft | ReAuthPolicyIKraftTests | ingen | ikke kørt |
-| G2e | Admin-API-ratelimit træder i kraft | AdminApiPolicyIKraftTests | ingen | ikke kørt |
-| G2f | Login-ratelimit træder i kraft | LoginPolicyIKraftTests | ingen | ikke kørt |
-| H1 | 6. hurtige login-forsøg → 429 med besked og Retry-After | LoginRateLimitTests | RateLimiting_H1_`<bredde>` (2) | ikke kørt |
-| H2 | Gem-spam i policy-editor → rate-limit-fejl | AdminHandlingerRateLimitTests | RateLimiting_H2_`<bredde>` (2) | ikke kørt |
+| D3 | Korrekt step-up, vindue og udløb, NoMfa | KorrektStepUpTests | StepUp_AdminSecurityPolicies_Foer, StepUp_AdminSecurityPolicies_Efter (`<bredde>`) (6) | grøn |
+| E1 | Anmodning uden for policy-grænser | AnmodningUdenForGraenserTests | JIT_E1_Fejl_`<bredde>` (3) | grøn |
+| E2 | Ansøger ser ikke egen anmodning i kø | EgenAnmodningIKoeTests | JIT_E2_Koe_`<bredde>` (5) | grøn |
+| E3 | Godkendelse → adgang straks | GodkendelseTests | JIT_E3_Foer_`<bredde>` (3), JIT_E3_Efter_`<bredde>` (3) | grøn |
+| E4 | Afvisning → adgang nægtes | AfvisningTests | JIT_E4_AccessDenied_`<bredde>` (3) | grøn |
+| E5 | Sweep markerer udløbne som Expired | SweepUdloebTests | JIT_E5_Udloebet_`<bredde>` (3) | grøn |
+| E6 | Anmodning afvises ved medlemskab/åben anmodning | AnmodningAfvisesTests | JIT_E6_Fejl_<bredde> (3) | grøn |
+| E7 | JIT sender sikkerhedsalarm ved anmodning og godkendelse | SikkerhedsalarmTests | ingen | grøn |
+| E8 | Ansøger trækker egen afventende anmodning tilbage | TilbagetraekningTests | JIT_E8_Annulleret_<bredde> (3) | grøn |
+| F1 | Rediger basispris | RedigerBasisprisTests | Basispris_AdminSubscriptions_Gem, Basispris_Pricing_Efter (`<bredde>`) (4) | grøn |
+| F2 | Rediger volumenrabat | RedigerVolumenrabatTests | Volumenrabat_AdminSubscriptions_Gem, Volumenrabat_Pricing_Efter (`<bredde>`) (4) | grøn |
+| F3 | Tilkøb og duplikat | RedigerTilkoebTests | Tilkoeb_AdminSubscriptions_Gem, Tilkoeb_AdminSubscriptions_Duplikat, Tilkoeb_Pricing_Efter (`<bredde>`) (6) | grøn |
+| G1 | Sikkerhedspolicy-faner loader seedede værdier | SikkerhedspolicyFanerTests | Sikkerhedspolicies_G1_`<Fane>`_`<bredde>` (12) | grøn |
+| G2a | JIT-policy træder i kraft | JitPolicyIKraftTests | ingen | grøn |
+| G2b | Fejl-tracker-policy træder i kraft | FejlTrackerPolicyIKraftTests | ingen | grøn |
+| G2c | AuditLog-eksport-policy træder i kraft | ExportJobPolicyIKraftTests | ingen | grøn |
+| G2d | ReAuth-policy træder i kraft | ReAuthPolicyIKraftTests | ingen | grøn |
+| G2e | Admin-API-ratelimit træder i kraft | AdminApiPolicyIKraftTests | ingen | grøn |
+| G2f | Login-ratelimit træder i kraft | LoginPolicyIKraftTests | ingen | grøn |
+| H1 | 6. hurtige login-forsøg → 429 med besked og Retry-After | LoginRateLimitTests | RateLimiting_H1_`<bredde>` (2) | grøn |
+| H2 | Gem-spam i policy-editor → rate-limit-fejl | AdminHandlingerRateLimitTests | RateLimiting_H2_`<bredde>` (2) | grøn |
 | I1 | AdminNavMenu viser kun tilladte links (+ JIT-eskalering) | AdminNavigationTests | Adgangskontrol_I1_`<Persona>`_`<bredde>` (8), Adgangskontrol_I1d_`<bredde>` (2) | grøn |
 | I2 | Direkte URL uden rolle (anonym → login, krydsadgang → AccessDenied) | AdminDirektUrlTests | Adgangskontrol_I2_Anonym_`<Side>`_`<bredde>` (8), Adgangskontrol_I2_AccessDenied_`<Persona>`_`<Side>`_`<bredde>` (18) | grøn |
-| J1 | AuditLog: filtrering, sortering, paginering, præference | AuditLogFilterTests | Auditlog_J1_Filtreret, Auditlog_J1_IngenResultater (`<bredde>`) (4) | ikke kørt |
-| J2 | Admin CRUD findes som rækker (policy, volumenrabat, basispris, tilkøb, opret/slet trin, JIT) | AdminHandlingerIAuditLogTests | Auditlog_J2_Raekker_`<bredde>` (2) | ikke kørt |
-| J3 | AuditLog: detaljemodal viser Old/New JSON | AuditLogDetailTests | Auditlog_J3_Detaljer_`<bredde>` (2) | ikke kørt |
-| J4 | Eksport: step-up, formater, ugyldigt token, baggrundseksport; grænser 50.000/250.000 | AuditLogEksportTests, AuditLogEksportVolumenTests | Auditlog_J4_StepUp_`<bredde>` (2), Auditlog_J4_Bekraeftelse_`<bredde>` (2), Auditlog_J4_Graense_`<bredde>` (2) | ikke kørt |
+| J1 | AuditLog: filtrering, sortering, paginering, præference | AuditLogFilterTests | Auditlog_J1_Filtreret, Auditlog_J1_IngenResultater (`<bredde>`) (4) | grøn |
+| J2 | Admin CRUD findes som rækker (policy, volumenrabat, basispris, tilkøb, opret/slet trin, JIT) | AdminHandlingerIAuditLogTests | Auditlog_J2_Raekker_`<bredde>` (2) | grøn |
+| J3 | AuditLog: detaljemodal viser Old/New JSON | AuditLogDetailTests | Auditlog_J3_Detaljer_`<bredde>` (2) | grøn |
+| J4 | Eksport: step-up, formater, ugyldigt token, baggrundseksport; grænser 50.000/250.000 | AuditLogEksportTests, AuditLogEksportVolumenTests | Auditlog_J4_StepUp_`<bredde>` (2), Auditlog_J4_Bekraeftelse_`<bredde>` (2), Auditlog_J4_Graense_`<bredde>` (2) | grøn |
 
 Testklasserne ligger under `ManualSmoke/Tjekliste<bogstav>/` (A–J). Volumentests (`PlaywrightVolumeAppCollection`) ligger under `ManualSmoke/TjeklisteJ/` (`AuditLogEksportVolumenTests`).
 

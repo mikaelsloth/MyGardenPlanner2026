@@ -1,6 +1,6 @@
  | Page | File | Dokumentation | Status |
  | ---- | ---- | ---- | ---- |
- | "/Account/AccessDenied" | Components\Account\Pages\AccessDenied.razor | Account-AccessDenied.md | Ikke startet |
+ | "/Account/AccessDenied" | Components\Account\Pages\AccessDenied.razor | Account-AccessDenied.md | Afsluttet |
  | "/Account/ConfirmEmail" | Components\Account\Pages\ConfirmEmail.razor | Account-ConfirmEmail.md | Ikke startet |
  | "/Account/ConfirmEmailChange" | Components\Account\Pages\ConfirmEmailChange.razor | Account-ConfirmEmailChange.md | Ikke startet |
  | "/Account/ExternalLogin" | Components\Account\Pages\ExternalLogin.razor | Account-ExternalLogin.md | Ikke startet |
@@ -8,7 +8,7 @@
  | "/Account/ForgotPasswordConfirmation" | Components\Account\Pages\ForgotPasswordConfirmation.razor | Account-ForgotPasswordConfirmation.md | Ikke startet |
  | "/Account/InvalidPasswordReset" | Components\Account\Pages\InvalidPasswordReset.razor | Account-InvalidPasswordReset.md | Ikke startet |
  | "/Account/InvalidUser" | Components\Account\Pages\InvalidUser.razor | Account-InvalidUser.md | Ikke startet |
- | "/Account/Lockout" | Components\Account\Pages\Lockout.razor | Account-Lockout.md | Ikke startet |
+ | "/Account/Lockout" | Components\Account\Pages\Lockout.razor | Account-Lockout.md | Afsluttet |
  | "/Account/Login" | Components\Account\Pages\Login.razor | Account-Login.md | Ikke startet |
  | "/Account/LoginWith2fa" | Components\Account\Pages\LoginWith2fa.razor | Account-LoginWith2fa.md | Ikke startet |
  | "/Account/LoginWithRecoveryCode" | Components\Account\Pages\LoginWithRecoveryCode.razor | Account-LoginWithRecoveryCode.md | Ikke startet |
@@ -40,10 +40,10 @@
  | "/Error" | Components\Pages\Error.razor | Error.md | Afsluttet |
  | "/gardens/{GardenId:guid}/access" | Components\Pages\Gardens\GardenAccessManagementPage.razor | gardens-GardenId-access.md | Ikke startet |
  | "/invite" | Components\Pages\InviteAcceptancePage.razor | invite.md | Ikke startet |
- | "/" | Components\Pages\LandingPage.razor | Root.md | Ikke startet |
+ | "/" | Components\Pages\LandingPage.razor | Root.md | Afsluttet |
  | "/not-found" | Components\Pages\NotFound.razor | not-found.md | Afsluttet |
  | "/onboarding/checkout" | Components\Pages\OnboardingCheckoutPage.razor | onboarding-checkout.md | Ikke startet |
  | "/onboarding/welcome" | Components\Pages\OnboardingWelcomePage.razor | onboarding-welcome.md | Ikke startet |
- | "/pricing" | Components\Pages\PricingPage.razor | pricing.md | Ikke startet |
+ | "/pricing" | Components\Pages\PricingPage.razor | pricing.md | Afsluttet |
  | "/privacy" | Components\Pages\PrivacyPage.razor | privacy.md | Afsluttet |
  | "/terms" | Components\Pages\TermsPage.razor | terms.md | Afsluttet |

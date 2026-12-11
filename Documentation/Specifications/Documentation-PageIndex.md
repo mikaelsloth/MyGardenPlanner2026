@@ -40,7 +40,7 @@
  | "/Error" | Components\Pages\Error.razor | Error.md | Afsluttet |
  | "/gardens/{GardenId:guid}/access" | Components\Pages\Gardens\GardenAccessManagementPage.razor | gardens-GardenId-access.md | Ikke startet |
  | "/invite" | Components\Pages\InviteAcceptancePage.razor | invite.md | Ikke startet |
- | "/" | Components\Pages\LandingPage.razor | Root.md | .md oprettet |
+ | "/" | Components\Pages\LandingPage.razor | Root.md | Afsluttet |
  | "/not-found" | Components\Pages\NotFound.razor | not-found.md | Afsluttet |
  | "/onboarding/checkout" | Components\Pages\OnboardingCheckoutPage.razor | onboarding-checkout.md | Ikke startet |
  | "/onboarding/welcome" | Components\Pages\OnboardingWelcomePage.razor | onboarding-welcome.md | Ikke startet |

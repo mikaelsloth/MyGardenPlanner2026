@@ -4,6 +4,11 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.WebUtilities;
 using System.Text;
 
+/// <summary>
+/// Kodebag siden for <c>/Account/ConfirmEmailChange</c>. Bekræfter skift af e-mail via linket
+/// fra bekræftelsesmailen (query: <c>UserId</c>, <c>Email</c>, <c>Code</c>), skifter e-mail og
+/// brugernavn og logger brugeren ind igen. Offentlig side, statisk SSR.
+/// </summary>
 public partial class ConfirmEmailChange
 {
     private string? message;
@@ -20,6 +25,31 @@ public partial class ConfirmEmailChange
     [SupplyParameterFromQuery]
     private string? Code { get; set; }
 
+    /// <summary>
+    /// Udfører e-mailskiftet, når siden initialiseres. Mangler <c>UserId</c>, <c>Email</c> eller
+    /// <c>Code</c>, redirectes til <c>Account/Login</c> med en fejlbesked i status-cookien.
+    /// Ellers slås brugeren op, koden Base64Url-dekodes, e-mailen skiftes
+    /// (<c>ChangeEmailAsync</c>) og brugernavnet sættes til den nye e-mail. Ved succes
+    /// opdateres loginet (<c>RefreshSignInAsync</c>). Resultatet lægges i <c>message</c>
+    /// og vises af <c>StatusMessage</c>. Fejlbeskeder starter med "Error".
+    /// </summary>
+    /// <returns>En <see cref="Task"/>, der fuldføres, når e-mailskiftet er behandlet.</returns>
+    /// <exception cref="NullReferenceException">
+    /// <c>HttpContext</c> er <c>null</c> (siden renderes ikke som statisk SSR), og
+    /// <c>RedirectToWithStatus</c> forsøger at skrive status-cookien.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// <c>RefreshSignInAsync</c> kan ikke skrive login-cookien, fordi svaret allerede er startet.
+    /// </exception>
+    /// <exception cref="Exception">
+    /// Databasefejl fra <c>UserManager</c>-kaldene (<c>FindByIdAsync</c>, <c>ChangeEmailAsync</c>,
+    /// <c>SetUserNameAsync</c>) propagerer uhåndteret.
+    /// </exception>
+    /// <remarks>
+    /// <see cref="FormatException"/> fra <c>WebEncoders.Base64UrlDecode</c> fanges internt og giver
+    /// beskeden "Error: Der opstod en fejl ved skift af e-mail." <c>ArgumentNullException</c> fra
+    /// <c>FindByIdAsync</c>/<c>ChangeEmailAsync</c> kan ikke opstå, da null-parametre afvises først.
+    /// </remarks>
     protected override async Task OnInitializedAsync()
     {
         if (UserId is null || Email is null || Code is null)

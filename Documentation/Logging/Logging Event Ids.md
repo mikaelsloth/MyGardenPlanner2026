@@ -136,3 +136,5 @@ EventId | Fil | Metode |
 1187 | BackupImportService.cs | GardenOverwrittenFromBackup |
 1188 | BackupImportService.cs | ImportRejected |
 1189 | BackupImportService.cs | ImportProofRejected |
+1190 | ConfirmEmailChange.razor.cs | EmailChanged |
+1191 | ConfirmEmailChange.razor.cs | EmailChangeFailed |

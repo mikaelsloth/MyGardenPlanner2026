@@ -1,7 +1,7 @@
  | Page | File | Dokumentation | Status |
  | ---- | ---- | ---- | ---- |
  | "/Account/AccessDenied" | Components\Account\Pages\AccessDenied.razor | Account-AccessDenied.md | Afsluttet |
-  | "/Account/ConfirmEmail" | Components\Account\Pages\ConfirmEmail.razor | Account-ConfirmEmail.md | Afsluttet |
+ | "/Account/ConfirmEmail" | Components\Account\Pages\ConfirmEmail.razor | Account-ConfirmEmail.md | Afsluttet |
  | "/Account/ConfirmEmailChange" | Components\Account\Pages\ConfirmEmailChange.razor | Account-ConfirmEmailChange.md | Ikke startet |
  | "/Account/ExternalLogin" | Components\Account\Pages\ExternalLogin.razor | Account-ExternalLogin.md | Ikke startet |
  | "/Account/ForgotPassword" | Components\Account\Pages\ForgotPassword.razor | Account-ForgotPassword.md | Ikke startet |
@@ -11,7 +11,7 @@
  | "/Account/Lockout" | Components\Account\Pages\Lockout.razor | Account-Lockout.md | Afsluttet |
  | "/Account/Login" | Components\Account\Pages\Login.razor | account-login.md | PR oprettet |
  | "/Account/LoginWith2fa" | Components\Account\Pages\LoginWith2fa.razor | Account-LoginWith2fa.md | Afsluttet |
- | "/Account/LoginWithRecoveryCode" | Components\Account\Pages\LoginWithRecoveryCode.razor | Account-LoginWithRecoveryCode.md | Ikke startet |
+ | "/Account/LoginWithRecoveryCode" | Components\Account\Pages\LoginWithRecoveryCode.razor | Account-LoginWithRecoveryCode.md | Afsluttet |
  | "/Account/Manage/ChangePassword" | Components\Account\Pages\Manage\ChangePassword.razor | Account-Manage-ChangePassword.md | Ikke startet |
  | "/Account/Manage/DeletePersonalData" | Components\Account\Pages\Manage\DeletePersonalData.razor | Account-Manage-DeletePersonalData.md | Ikke startet |
  | "/Account/Manage/Disable2fa" | Components\Account\Pages\Manage\Disable2fa.razor | Account-Manage-Disable2fa.md | Ikke startet |

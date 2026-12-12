@@ -4,6 +4,7 @@ EventId | Fil | Metode |
 --------|-----|------- |
 1002 | Login.razor.cs | PasswordLoginSucceeded |
 1004 | LoginWith2fa.razor.cs | UserLoggedIn |1008 | Login.razor.cs | PasswordLoginAccountLockedOut |
+1005 | LoginWithRecoveryCode.razor.cs | UserLoggedIn |
 1009 | LoginWith2fa.razor.cs | TwoFactorLoginAccountLockedOut |
 1010 | LoginWith2fa.razor.cs | InvalidAuthenticatorCodeEntered |
 1011 | LoginWithRecoveryCode.razor.cs | RecoveryCodeLoginAccountLockedOut |

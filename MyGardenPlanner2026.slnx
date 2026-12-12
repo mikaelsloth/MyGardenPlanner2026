@@ -26,6 +26,7 @@
     <File Path="Documentation/Specifications/Pages/account-accessdenied.md" />
     <File Path="Documentation/Specifications/Pages/account-confirmemail.md" />
     <File Path="Documentation/Specifications/Pages/account-lockout.md" />
+    <File Path="Documentation/Specifications/Pages/account-login.md" />
     <File Path="Documentation/Specifications/Pages/account-register.md" />
     <File Path="Documentation/Specifications/Pages/account-registerconfirmation.md" />
     <File Path="Documentation/Specifications/Pages/error.md" />

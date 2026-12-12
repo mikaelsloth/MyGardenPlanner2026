@@ -9,8 +9,7 @@
  | "/Account/InvalidPasswordReset" | Components\Account\Pages\InvalidPasswordReset.razor | Account-InvalidPasswordReset.md | Ikke startet |
  | "/Account/InvalidUser" | Components\Account\Pages\InvalidUser.razor | Account-InvalidUser.md | Ikke startet |
  | "/Account/Lockout" | Components\Account\Pages\Lockout.razor | Account-Lockout.md | Afsluttet |
- | "/Account/Login" | Components\Account\Pages\Login.razor | Account-Login.md | Ikke startet |
- | "/Account/LoginWith2fa" | Components\Account\Pages\LoginWith2fa.razor | Account-LoginWith2fa.md | Ikke startet |
+ | "/Account/Login" | Components\Account\Pages\Login.razor | account-login.md | PR oprettet | | "/Account/LoginWith2fa" | Components\Account\Pages\LoginWith2fa.razor | Account-LoginWith2fa.md | Ikke startet |
  | "/Account/LoginWithRecoveryCode" | Components\Account\Pages\LoginWithRecoveryCode.razor | Account-LoginWithRecoveryCode.md | Ikke startet |
  | "/Account/Manage/ChangePassword" | Components\Account\Pages\Manage\ChangePassword.razor | Account-Manage-ChangePassword.md | Ikke startet |
  | "/Account/Manage/DeletePersonalData" | Components\Account\Pages\Manage\DeletePersonalData.razor | Account-Manage-DeletePersonalData.md | Ikke startet |

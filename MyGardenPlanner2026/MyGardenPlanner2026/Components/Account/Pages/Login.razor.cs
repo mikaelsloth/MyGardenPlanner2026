@@ -7,6 +7,11 @@ using Microsoft.AspNetCore.Identity;
 using MyGardenPlanner2026.Components.Account;
 using System.ComponentModel.DataAnnotations;
 
+/// <summary>
+/// Kodebag til loginsiden (<c>/Account/Login</c>), som er statisk server-renderet. Håndterer
+/// login med adgangskode eller passkey, omdirigering efter udfald og registrering af
+/// fejlede/korrekte forsøg i <c>IReAuthFailureTracker</c>.
+/// </summary>
 public partial class Login
 {
     private string? errorMessage;
@@ -21,6 +26,15 @@ public partial class Login
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }
 
+    /// <summary>
+    /// Opretter <c>Input</c>, hvis formularen ikke er postet, og bygger <c>editContext</c>.
+    /// Ved GET fjernes den eksisterende eksterne login-cookie, så login starter uden rester
+    /// fra et tidligere eksternt login.
+    /// </summary>
+    /// <returns>En <see cref="Task"/>, der fuldføres, når siden er initialiseret.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// Implicit fra <c>SignOutAsync</c>, hvis skemaet <c>IdentityConstants.ExternalScheme</c> ikke er registreret.
+    /// </exception>
     protected override async Task OnInitializedAsync()
     {
         Input ??= new();
@@ -34,6 +48,25 @@ public partial class Login
         }
     }
 
+    /// <summary>
+    /// Håndterer indsendelse af loginformularen. Rækkefølge: (1) en passkey-fejl fra browseren
+    /// vises som fejlbesked, (2) passkey-login hvis <c>CredentialJson</c> er sat, ellers
+    /// validering og login med e-mail/adgangskode uden lockout-tælling. Derefter:
+    /// succes markerer re-autentificering, rydder fejltælleren og omdirigerer til <c>ReturnUrl</c>.
+    /// Kræver 2FA omdirigeres til <c>Account/LoginWith2fa</c>. Er brugeren låst, registreres en
+    /// fejl og der omdirigeres til <c>Account/Lockout</c>. Ellers registreres en fejl og
+    /// <c>AccountMessages.InvalidLoginAttempt</c> vises.
+    /// </summary>
+    /// <returns>En <see cref="Task"/>, der fuldføres, når login er forsøgt og siden er omdirigeret eller har fået en fejlbesked.</returns>
+    /// <exception cref="OperationCanceledException">
+    /// Implicit, hvis klienten afbryder forespørgslen under validering eller registrering af fejl (<c>HttpContext.RequestAborted</c>).
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    /// Implicit fra <c>IdentityRedirectManager.RedirectTo</c>, hvis <c>ReturnUrl</c> er en absolut URL uden for appens base-URI (ikke verificeret).
+    /// </exception>
+    /// <exception cref="System.Data.Common.DbException">
+    /// Implicit fra Identity-stores og <c>IReAuthFailureTracker</c> ved databasefejl.
+    /// </exception>
     public async Task LoginUserAsync()
     {
         if (!string.IsNullOrEmpty(Input.Passkey?.Error))
@@ -91,10 +124,23 @@ public partial class Login
     static partial void PasswordLoginAccountLockedOut(ILogger logger);
 
     /// <summary>
-    /// Registrerer/rydder fejlede login-forsøg i IReAuthFailureTracker (§4.2). Springes
-    /// over hvis Input.Email er tom (passkey-only login) eller brugeren ikke findes —
-    /// afslører aldrig brugerens eksistens til klienten.
+    /// Registrerer eller rydder fejlede login-forsøg i <c>IReAuthFailureTracker</c> (§4.2).
+    /// Springes over, hvis <c>Input.Email</c> er tom (passkey-only login) eller brugeren ikke
+    /// findes, så brugerens eksistens aldrig afsløres for klienten.
     /// </summary>
+    /// <param name="succeeded">
+    /// <c>true</c> rydder brugerens registrerede fejl. <c>false</c> registrerer en fejl med klientens IP-adresse fra <c>ICurrentUserAccessor</c>.
+    /// </param>
+    /// <returns>En <see cref="Task"/>, der fuldføres, når fejltælleren er opdateret eller metoden er sprunget over.</returns>
+    /// <exception cref="OperationCanceledException">
+    /// Implicit, hvis klienten afbryder forespørgslen (<c>HttpContext.RequestAborted</c>).
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    /// Implicit fra <c>IReAuthFailureTracker</c>, hvis bruger-ID er tomt (forventes ikke for en fundet bruger).
+    /// </exception>
+    /// <exception cref="System.Data.Common.DbException">
+    /// Implicit fra <c>UserManager.FindByEmailAsync</c> og <c>IReAuthFailureTracker</c> ved databasefejl.
+    /// </exception>
     private async Task TrackReAuthOutcomeAsync(bool succeeded)
     {
         if (string.IsNullOrWhiteSpace(Input.Email))
@@ -119,21 +165,29 @@ public partial class Login
         }
     }
 
+    /// <summary>
+    /// Formularmodel for loginformularen (bindes via <c>[SupplyParameterFromForm]</c>).
+    /// Valideringsbeskeder kommer fra <c>AccountMessages</c>.
+    /// </summary>
     private sealed class InputModel
     {
+        /// <summary>Brugerens e-mail. Påkrævet og skal være en gyldig e-mailadresse. Sendes også til passkey-forespørgslen som <c>username</c>.</summary>
         [Required(ErrorMessage = AccountMessages.FieldRequired)]
         [EmailAddress(ErrorMessage = AccountMessages.InvalidEmail)]
         [Display(Name = "E-mail")]
         public string Email { get; set; } = "";
 
+        /// <summary>Brugerens adgangskode. Påkrævet (<c>DataType.Password</c>).</summary>
         [Required(ErrorMessage = AccountMessages.FieldRequired)]
         [DataType(DataType.Password)]
         [Display(Name = "Adgangskode")]
         public string Password { get; set; } = "";
 
+        /// <summary>Om login-cookien skal gemmes på tværs af browsersessioner.</summary>
         [Display(Name = "Husk mig")]
         public bool RememberMe { get; set; }
 
+        /// <summary>Passkey-data (credential-JSON eller fejl) fra <c>PasskeySubmit</c>. <c>null</c>, når formularen sendes uden passkey.</summary>
         public PasskeyInputModel? Passkey { get; set; }
     }
 }

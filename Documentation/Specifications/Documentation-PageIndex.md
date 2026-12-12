@@ -1,7 +1,7 @@
  | Page | File | Dokumentation | Status |
  | ---- | ---- | ---- | ---- |
  | "/Account/AccessDenied" | Components\Account\Pages\AccessDenied.razor | Account-AccessDenied.md | Afsluttet |
- | "/Account/ConfirmEmail" | Components\Account\Pages\ConfirmEmail.razor | Account-ConfirmEmail.md | Ikke startet |
+  | "/Account/ConfirmEmail" | Components\Account\Pages\ConfirmEmail.razor | Account-ConfirmEmail.md | Afsluttet |
  | "/Account/ConfirmEmailChange" | Components\Account\Pages\ConfirmEmailChange.razor | Account-ConfirmEmailChange.md | Ikke startet |
  | "/Account/ExternalLogin" | Components\Account\Pages\ExternalLogin.razor | Account-ExternalLogin.md | Ikke startet |
  | "/Account/ForgotPassword" | Components\Account\Pages\ForgotPassword.razor | Account-ForgotPassword.md | Ikke startet |

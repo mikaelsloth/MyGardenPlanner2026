@@ -25,6 +25,15 @@ public partial class ConfirmEmailChange
     [SupplyParameterFromQuery]
     private string? Code { get; set; }
 
+    [LoggerMessage(EventId = 1190, Level = LogLevel.Information, Message = "User {UserId} changed email.")]
+    static partial void EmailChanged(ILogger logger, string userId);
+
+    [LoggerMessage(EventId = 1191, Level = LogLevel.Warning, Message = "Email change failed for user {UserId}.")]
+    static partial void EmailChangeFailed(ILogger logger, string userId);
+
+    [LoggerMessage(EventId = 1192, Level = LogLevel.Error, Message = "Email changed but username update failed for user {UserId}.")]
+    static partial void UserNameUpdateFailed(ILogger logger, string userId);
+
     /// <summary>
     /// Udfører e-mailskiftet, når siden initialiseres. Mangler <c>UserId</c>, <c>Email</c> eller
     /// <c>Code</c>, redirectes til <c>Account/Login</c> med en fejlbesked i status-cookien.
@@ -73,6 +82,7 @@ public partial class ConfirmEmailChange
         }
         catch (FormatException)
         {
+            EmailChangeFailed(Logger, user.Id);
             message = "Error: Der opstod en fejl ved skift af e-mail.";
             return;
         }
@@ -80,6 +90,7 @@ public partial class ConfirmEmailChange
         var result = await UserManager.ChangeEmailAsync(user, Email, code);
         if (!result.Succeeded)
         {
+            EmailChangeFailed(Logger, user.Id);
             message = "Error: Der opstod en fejl ved skift af e-mail.";
             return;
         }
@@ -87,11 +98,13 @@ public partial class ConfirmEmailChange
         var setUserNameResult = await UserManager.SetUserNameAsync(user, Email);
         if (!setUserNameResult.Succeeded)
         {
+            UserNameUpdateFailed(Logger, user.Id);
             message = "Error: Der opstod en fejl ved opdatering af brugernavn.";
             return;
         }
 
         await SignInManager.RefreshSignInAsync(user);
+        EmailChanged(Logger, user.Id);
         message = "Tak, fordi du bekræftede skiftet af din e-mail.";
     }
 }

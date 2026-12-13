@@ -138,3 +138,4 @@ EventId | Fil | Metode |
 1189 | BackupImportService.cs | ImportProofRejected |
 1190 | ConfirmEmailChange.razor.cs | EmailChanged |
 1191 | ConfirmEmailChange.razor.cs | EmailChangeFailed |
+1192 | ConfirmEmailChange.razor.cs | UserNameUpdateFailed |

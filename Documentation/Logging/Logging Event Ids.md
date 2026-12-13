@@ -140,3 +140,5 @@ EventId | Fil | Metode |
 1191 | ConfirmEmailChange.razor.cs | EmailChangeFailed |
 1192 | ConfirmEmailChange.razor.cs | UserNameUpdateFailed |
 1193 | TwoFactorAuthentication.razor.cs | BrowserForgotten |
+1194 | EnableAuthenticator.razor.cs | InvalidVerificationCodeEntered |
+1195 | EnableAuthenticator.razor.cs | InitialRecoveryCodesGenerated |

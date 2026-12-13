@@ -16,7 +16,7 @@
  | "/Account/Manage/DeletePersonalData" | Components\Account\Pages\Manage\DeletePersonalData.razor | Account-Manage-DeletePersonalData.md | Ikke startet |
  | "/Account/Manage/Disable2fa" | Components\Account\Pages\Manage\Disable2fa.razor | Account-Manage-Disable2fa.md | Ikke startet |
  | "/Account/Manage/Email" | Components\Account\Pages\Manage\Email.razor | Account-Manage-Email.md | Ikke startet |
- | "/Account/Manage/EnableAuthenticator" | Components\Account\Pages\Manage\EnableAuthenticator.razor | Account-Manage-EnableAuthenticator.md | Ikke startet |
+ | "/Account/Manage/EnableAuthenticator" | Components\Account\Pages\Manage\EnableAuthenticator.razor | account-manage-enableauthenticator.md | PR oprettet |
  | "/Account/Manage/ExternalLogins" | Components\Account\Pages\Manage\ExternalLogins.razor | Account-Manage-ExternalLogins.md | Ikke startet |
  | "/Account/Manage/GenerateRecoveryCodes" | Components\Account\Pages\Manage\GenerateRecoveryCodes.razor | Account-Manage-GenerateRecoveryCodes.md | Ikke startet |
  | "/Account/Manage" | Components\Account\Pages\Manage\Index.razor | Account-Manage.md | Ikke startet |

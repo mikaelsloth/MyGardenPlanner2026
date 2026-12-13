@@ -51,7 +51,11 @@ Links i `PublicLayout`, `PublicHeader` og `PublicFooter` hører til layoutet og 
 
 | EventId | Navn / metode | Niveau | Status (findes / mangler / dublet) |
 | ---- | ---- | ---- | ---- |
-| – | Ingen logging i siden | – | Mangler. Ingen poster for ConfirmEmailChange i Logging Event Ids.md. Forslag: 1190 `EmailChanged` (Information) og 1191 `EmailChangeFailed` (Warning). |
+| 1190 | `EmailChanged` | Information | Findes (ny) |
+| 1191 | `EmailChangeFailed` | Warning | Findes (ny). Dækker ugyldig kode (`FormatException`) og mislykket `ChangeEmailAsync`. |
+| 1192 | `UserNameUpdateFailed` | Error | Findes (ny). E-mail er ændret, brugernavn er ikke. |
+
+Ikke logget: manglende query-parametre og ukendt bruger (ubekræftet input).
 
 ## XML-dokumentation
 * Opdaterede medlemmer: `ConfirmEmailChange` (klasse), `OnInitializedAsync` (protected override, efter ønske)

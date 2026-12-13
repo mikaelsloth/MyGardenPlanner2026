@@ -139,3 +139,4 @@ EventId | Fil | Metode |
 1190 | ConfirmEmailChange.razor.cs | EmailChanged |
 1191 | ConfirmEmailChange.razor.cs | EmailChangeFailed |
 1192 | ConfirmEmailChange.razor.cs | UserNameUpdateFailed |
+1193 | TwoFactorAuthentication.razor.cs | BrowserForgotten |

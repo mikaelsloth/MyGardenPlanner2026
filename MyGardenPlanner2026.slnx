@@ -32,6 +32,7 @@
     <File Path="Documentation/Specifications/Pages/account-loginwithrecoverycode.md" />
     <File Path="Documentation/Specifications/Pages/account-manage-enableauthenticator.md" />
     <File Path="Documentation/Specifications/Pages/account-manage-passkeys.md" />
+    <File Path="Documentation/Specifications/Pages/account-manage-renamepasskey-id.md" />
     <File Path="Documentation/Specifications/Pages/account-manage-twofactorauthentication.md" />
     <File Path="Documentation/Specifications/Pages/account-register.md" />
     <File Path="Documentation/Specifications/Pages/account-registerconfirmation.md" />

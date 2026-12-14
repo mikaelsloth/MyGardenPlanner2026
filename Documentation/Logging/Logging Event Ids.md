@@ -149,3 +149,6 @@ EventId | Fil | Metode |
 1200 | Passkeys.razor.cs | PasskeyDeleteFailed |
 1201 | RenamePasskey.razor.cs | PasskeyRenamed
 1202 | RenamePasskey.razor.cs | PasskeyRenameFailed
+1203 | Email.razor.cs | EmailChangeConfirmationSent |
+1204 | Email.razor.cs | EmailVerificationSent |
+1205 | Email.razor.cs | EmailPageUserNotLoaded |

@@ -63,7 +63,9 @@ Siden har ingen `href` eller `NavLink` i markup. Begge formularer poster til sid
 
 | EventId | Navn / metode | Niveau | Status (findes / mangler / dublet) |
 | ---- | ---- | ---- | ---- |
-| – | Ingen logging i `Email.razor.cs` | – | Mangler (ingen poster for Email i Logging Event Ids.md). Se åbne punkter. |
+| 1203 | `EmailChangeConfirmationSent` (`OnValidSubmitAsync`) | Information | Findes |
+| 1204 | `EmailVerificationSent` (`OnSendEmailVerificationAsync`) | Information | Findes |
+| 1205 | `EmailPageUserNotLoaded` (`OnInitializedAsync`, begge handlers) | Warning | Findes |
 
 ## XML-dokumentation
 * Opdaterede medlemmer: `Email` (klasse), `OnInitializedAsync` (protected), `OnValidSubmitAsync` (private), `OnSendEmailVerificationAsync` (private), `InputModel` (private) inkl. `NewEmail`.
@@ -84,7 +86,6 @@ Siden har ingen `href` eller `NavLink` i markup. Begge formularer poster til sid
 ## Åbne punkter
 * `ManageLayout` er ikke læst. Antagelse (fra E2E-PageIndex 4.3): den leverer sidens `h1` "Administrer din konto".
 * Exceptions fra `SendConfirmationLinkAsync`: `IdentityNoOpEmailSender` kaster forventeligt intet, da `NoOpEmailSender` ikke sender noget. `IdentityEmailSender` sender eventuelle exceptions fra `IUserEmailSender.SendAsync` videre. Om `SmtpUserEmailSender` kaster eller sluger fejl (EventId 1173/1174), er ikke verificeret (filen ikke læst).
-* Logging mangler. Ledigt EventId-interval skal afklares, før en logging-PR kan laves (jf. mønstret fra `Login.razor.cs`).
 * E2E-PageIndex 4.3 nævner linket "Klik her for at bekræfte din e-mail" ved ubekræftet e-mail. Det findes ikke i den nuværende `Email.razor`. Afsnittet bør rettes, når PageIndex opdateres.
 * Kommentaren over feltet `user` i `Email.razor.cs` ("Kun sat når IdentityNoOpEmailSender bruges") er forældet: feltet sættes altid i `OnInitializedAsync`.
 * `BlazorDisableThrowNavigationException=true` (web-csproj) betyder, at `RedirectToInvalidUser` ikke afbryder metoden. Derfor står `return` efter kaldet i `OnInitializedAsync`.

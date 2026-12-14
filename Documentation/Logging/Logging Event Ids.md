@@ -142,3 +142,8 @@ EventId | Fil | Metode |
 1193 | TwoFactorAuthentication.razor.cs | BrowserForgotten |
 1194 | EnableAuthenticator.razor.cs | InvalidVerificationCodeEntered |
 1195 | EnableAuthenticator.razor.cs | InitialRecoveryCodesGenerated |
+1196 | Passkeys.razor.cs | PasskeyAdded |
+1197 | Passkeys.razor.cs | PasskeyAttestationFailed |
+1198 | Passkeys.razor.cs | PasskeyAddFailed |
+1199 | Passkeys.razor.cs | PasskeyDeleted |
+1200 | Passkeys.razor.cs | PasskeyDeleteFailed |

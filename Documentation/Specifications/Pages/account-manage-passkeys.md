@@ -31,7 +31,8 @@ Passkeys.razor / Passkeys.razor.cs
 | `SignInManager<ApplicationUser>` | Service (Identity) | `PerformPasskeyAttestationAsync` (`Succeeded`, `Failure.Message`, `Passkey`) |
 | `IdentityRedirectManager` | Service (internal) | `RedirectTo`, `RedirectToCurrentPageWithStatus`, `RedirectToInvalidUser` |
 | `AccountMessages` | Konstanter (internal) | `PasskeyBrowserDidNotProvide`, `PasskeyLimitReached`, `PasskeyNotAdded(detail)`, `PasskeyNotAddedToAccount`, `InvalidPasskeyId`, `PasskeyDeleteFailed`, `PasskeyDeleted` |
-| `PasskeyInputModel` | DTO (ikke læst) | `Error`, `CredentialJson` (ud fra brug) |
+| `PasskeyInputModel` | DTO (`Components\Account\PasskeyInputModel.cs`) | `CredentialJson: string?`, `Error: string?` |
+| `ILogger<Passkeys>` | Service (framework) | `LoggerMessage`-metoderne (se Logging) |
 | `UserPasskeyInfo` | DTO (Identity) | `Name`, `CredentialId` |
 | `ApplicationUser` | Entitet | Ingen direkte felter |
 
@@ -57,7 +58,13 @@ Ingen `href` eller `NavLink` i siden. `PasskeySubmit.razor.js` kalder `POST /Acc
 
 | EventId | Navn / metode | Niveau | Status (findes / mangler / dublet) |
 | ---- | ---- | ---- | ---- |
-| – | Ingen logging i `Passkeys.razor.cs` | – | Mangler. Ingen poster for Passkeys i Logging Event Ids.md (sidste ledige efter 1193). Forslag afventer svar (se Åbne punkter). |
+| 1196 | `PasskeyAdded` (`AddPasskeyAsync`) | Information | Findes |
+| 1197 | `PasskeyAttestationFailed` (`AddPasskeyAsync`) | Warning | Findes |
+| 1198 | `PasskeyAddFailed` (`AddPasskeyAsync`) | Warning | Findes |
+| 1199 | `PasskeyDeleted` (`DeletePasskeyAsync`) | Information | Findes |
+| 1200 | `PasskeyDeleteFailed` (`DeletePasskeyAsync`) | Warning | Findes |
+
+Bevidst ikke logget: browserfejl, manglende credential, maksgrænse, ugyldigt id, ukendt handling og ukendt bruger. EventId 1194–1195 er ikke brugt.
 
 ## XML-dokumentation
 * Opdaterede medlemmer: `Passkeys` (klasse), `OnInitializedAsync` (protected), `AddPasskeyAsync`, `UpdatePasskeyAsync`, `DeletePasskeyAsync` (private).
@@ -75,7 +82,6 @@ Ingen `href` eller `NavLink` i siden. `PasskeySubmit.razor.js` kalder `POST /Acc
 | D6 | `Passkeys.razor` ("Omdøb", `btn btn-primary`) | Manglende komponent | Appendiks A: ét primært handlingsniveau pr. visning. To primære knapper pr. række ("Omdøb" og "Tilføj en ny passkey") konkurrerer. | `btn-secondary` til "Omdøb" i rækkerne. |
 
 ## Åbne punkter
-* `PasskeyInputModel` er ikke læst. Felterne i DTO-tabellen er udledt af brugen i koden.
 * `ManageLayout` er ikke læst. Layoutvalget bygger på `_Imports`-filerne og E2E-PageIndex afsnit 4.3.
 * Hardkodet engelsk tekst: `UpdatePasskeyAsync` default-grenen bruger `$"Error: Unknown action '{Action}'."`, selvom `AccountMessages.UnknownAction` (dansk) findes.
 * Teksten ved maksgrænsen i markup ("Du har nået det maksimale antal tilladte passkeys. Slet en, før du tilføjer en ny.") afviger fra `AccountMessages.PasskeyLimitReached` ("Error: Du har nået det maksimale antal tilladte passkeys."). Markup-teksten, "Passkey uden navn" og `title`-tekster ligger direkte i `.razor`.

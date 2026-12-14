@@ -30,6 +30,21 @@ public partial class Passkeys
     [SupplyParameterFromForm(FormName = "add-passkey")]
     private PasskeyInputModel Input { get; set; } = default!;
 
+    [LoggerMessage(EventId = 1196, Level = LogLevel.Information, Message = "Passkey added to user account.")]
+    static partial void PasskeyAdded(ILogger logger);
+
+    [LoggerMessage(EventId = 1197, Level = LogLevel.Warning, Message = "Passkey attestation failed; passkey not added.")]
+    static partial void PasskeyAttestationFailed(ILogger logger);
+
+    [LoggerMessage(EventId = 1198, Level = LogLevel.Warning, Message = "Passkey could not be stored on the user account.")]
+    static partial void PasskeyAddFailed(ILogger logger);
+
+    [LoggerMessage(EventId = 1199, Level = LogLevel.Information, Message = "Passkey deleted.")]
+    static partial void PasskeyDeleted(ILogger logger);
+
+    [LoggerMessage(EventId = 1200, Level = LogLevel.Warning, Message = "Passkey could not be deleted.")]
+    static partial void PasskeyDeleteFailed(ILogger logger);
+
     /// <summary>
     /// Opretter <see cref="Input"/> hvis den mangler, indlæser den aktuelle bruger fra
     /// <c>HttpContext.User</c> og henter brugerens registrerede passkeys.
@@ -101,6 +116,7 @@ public partial class Passkeys
         var attestationResult = await SignInManager.PerformPasskeyAttestationAsync(Input.CredentialJson);
         if (!attestationResult.Succeeded)
         {
+            PasskeyAttestationFailed(Logger);
             RedirectManager.RedirectToCurrentPageWithStatus(
                 AccountMessages.PasskeyNotAdded(attestationResult.Failure.Message), HttpContext);
             return;
@@ -109,9 +125,14 @@ public partial class Passkeys
         var addPasskeyResult = await UserManager.AddOrUpdatePasskeyAsync(user, attestationResult.Passkey);
         if (!addPasskeyResult.Succeeded)
         {
+            PasskeyAddFailed(Logger);
             RedirectManager.RedirectToCurrentPageWithStatus(AccountMessages.PasskeyNotAddedToAccount, HttpContext);
             return;
         }
+
+        PasskeyAdded(Logger);
+
+        // Immediately prompt the user to enter a name for the credential
 
         // Immediately prompt the user to enter a name for the credential
         var credentialIdBase64Url = Base64Url.EncodeToString(attestationResult.Passkey.CredentialId);
@@ -179,10 +200,12 @@ public partial class Passkeys
         var result = await UserManager.RemovePasskeyAsync(user, credentialId);
         if (!result.Succeeded)
         {
+            PasskeyDeleteFailed(Logger);
             RedirectManager.RedirectToCurrentPageWithStatus(AccountMessages.PasskeyDeleteFailed, HttpContext);
             return;
         }
 
+        PasskeyDeleted(Logger);
         RedirectManager.RedirectToCurrentPageWithStatus(AccountMessages.PasskeyDeleted, HttpContext);
     }
 }

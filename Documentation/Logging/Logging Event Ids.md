@@ -147,3 +147,5 @@ EventId | Fil | Metode |
 1198 | Passkeys.razor.cs | PasskeyAddFailed |
 1199 | Passkeys.razor.cs | PasskeyDeleted |
 1200 | Passkeys.razor.cs | PasskeyDeleteFailed |
+1201 | RenamePasskey.razor.cs | PasskeyRenamed
+1202 | RenamePasskey.razor.cs | PasskeyRenameFailed

@@ -31,6 +31,12 @@ public partial class RenamePasskey
     [SupplyParameterFromForm]
     private InputModel Input { get; set; } = default!;
 
+    [LoggerMessage(EventId = 1201, Level = LogLevel.Information, Message = "Passkey renamed.")]
+    static partial void PasskeyRenamed(ILogger logger);
+
+    [LoggerMessage(EventId = 1202, Level = LogLevel.Warning, Message = "Passkey rename failed.")]
+    static partial void PasskeyRenameFailed(ILogger logger);
+
     /// <summary>
     /// Opretter <c>Input</c>, hvis formularen ikke er postet, og indlæser den aktuelle bruger og
     /// passkeyen. Redirecter og stopper, hvis (1) brugeren ikke kan indlæses
@@ -101,10 +107,12 @@ public partial class RenamePasskey
         var result = await UserManager.AddOrUpdatePasskeyAsync(user!, passkey);
         if (!result.Succeeded)
         {
+            PasskeyRenameFailed(Logger);
             RedirectManager.RedirectToWithStatus("Account/Manage/Passkeys", AccountMessages.PasskeyUpdateFailed, HttpContext);
             return;
         }
 
+        PasskeyRenamed(Logger);
         RedirectManager.RedirectToWithStatus("Account/Manage/Passkeys", AccountMessages.PasskeyUpdated, HttpContext);
     }
 

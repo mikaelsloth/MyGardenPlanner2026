@@ -60,7 +60,8 @@ Siden har ingen `href` eller `NavLink`. Alle redirects sker via `IdentityRedirec
 
 | EventId | Navn / metode | Niveau | Status (findes / mangler / dublet) |
 | ---- | ---- | ---- | ---- |
-| – | Ingen logging i siden | – | Mangler. Ingen poster for RenamePasskey i Logging Event Ids.md. Forslag i PR 2 |
+| 1201 | PasskeyRenamed | Information | findes |
+| 1202 | PasskeyRenameFailed | Warning | findes |
 
 ## XML-dokumentation
 * Opdaterede medlemmer: `RenamePasskey` (klasse), `Id`, `OnInitializedAsync` (protected), `RenameAsync` (private), `InputModel` (private) inkl. `Name`.

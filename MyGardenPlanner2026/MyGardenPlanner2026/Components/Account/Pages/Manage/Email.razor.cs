@@ -26,6 +26,15 @@ public partial class Email
     [SupplyParameterFromForm(FormName = "change-email")]
     private InputModel Input { get; set; } = default!;
 
+    [LoggerMessage(EventId = 1203, Level = LogLevel.Information, Message = "Email change confirmation link sent for user {UserId}.")]
+    static partial void EmailChangeConfirmationSent(ILogger logger, string userId);
+
+    [LoggerMessage(EventId = 1204, Level = LogLevel.Information, Message = "Email verification link sent for user {UserId}.")]
+    static partial void EmailVerificationSent(ILogger logger, string userId);
+
+    [LoggerMessage(EventId = 1205, Level = LogLevel.Warning, Message = "Current user could not be loaded on the email management page.")]
+    static partial void EmailPageUserNotLoaded(ILogger logger);
+
     /// <summary>
     /// Opretter <c>Input</c>, hvis formularen ikke er postet, og indlæser den aktuelle bruger,
     /// brugerens e-mail og bekræftelsesstatus. <c>Input.NewEmail</c> forudfyldes med den nuværende
@@ -50,6 +59,7 @@ public partial class Email
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
+            EmailPageUserNotLoaded(Logger);
             RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
             return;
         }
@@ -90,6 +100,7 @@ public partial class Email
 
         if (user is null)
         {
+            EmailPageUserNotLoaded(Logger);
             RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
             return;
         }
@@ -103,6 +114,7 @@ public partial class Email
 
         await EmailSender.SendConfirmationLinkAsync(user, Input.NewEmail, HtmlEncoder.Default.Encode(callbackUrl));
 
+        EmailChangeConfirmationSent(Logger, userId);
         message = AccountMessages.EmailChangeConfirmationSent;
     }
 
@@ -133,6 +145,7 @@ public partial class Email
 
         if (user is null)
         {
+            EmailPageUserNotLoaded(Logger);
             RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
             return;
         }
@@ -146,6 +159,7 @@ public partial class Email
 
         await EmailSender.SendConfirmationLinkAsync(user, email, HtmlEncoder.Default.Encode(callbackUrl));
 
+        EmailVerificationSent(Logger, userId);
         message = AccountMessages.EmailVerificationSent;
     }
 

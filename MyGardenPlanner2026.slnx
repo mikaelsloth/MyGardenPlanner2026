@@ -34,6 +34,7 @@
     <File Path="Documentation/Specifications/Pages/account-manage-email.md" />
     <File Path="Documentation/Specifications/Pages/account-manage-enableauthenticator.md" />
     <File Path="Documentation/Specifications/Pages/account-manage-passkeys.md" />
+    <File Path="Documentation/Specifications/Pages/account-manage-personaldata.md" />
     <File Path="Documentation/Specifications/Pages/account-manage-renamepasskey-id.md" />
     <File Path="Documentation/Specifications/Pages/account-manage-twofactorauthentication.md" />
     <File Path="Documentation/Specifications/Pages/account-register.md" />

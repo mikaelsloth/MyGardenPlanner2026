@@ -26,6 +26,9 @@ public partial class ChangePassword
     [LoggerMessage(EventId = 1018, Level = LogLevel.Information, Message = "User with ID '{UserId}' changed their password successfully.")]
     static partial void PasswordChanged(ILogger logger, string UserId);
 
+    [LoggerMessage(EventId = 1206, Level = LogLevel.Warning, Message = "User with ID '{UserId}' failed to change password. Error codes: {ErrorCodes}.")]
+    static partial void PasswordChangeFailed(ILogger logger, string UserId, string ErrorCodes);
+
     /// <summary>
     /// Opretter <c>Input</c>, hvis formularen ikke er postet, og indlæser den aktuelle bruger fra
     /// <c>HttpContext.User</c>. Kan brugeren ikke indlæses, omdirigeres til <c>Account/InvalidUser</c> med en
@@ -78,6 +81,7 @@ public partial class ChangePassword
         var changePasswordResult = await UserManager.ChangePasswordAsync(user, Input.OldPassword, Input.NewPassword);
         if (!changePasswordResult.Succeeded)
         {
+            PasswordChangeFailed(Logger, user.Id, string.Join(",", changePasswordResult.Errors.Select(error => error.Code)));
             message = $"Error: {string.Join(",", changePasswordResult.Errors.Select(error => error.Description))}";
             return;
         }

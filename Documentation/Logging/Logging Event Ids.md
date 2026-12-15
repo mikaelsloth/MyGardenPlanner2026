@@ -3,7 +3,8 @@ EventId-tildeling (nye):
 EventId | Fil | Metode |
 --------|-----|------- |
 1002 | Login.razor.cs | PasswordLoginSucceeded |
-1004 | LoginWith2fa.razor.cs | UserLoggedIn |1008 | Login.razor.cs | PasswordLoginAccountLockedOut |
+1004 | LoginWith2fa.razor.cs | UserLoggedIn |
+1008 | Login.razor.cs | PasswordLoginAccountLockedOut |
 1005 | LoginWithRecoveryCode.razor.cs | UserLoggedIn |
 1009 | LoginWith2fa.razor.cs | TwoFactorLoginAccountLockedOut |
 1010 | LoginWith2fa.razor.cs | InvalidAuthenticatorCodeEntered |
@@ -13,7 +14,7 @@ EventId | Fil | Metode |
 1015 | EnableAuthenticator.razor | TwoFactorEnabled |
 1016 | Disable2fa.razor | TwoFactorDisabled |
 1017 | GenerateRecoveryCodes.razor | RecoveryCodesGenerated |
-1018 | ChangePassword.razor | PasswordChanged |
+1018 | ChangePassword.razor.cs | PasswordChanged |
 1019 | DeletePersonalData.razor | UserSelfDeleted |
 1020 | IdentityComponentsEndpointRouteBuilderExtensions.cs | PersonalDataDownloadRequested |
 1021 | IdentityBootstrapSeeder.cs | NoInitialAdminConfigured |
@@ -152,3 +153,4 @@ EventId | Fil | Metode |
 1203 | Email.razor.cs | EmailChangeConfirmationSent |
 1204 | Email.razor.cs | EmailVerificationSent |
 1205 | Email.razor.cs | EmailPageUserNotLoaded |
+1206 | ChangePassword.razor.cs | PasswordChangeFailed |

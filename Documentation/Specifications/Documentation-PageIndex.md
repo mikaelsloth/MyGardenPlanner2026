@@ -19,7 +19,7 @@
  | "/Account/Manage/EnableAuthenticator" | Components\Account\Pages\Manage\EnableAuthenticator.razor | account-manage-enableauthenticator.md | PR oprettet |
  | "/Account/Manage/ExternalLogins" | Components\Account\Pages\Manage\ExternalLogins.razor | Account-Manage-ExternalLogins.md | Ikke startet |
  | "/Account/Manage/GenerateRecoveryCodes" | Components\Account\Pages\Manage\GenerateRecoveryCodes.razor | Account-Manage-GenerateRecoveryCodes.md | Ikke startet |
- | "/Account/Manage" | Components\Account\Pages\Manage\Index.razor | Account-Manage.md | Ikke startet |
+ | "/Account/Manage" | Components\Account\Pages\Manage\Index.razor | account-manage.md | PR oprettet |
  | "/Account/Manage/Passkeys" | Components\Account\Pages\Manage\Passkeys.razor | account-manage-passkeys.md | PR oprettet |
  | "/Account/Manage/PersonalData" | Components\Account\Pages\Manage\PersonalData.razor | Account-Manage-PersonalData.md | PR oprettet |
  | "/Account/Manage/RenamePasskey/{Id}" | Components\Account\Pages\Manage\RenamePasskey.razor | account-manage-renamepasskey-id.md | PR oprettet |

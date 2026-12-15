@@ -40,6 +40,12 @@ public partial class DeletePersonalData
     [LoggerMessage(EventId = 1083, Level = LogLevel.Warning, Message = "Deleting user with ID '{UserId}' failed: {Errors}.")]
     static partial void UserDeleteFailed(ILogger logger, string UserId, string Errors);
 
+    [LoggerMessage(EventId = 1207, Level = LogLevel.Warning, Message = "Deletion of account for user '{UserId}' rejected: incorrect password.")]
+    static partial void IncorrectPasswordEntered(ILogger logger, string UserId);
+
+    [LoggerMessage(EventId = 1208, Level = LogLevel.Information, Message = "Deletion of account for user '{UserId}' rejected: choice for garden '{GardenId}' is missing or invalid ({Reason}).")]
+    static partial void GardenChoiceRejected(ILogger logger, string UserId, Guid GardenId, string Reason);
+
     /// <summary>
     /// Kører ved både GET og POST. Opretter <c>Input</c>, sikrer en gyldig <c>Input.BackupRecoveryCode</c> (en ny kode
     /// genereres kun, hvis feltet er tomt eller ugyldigt, så koden ikke skifter, når en afvist sletning genindlæser siden),
@@ -110,18 +116,20 @@ public partial class DeletePersonalData
             return;
         }
 
+        var userId = await UserManager.GetUserIdAsync(user);
+
         if (requirePassword && !await UserManager.CheckPasswordAsync(user, Input.Password))
         {
+            IncorrectPasswordEntered(Logger, userId);
             message = AccountMessages.IncorrectPasswords;
             return;
         }
 
-        if (!TryBuildResolutions(out var resolutions))
+        if (!TryBuildResolutions(userId, out var resolutions))
         {
             return;
         }
 
-        var userId = await UserManager.GetUserIdAsync(user);
         var email = await UserManager.GetEmailAsync(user);
 
         var dataResult = await AccountDeletionService.DeleteUserDataAsync(userId, email, resolutions, CancellationToken.None);
@@ -205,9 +213,10 @@ public partial class DeletePersonalData
     /// ikke-tomt bruger-ID giver en overdragelse. Alt andet (også det tomme valg) sætter <c>AccountMessages.GardenChoiceMissing</c>.
     /// Modtagerens gyldighed kontrolleres ikke her, men i <c>IAccountDeletionService</c>.
     /// </summary>
+    ///<param name="userId">Bruger-ID til logning.</param>
     /// <param name="resolutions">Valgene pr. have (nøgle = <c>GardenId</c>). Er ufuldstændig, når metoden returnerer <c>false</c>.</param>
     /// <returns><c>true</c>, hvis alle blokerende haver har et gyldigt valg. Ellers <c>false</c>, og <c>message</c> er sat.</returns>
-    private bool TryBuildResolutions(out Dictionary<Guid, GardenOwnershipResolution> resolutions)
+    private bool TryBuildResolutions(string userId, out Dictionary<Guid, GardenOwnershipResolution> resolutions)
     {
         resolutions = [];
 
@@ -220,6 +229,7 @@ public partial class DeletePersonalData
             {
                 if (!string.Equals(input!.ConfirmName?.Trim(), garden.Name.Trim(), StringComparison.OrdinalIgnoreCase))
                 {
+                    GardenChoiceRejected(Logger, userId, garden.GardenId, "NameMismatch");
                     message = AccountMessages.GardenDeleteNameMismatch(garden.Name);
                     return false;
                 }
@@ -234,6 +244,7 @@ public partial class DeletePersonalData
             }
             else
             {
+                GardenChoiceRejected(Logger, userId, garden.GardenId, "ChoiceMissing");
                 message = AccountMessages.GardenChoiceMissing(garden.Name);
                 return false;
             }

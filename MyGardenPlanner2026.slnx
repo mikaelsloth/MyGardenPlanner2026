@@ -37,6 +37,7 @@
     <File Path="Documentation/Specifications/Pages/account-manage-personaldata.md" />
     <File Path="Documentation/Specifications/Pages/account-manage-renamepasskey-id.md" />
     <File Path="Documentation/Specifications/Pages/account-manage-twofactorauthentication.md" />
+    <File Path="Documentation/Specifications/Pages/account-manage.md" />
     <File Path="Documentation/Specifications/Pages/account-register.md" />
     <File Path="Documentation/Specifications/Pages/account-registerconfirmation.md" />
     <File Path="Documentation/Specifications/Pages/error.md" />

@@ -12,7 +12,7 @@
  | "/Account/Login" | Components\Account\Pages\Login.razor | account-login.md | Afsluttet |
  | "/Account/LoginWith2fa" | Components\Account\Pages\LoginWith2fa.razor | Account-LoginWith2fa.md | Afsluttet |
  | "/Account/LoginWithRecoveryCode" | Components\Account\Pages\LoginWithRecoveryCode.razor | Account-LoginWithRecoveryCode.md | Afsluttet |
- | "/Account/Manage/ChangePassword" | Components\Account\Pages\Manage\ChangePassword.razor | Account-Manage-ChangePassword.md | Ikke startet |
+ | "/Account/Manage/ChangePassword" | Components\Account\Pages\Manage\ChangePassword.razor | Account-Manage-ChangePassword.md | PR oprettet |
  | "/Account/Manage/DeletePersonalData" | Components\Account\Pages\Manage\DeletePersonalData.razor | Account-Manage-DeletePersonalData.md | Ikke startet |
  | "/Account/Manage/Disable2fa" | Components\Account\Pages\Manage\Disable2fa.razor | Account-Manage-Disable2fa.md | Ikke startet |
  | "/Account/Manage/Email" | Components\Account\Pages\Manage\Email.razor | account-manage-email.md | PR oprettet |

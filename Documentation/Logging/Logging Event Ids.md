@@ -15,7 +15,7 @@ EventId | Fil | Metode |
 1016 | Disable2fa.razor | TwoFactorDisabled |
 1017 | GenerateRecoveryCodes.razor | RecoveryCodesGenerated |
 1018 | ChangePassword.razor.cs | PasswordChanged |
-1019 | DeletePersonalData.razor | UserSelfDeleted |
+1019 | DeletePersonalData.razor.cs | UserSelfDeleted |
 1020 | IdentityComponentsEndpointRouteBuilderExtensions.cs | PersonalDataDownloadRequested |
 1021 | IdentityBootstrapSeeder.cs | NoInitialAdminConfigured |
 1022 | RoleElevationExpirySweepService.cs | SweepFailed |
@@ -154,3 +154,5 @@ EventId | Fil | Metode |
 1204 | Email.razor.cs | EmailVerificationSent |
 1205 | Email.razor.cs | EmailPageUserNotLoaded |
 1206 | ChangePassword.razor.cs | PasswordChangeFailed |
+1207 | DeletePersonalData.razor.cs | IncorrectPasswordEntered |
+1208 | DeletePersonalData.razor.cs | GardenChoiceRejected |

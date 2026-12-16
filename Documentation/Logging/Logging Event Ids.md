@@ -10,7 +10,7 @@ EventId | Fil | Metode |
 1010 | LoginWith2fa.razor.cs | InvalidAuthenticatorCodeEntered |
 1011 | LoginWithRecoveryCode.razor.cs | RecoveryCodeLoginAccountLockedOut |
 1013 | LoginWithRecoveryCode.razor.cs | InvalidRecoveryCodeEntered |
-1014 | ResetAuthenticator.razor | AuthenticatorKeyReset |
+1014 | ResetAuthenticator.razor.cs | AuthenticatorKeyReset |
 1015 | EnableAuthenticator.razor | TwoFactorEnabled |
 1016 | Disable2fa.razor.cs | TwoFactorDisabled |
 1017 | GenerateRecoveryCodes.razor | RecoveryCodesGenerated |
@@ -159,3 +159,4 @@ EventId | Fil | Metode |
 1209 | Disable2fa.razor.cs | Disable2faPageUserNotLoaded |
 1210 | Disable2fa.razor.cs | Disable2faNotEnabled |
 1211 | Disable2fa.razor.cs | Disable2faFailed |
+1212 | ResetAuthenticator.razor.cs | ResetAuthenticatorPageUserNotLoaded |

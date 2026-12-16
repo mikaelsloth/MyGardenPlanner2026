@@ -14,6 +14,9 @@ public partial class ResetAuthenticator
     [LoggerMessage(EventId = 1014, Level = LogLevel.Information, Message = "User with ID '{UserId}' has reset their authentication app key.")]
     static partial void AuthenticatorKeyReset(ILogger logger, string UserId);
 
+    [LoggerMessage(EventId = 1212, Level = LogLevel.Warning, Message = "Reset authenticator: the current user could not be loaded.")]
+    static partial void ResetAuthenticatorPageUserNotLoaded(ILogger logger);
+
     /// <summary>
     /// Håndterer POST fra formularen "reset-authenticator". Deaktiverer 2FA, nulstiller
     /// authenticator-nøglen, logger handlingen, opdaterer login-cookien og omdirigerer til
@@ -38,6 +41,7 @@ public partial class ResetAuthenticator
         var user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
+            ResetAuthenticatorPageUserNotLoaded(Logger);
             RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
             return;
         }

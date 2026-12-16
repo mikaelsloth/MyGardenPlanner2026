@@ -12,21 +12,21 @@
  | "/Account/Login" | Components\Account\Pages\Login.razor | account-login.md | Afsluttet |
  | "/Account/LoginWith2fa" | Components\Account\Pages\LoginWith2fa.razor | Account-LoginWith2fa.md | Afsluttet |
  | "/Account/LoginWithRecoveryCode" | Components\Account\Pages\LoginWithRecoveryCode.razor | Account-LoginWithRecoveryCode.md | Afsluttet |
- | "/Account/Manage/ChangePassword" | Components\Account\Pages\Manage\ChangePassword.razor | Account-Manage-ChangePassword.md | Ikke startet |
- | "/Account/Manage/DeletePersonalData" | Components\Account\Pages\Manage\DeletePersonalData.razor | Account-Manage-DeletePersonalData.md | Ikke startet |
+ | "/Account/Manage/ChangePassword" | Components\Account\Pages\Manage\ChangePassword.razor | Account-Manage-ChangePassword.md | Afsluttett |
+ | "/Account/Manage/DeletePersonalData" | Components\Account\Pages\Manage\DeletePersonalData.razor | Account-Manage-DeletePersonalData.md | Afsluttett |
  | "/Account/Manage/Disable2fa" | Components\Account\Pages\Manage\Disable2fa.razor | Account-Manage-Disable2fa.md | Ikke startet |
- | "/Account/Manage/Email" | Components\Account\Pages\Manage\Email.razor | Account-Manage-Email.md | Ikke startet |
- | "/Account/Manage/EnableAuthenticator" | Components\Account\Pages\Manage\EnableAuthenticator.razor | Account-Manage-EnableAuthenticator.md | Ikke startet |
+ | "/Account/Manage/Email" | Components\Account\Pages\Manage\Email.razor | account-manage-email.md | Afsluttett |
+ | "/Account/Manage/EnableAuthenticator" | Components\Account\Pages\Manage\EnableAuthenticator.razor | account-manage-enableauthenticator.md | Afsluttet |
  | "/Account/Manage/ExternalLogins" | Components\Account\Pages\Manage\ExternalLogins.razor | Account-Manage-ExternalLogins.md | Ikke startet |
  | "/Account/Manage/GenerateRecoveryCodes" | Components\Account\Pages\Manage\GenerateRecoveryCodes.razor | Account-Manage-GenerateRecoveryCodes.md | Ikke startet |
- | "/Account/Manage" | Components\Account\Pages\Manage\Index.razor | Account-Manage.md | Ikke startet |
- | "/Account/Manage/Passkeys" | Components\Account\Pages\Manage\Passkeys.razor | Account-Manage-Passkeys.md | Ikke startet |
- | "/Account/Manage/PersonalData" | Components\Account\Pages\Manage\PersonalData.razor | Account-Manage-PersonalData.md | Ikke startet |
- | "/Account/Manage/RenamePasskey/{Id}" | Components\Account\Pages\Manage\RenamePasskey.razor | Account-Manage-RenamePasskey-Id.md | Ikke startet |
+ | "/Account/Manage" | Components\Account\Pages\Manage\Index.razor | account-manage.md | Afsluttett |
+ | "/Account/Manage/Passkeys" | Components\Account\Pages\Manage\Passkeys.razor | account-manage-passkeys.md | Afsluttett |
+ | "/Account/Manage/PersonalData" | Components\Account\Pages\Manage\PersonalData.razor | Account-Manage-PersonalData.md | Afsluttett |
+ | "/Account/Manage/RenamePasskey/{Id}" | Components\Account\Pages\Manage\RenamePasskey.razor | account-manage-renamepasskey-id.md | Afsluttett |
  | "/Account/Manage/ResetAuthenticator" | Components\Account\Pages\Manage\ResetAuthenticator.razor | Account-Manage-ResetAuthenticator.md | Ikke startet |
  | "/Account/Manage/SetPassword" | Components\Account\Pages\Manage\SetPassword.razor | Account-Manage-SetPassword.md | Ikke startet |
  | "/Account/Manage/TwoFactorAuthentication" | Components\Account\Pages\Manage\TwoFactorAuthentication.razor | account-manage-twofactorauthentication.md | Afsluttet |
- | "/Account/Register" | Components\Account\Pages\Register.razor | Account-Register.md | PR oprettet |
+ | "/Account/Register" | Components\Account\Pages\Register.razor | Account-Register.md | Afsluttett |
  | "/Account/RegisterConfirmation" | Components\Account\Pages\RegisterConfirmation.razor | account-registerconfirmation.md | Afsluttet |
  | "/Account/ResendEmailConfirmation" | Components\Account\Pages\ResendEmailConfirmation.razor | Account-ResendEmailConfirmation.md | Ikke startet |
  | "/Account/ResetPassword" | Components\Account\Pages\ResetPassword.razor | Account-ResetPassword.md | Ikke startet |

@@ -3,7 +3,8 @@ EventId-tildeling (nye):
 EventId | Fil | Metode |
 --------|-----|------- |
 1002 | Login.razor.cs | PasswordLoginSucceeded |
-1004 | LoginWith2fa.razor.cs | UserLoggedIn |1008 | Login.razor.cs | PasswordLoginAccountLockedOut |
+1004 | LoginWith2fa.razor.cs | UserLoggedIn |
+1008 | Login.razor.cs | PasswordLoginAccountLockedOut |
 1005 | LoginWithRecoveryCode.razor.cs | UserLoggedIn |
 1009 | LoginWith2fa.razor.cs | TwoFactorLoginAccountLockedOut |
 1010 | LoginWith2fa.razor.cs | InvalidAuthenticatorCodeEntered |
@@ -13,8 +14,8 @@ EventId | Fil | Metode |
 1015 | EnableAuthenticator.razor | TwoFactorEnabled |
 1016 | Disable2fa.razor | TwoFactorDisabled |
 1017 | GenerateRecoveryCodes.razor | RecoveryCodesGenerated |
-1018 | ChangePassword.razor | PasswordChanged |
-1019 | DeletePersonalData.razor | UserSelfDeleted |
+1018 | ChangePassword.razor.cs | PasswordChanged |
+1019 | DeletePersonalData.razor.cs | UserSelfDeleted |
 1020 | IdentityComponentsEndpointRouteBuilderExtensions.cs | PersonalDataDownloadRequested |
 1021 | IdentityBootstrapSeeder.cs | NoInitialAdminConfigured |
 1022 | RoleElevationExpirySweepService.cs | SweepFailed |
@@ -140,3 +141,18 @@ EventId | Fil | Metode |
 1191 | ConfirmEmailChange.razor.cs | EmailChangeFailed |
 1192 | ConfirmEmailChange.razor.cs | UserNameUpdateFailed |
 1193 | TwoFactorAuthentication.razor.cs | BrowserForgotten |
+1194 | EnableAuthenticator.razor.cs | InvalidVerificationCodeEntered |
+1195 | EnableAuthenticator.razor.cs | InitialRecoveryCodesGenerated |
+1196 | Passkeys.razor.cs | PasskeyAdded |
+1197 | Passkeys.razor.cs | PasskeyAttestationFailed |
+1198 | Passkeys.razor.cs | PasskeyAddFailed |
+1199 | Passkeys.razor.cs | PasskeyDeleted |
+1200 | Passkeys.razor.cs | PasskeyDeleteFailed |
+1201 | RenamePasskey.razor.cs | PasskeyRenamed
+1202 | RenamePasskey.razor.cs | PasskeyRenameFailed
+1203 | Email.razor.cs | EmailChangeConfirmationSent |
+1204 | Email.razor.cs | EmailVerificationSent |
+1205 | Email.razor.cs | EmailPageUserNotLoaded |
+1206 | ChangePassword.razor.cs | PasswordChangeFailed |
+1207 | DeletePersonalData.razor.cs | IncorrectPasswordEntered |
+1208 | DeletePersonalData.razor.cs | GardenChoiceRejected |

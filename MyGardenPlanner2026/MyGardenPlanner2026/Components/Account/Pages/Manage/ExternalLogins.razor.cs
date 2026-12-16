@@ -39,6 +39,24 @@ public partial class ExternalLogins
     [SupplyParameterFromQuery]
     private string? Action { get; set; }
 
+    [LoggerMessage(EventId = 1218, Level = LogLevel.Warning, Message = "External logins page: user with ID '{UserId}' could not be loaded.")]
+    static partial void ExternalLoginsPageUserNotLoaded(ILogger logger, string? UserId);
+
+    [LoggerMessage(EventId = 1219, Level = LogLevel.Information, Message = "User with ID '{UserId}' removed external login '{LoginProvider}'.")]
+    static partial void ExternalLoginRemoved(ILogger logger, string UserId, string? LoginProvider);
+
+    [LoggerMessage(EventId = 1220, Level = LogLevel.Warning, Message = "User with ID '{UserId}' failed to remove external login '{LoginProvider}'. Error codes: {ErrorCodes}.")]
+    static partial void ExternalLoginRemoveFailed(ILogger logger, string UserId, string? LoginProvider, string ErrorCodes);
+
+    [LoggerMessage(EventId = 1221, Level = LogLevel.Information, Message = "User with ID '{UserId}' added external login '{LoginProvider}'.")]
+    static partial void ExternalLoginAdded(ILogger logger, string UserId, string LoginProvider);
+
+    [LoggerMessage(EventId = 1222, Level = LogLevel.Warning, Message = "User with ID '{UserId}' failed to add external login '{LoginProvider}'. Error codes: {ErrorCodes}.")]
+    static partial void ExternalLoginAddFailed(ILogger logger, string UserId, string LoginProvider, string ErrorCodes);
+
+    [LoggerMessage(EventId = 1223, Level = LogLevel.Warning, Message = "External login info could not be loaded for user with ID '{UserId}'.")]
+    static partial void ExternalLoginInfoNotLoaded(ILogger logger, string UserId);
+
     /// <summary>
     /// Indlæser den aktuelle bruger fra <c>HttpContext.User</c>. Kan brugeren ikke indlæses, omdirigeres til
     /// <c>Account/InvalidUser</c> med en statusbesked. Ellers indlæses brugerens eksterne logins
@@ -58,6 +76,7 @@ public partial class ExternalLogins
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
+            ExternalLoginsPageUserNotLoaded(Logger, UserManager.GetUserId(HttpContext.User));
             RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
             return;
         }
@@ -101,11 +120,13 @@ public partial class ExternalLogins
         var result = await UserManager.RemoveLoginAsync(user, LoginProvider!, ProviderKey!);
         if (!result.Succeeded)
         {
+            ExternalLoginRemoveFailed(Logger, user.Id, LoginProvider, string.Join(",", result.Errors.Select(error => error.Code)));
             RedirectManager.RedirectToCurrentPageWithStatus(AccountMessages.ExternalLoginRemoveFailed, HttpContext);
         }
         else
         {
             await SignInManager.RefreshSignInAsync(user);
+            ExternalLoginRemoved(Logger, user.Id, LoginProvider);
             RedirectManager.RedirectToCurrentPageWithStatus(AccountMessages.ExternalLoginRemoved, HttpContext);
         }
     }
@@ -134,6 +155,7 @@ public partial class ExternalLogins
         var info = await SignInManager.GetExternalLoginInfoAsync(userId);
         if (info is null)
         {
+            ExternalLoginInfoNotLoaded(Logger, userId);
             RedirectManager.RedirectToCurrentPageWithStatus(AccountMessages.ExternalLoginInfoNotLoaded, HttpContext);
             return;
         }
@@ -144,10 +166,12 @@ public partial class ExternalLogins
             // Clear the existing external cookie to ensure a clean login process
             await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
 
+            ExternalLoginAdded(Logger, userId, info.LoginProvider);
             RedirectManager.RedirectToCurrentPageWithStatus(AccountMessages.ExternalLoginAdded, HttpContext);
         }
         else
         {
+            ExternalLoginAddFailed(Logger, userId, info.LoginProvider, string.Join(",", result.Errors.Select(error => error.Code)));
             RedirectManager.RedirectToCurrentPageWithStatus(AccountMessages.ExternalLoginNotAdded, HttpContext);
         }
     }

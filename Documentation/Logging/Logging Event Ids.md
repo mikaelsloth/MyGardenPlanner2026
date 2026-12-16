@@ -11,9 +11,9 @@ EventId | Fil | Metode |
 1011 | LoginWithRecoveryCode.razor.cs | RecoveryCodeLoginAccountLockedOut |
 1013 | LoginWithRecoveryCode.razor.cs | InvalidRecoveryCodeEntered |
 1014 | ResetAuthenticator.razor.cs | AuthenticatorKeyReset |
-1015 | EnableAuthenticator.razor | TwoFactorEnabled |
+1015 | EnableAuthenticator.razor.cs | TwoFactorEnabled |
 1016 | Disable2fa.razor.cs | TwoFactorDisabled |
-1017 | GenerateRecoveryCodes.razor | RecoveryCodesGenerated |
+1017 | GenerateRecoveryCodes.razor.cs | RecoveryCodesGenerated |
 1018 | ChangePassword.razor.cs | PasswordChanged |
 1019 | DeletePersonalData.razor.cs | UserSelfDeleted |
 1020 | IdentityComponentsEndpointRouteBuilderExtensions.cs | PersonalDataDownloadRequested |
@@ -160,3 +160,5 @@ EventId | Fil | Metode |
 1210 | Disable2fa.razor.cs | Disable2faNotEnabled |
 1211 | Disable2fa.razor.cs | Disable2faFailed |
 1212 | ResetAuthenticator.razor.cs | ResetAuthenticatorPageUserNotLoaded |
+1213 | GenerateRecoveryCodes.razor.cs | TwoFactorNotEnabled |
+1214 | GenerateRecoveryCodes.razor.cs | UserNotLoaded |

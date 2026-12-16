@@ -19,6 +19,15 @@ public partial class Disable2fa
     [LoggerMessage(EventId = 1016, Level = LogLevel.Information, Message = "User with ID '{UserId}' has disabled 2fa.")]
     static partial void TwoFactorDisabled(ILogger logger, string UserId);
 
+    [LoggerMessage(EventId = 1209, Level = LogLevel.Warning, Message = "Disable2fa page could not load a user for principal ID '{UserId}'.")]
+    static partial void Disable2faPageUserNotLoaded(ILogger logger, string? UserId);
+
+    [LoggerMessage(EventId = 1210, Level = LogLevel.Warning, Message = "User with ID '{UserId}' requested the disable-2fa page, but 2fa is not enabled.")]
+    static partial void Disable2faNotEnabled(ILogger logger, string UserId);
+
+    [LoggerMessage(EventId = 1211, Level = LogLevel.Error, Message = "Disabling 2fa failed for user with ID '{UserId}'. Errors: {Errors}")]
+    static partial void Disable2faFailed(ILogger logger, string UserId, string Errors);
+
     /// <summary>
     /// Indlæser den aktuelle bruger fra <see cref="HttpContext"/>. Ved GET kontrolleres desuden, at 2FA er aktiveret,
     /// før siden vises. Ved POST (indsendelse af formularen <c>disable-2fa</c>) springes 2FA-kontrollen over.
@@ -46,12 +55,14 @@ public partial class Disable2fa
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
+            Disable2faPageUserNotLoaded(Logger, UserManager.GetUserId(HttpContext.User));
             RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
             return;
         }
 
         if (HttpMethods.IsGet(HttpContext.Request.Method) && !await UserManager.GetTwoFactorEnabledAsync(user))
         {
+            Disable2faNotEnabled(Logger, user.Id);
             throw new InvalidOperationException("Cannot disable 2FA for user as it's not currently enabled.");
         }
     }
@@ -80,17 +91,19 @@ public partial class Disable2fa
     {
         if (user is null)
         {
+            Disable2faPageUserNotLoaded(Logger, UserManager.GetUserId(HttpContext.User));
             RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
             return;
         }
 
+        var userId = await UserManager.GetUserIdAsync(user);
         var disable2faResult = await UserManager.SetTwoFactorEnabledAsync(user, false);
         if (!disable2faResult.Succeeded)
         {
+            Disable2faFailed(Logger, userId, string.Join(", ", disable2faResult.Errors.Select(e => e.Code)));
             throw new InvalidOperationException("Unexpected error occurred disabling 2FA.");
         }
 
-        var userId = await UserManager.GetUserIdAsync(user);
         TwoFactorDisabled(Logger, userId);
         RedirectManager.RedirectToWithStatus(
             "Account/Manage/TwoFactorAuthentication",

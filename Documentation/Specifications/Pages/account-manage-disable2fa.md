@@ -59,11 +59,11 @@ Links i `ManageLayout` og `ManageNavMenu` hører til layoutet og dokumenteres d�
 | EventId | Navn / metode | Niveau | Status (findes / mangler / dublet) |
 | ---- | ---- | ---- | ---- |
 | 1016 | `TwoFactorDisabled` (`OnSubmitAsync`) | Information | Findes. Logging Event Ids.md angiver filen som `Disable2fa.razor`, men metoden ligger i `Disable2fa.razor.cs` (rettes i PR). |
-| 1209 (forslag) | `Disable2faPageUserNotLoaded` (bruger ikke fundet, begge metoder) | Warning | Mangler |
-| 1210 (forslag) | `Disable2faNotEnabled` (GET uden aktiv 2FA, før `InvalidOperationException`) | Warning | Mangler |
-| 1211 (forslag) | `Disable2faFailed` (`SetTwoFactorEnabledAsync` fejler, før `InvalidOperationException`) | Error | Mangler |
+| 1209 | `Disable2faPageUserNotLoaded` (bruger ikke fundet, begge metoder) | Warning | Findes (PR 2) |
+| 1210 | `Disable2faNotEnabled` (GET uden aktiv 2FA, før `InvalidOperationException`) | Warning | Findes (PR 2) |
+| 1211 | `Disable2faFailed` (`SetTwoFactorEnabledAsync` fejler, før `InvalidOperationException`) | Error | Findes (PR 2) |
 
-Ingen dubletter fundet i Logging Event Ids.md. De tre forslag afventer godkendelse.
+Ingen dubletter fundet i Logging Event Ids.md.
 
 ## XML-dokumentation
 * Opdaterede medlemmer: `Disable2fa` (klasse), `OnInitializedAsync` (protected), `OnSubmitAsync` (private)

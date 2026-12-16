@@ -195,7 +195,8 @@ public partial class DeletePersonalData
     }
 
     /// <summary>
-    /// Bygger visningsteksten for en modtagerkandidat i valglisten: <c>&lt;e-mail&gt; (&lt;kategori&gt;, &lt;niveau&gt;)</c>.
+    /// Bygger visningsteksten for en modtagerkandidat i valglisten: <c>&lt;e-mail&gt; (&lt;kategori&gt;, &lt;niveau&gt;)</c>,
+    /// fx <c>mia@test.dk (Redaktør, Have Arkitekt)</c>. Kategori og niveau kommer fra <c>ToDisplayName()</c>.
     /// E-mailen hentes fra <c>candidateEmails</c>; mangler den, vises "Ukendt medlem".
     /// </summary>
     /// <param name="candidate">Det aktive medlem, som ejerskabet kan overdrages til.</param>

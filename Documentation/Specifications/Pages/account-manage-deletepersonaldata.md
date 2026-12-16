@@ -33,7 +33,7 @@ DeletePersonalData.razor / DeletePersonalData.razor.cs
 | `UserManager<ApplicationUser>` | Service (Identity) | `GetUserAsync`, `HasPasswordAsync`, `CheckPasswordAsync`, `GetUserIdAsync`, `GetEmailAsync`, `FindByIdAsync`, `DeleteAsync`, `GetUserId` (via `RedirectToInvalidUser`) |
 | `SignInManager<ApplicationUser>` | Service (Identity) | `SignOutAsync` |
 | `IdentityRedirectManager` (`internal sealed`) | Service | `RedirectToInvalidUser`, `RedirectTo(uri)` |
-| `IOptionsMonitor<GardenRestoreOptions>` | Options (Infrastructure, ikke læst) | `CurrentValue.RetentionDays` (vises som `RestoreDays`) |
+| `IOptionsMonitor<GardenRestoreOptions>` (`Core\Contracts\Account`, sektion `GardenRestore`) | Options | `CurrentValue.RetentionDays` (standard 30, gyldigt 1-365; vises som `RestoreDays`). `SweepIntervalMinutes` bruges ikke af siden. |
 | `ILogger<DeletePersonalData>` | Logger | `UserSelfDeleted` (1019), `UserDeleteFailed` (1083) |
 | `BlockingGardenDto` | DTO | `GardenId`, `Name`, `Candidates` |
 | `GardenTransferCandidateDto` | DTO | `UserId`, `Layer`, `Category` |
@@ -48,7 +48,8 @@ DeletePersonalData.razor / DeletePersonalData.razor.cs
 | ---- | ---- | ---- |
 | `BackupRecoveryCode.TryNormalize` | Ekstern (Core) | `input: string?`, `normalized: out string?` |
 | `BackupRecoveryCode.Generate` | Ekstern (Core) | Ingen |
-| `ToDisplayName()` (extension på `AccessCategory` og `GardenAccessLevel`, ikke læst) | Ekstern (Core.Entities.Common) | `this value` |
+| `GardenAccessLevelExtensions.ToDisplayName` (`Core\Entities\Common`) | Ekstern | `this level: GardenAccessLevel`. Giver "Have Arkitekt", "Bed Designer" eller "Planlægger". Ukendt værdi giver enum-navnet. |
+| `AccessCategoryExtensions.ToDisplayName` (`Core\Entities\Common`) | Ekstern | `this category: AccessCategory`. Giver "Administrator", "Redaktør", "Læser+" eller "Læser". Ukendt værdi giver enum-navnet. |
 | `LoadBlockingGardensAsync` | Intern | Ingen |
 | `CandidateLabel` | Intern | `candidate: GardenTransferCandidateDto` |
 | `TryBuildResolutions` | Intern | `resolutions: out Dictionary<Guid, GardenOwnershipResolution>` |
@@ -79,7 +80,7 @@ Ingen `href` eller `NavLink` i selve siden. Links i `ManageLayout` og `ManageNav
 ## XML-dokumentation
 * Opdaterede medlemmer: `DeletePersonalData` (klasse), `OnInitializedAsync` (protected), `OnValidSubmitAsync`, `LoadBlockingGardensAsync`, `CandidateLabel`, `TryBuildResolutions`, `InputModel` (+ `Password`, `BackupRecoveryCode`, `Gardens`), `GardenChoiceInput` (+ `GardenId`, `Choice`, `ConfirmName`)
 * Udeladt (private): felterne `candidateEmails`, `message`, `user`, `requirePassword`, `blockingGardens`; konstanterne `TransferPrefix`, `DeleteChoice`; egenskaberne `HttpContext`, `Input`, `RestoreDays`; LoggerMessage-metoderne `UserSelfDeleted` og `UserDeleteFailed`. Kun de private medlemmer, du bad om, er medtaget.
-* `CandidateLabel`: ingen exceptions dokumenteret (`ToDisplayName` er ikke læst).
+* `CandidateLabel`: ingen exceptions dokumenteret (`ToDisplayName` kaster ikke; ukendt enum-værdi giver enum-navnet).
 
 ## Designfund
 Linjenumre er talt i den uploadede `DeletePersonalData.razor` (inkl. tomme linjer).
@@ -98,13 +99,13 @@ Linjenumre er talt i den uploadede `DeletePersonalData.razor` (inkl. tomme linje
 | D10 | l. 31-111 (hele sletningen) | Manglende komponent | Destruktiv, uigenkaldelig handling uden `DangerZone` (`.danger-zone`, dialogs-drawers.css; Appendiks A B.7) og uden `ConfirmDialog` med `strong-confirmation` (Appendiks A E.1). Navnebekræftelse ved "slet for alle" er bygget manuelt. Om `ConfirmDialog` kan bruges i statisk SSR er ikke verificeret (komponenten bruger fokus-trap via JS). | Indpak sletteformularen i `DangerZone`. Vurdér `ConfirmDialog`, hvis siden bliver interaktiv. |
 
 ## Åbne punkter
-* `GardenRestoreOptions` (standardværdi for `RetentionDays`; E2E-PageIndex angiver 30) og `ToDisplayName()`-extensionerne er ikke læst.
+* `RetentionDays` valideres ikke på siden (intervallet 1-365 er kun angivet i kommentaren i `GardenRestoreOptions`). Siden viser værdien, som den er.
+* `@using MyGardenPlanner2026.Infrastructure.Services.Account;` (l. 7) ser ubrugt ud: siden bruger kun typer fra Core (`GardenRestoreOptions`, `IAccountDeletionService`) og `IdentityRedirectManager`. Ikke verificeret ved build. Hvis den kan fjernes, har siden ingen reference til Infrastructure. Linje 5-7 har desuden afsluttende `;`, og `MyGardenPlanner2026.Core.Entities` er allerede importeret i `Components\_Imports.razor`.
 * Forkert adgangskode registreres ikke i `ReAuthFailureTracker` (modsat Login, LoginWith2fa, LoginWithRecoveryCode og step-up). Ikke verificeret, om POST'en dækkes af login-limiteren.
 * Brugere uden adgangskode (`requirePassword = false`) kan slette kontoen uden nogen re-autentificering.
 * `InputModel` har ingen valideringsattributter, så `DataAnnotationsValidator`, `ValidationSummary` (l. 60) og `ValidationMessage` (l. 107) viser aldrig noget. Tom adgangskode giver "Error: Adgangskoden er forkert." Markup'et har `aria-required="true"`, men ingen `required`.
 * Fejler `UserManager.DeleteAsync` efter `DeleteUserDataAsync`, er brugerdata (og evt. ejerskabsoverdragelser) allerede committet. Brugeren får "Din konto kunne ikke slettes. Prøv igen." Kompenserende logik er ikke verificeret.
 * `LoadBlockingGardensAsync` kalder `FindByIdAsync` pr. distinkt kandidat ved hver forespørgsel (GET og POST).
 * `Input.BackupRecoveryCode` sendes med sletteformularen kun for at koden er stabil ved en afvist sletning. Serveren bruger den ikke ved sletning.
-* `@using`-linjerne l. 5-7 har afsluttende `;`, og `MyGardenPlanner2026.Core.Entities` er allerede importeret i `Components\_Imports.razor`.
 * Logging Event Ids.md: linjen med 1004 og 1008 er slået sammen på én linje (`... UserLoggedIn |1008 | ...`).
 * E2E-PageIndex 4.3 (titel, `h3`, selektorer `#garden-choice-<n>`, `#garden-confirm-<n>`, `#backup-recovery-code`, `#backup-code-saved`, beskeder) stemmer med koden.

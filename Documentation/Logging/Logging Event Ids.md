@@ -162,3 +162,6 @@ EventId | Fil | Metode |
 1212 | ResetAuthenticator.razor.cs | ResetAuthenticatorPageUserNotLoaded |
 1213 | GenerateRecoveryCodes.razor.cs | TwoFactorNotEnabled |
 1214 | GenerateRecoveryCodes.razor.cs | UserNotLoaded |
+1215 | SetPassword.razor.cs | PasswordSet |
+1216 | SetPassword.razor.cs | PasswordSetFailed |
+1217 | SetPassword.razor.cs | SetPasswordPageUserNotLoaded |

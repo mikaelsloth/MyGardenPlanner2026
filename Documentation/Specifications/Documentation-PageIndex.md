@@ -24,7 +24,7 @@
  | "/Account/Manage/PersonalData" | Components\Account\Pages\Manage\PersonalData.razor | Account-Manage-PersonalData.md | Afsluttet |
  | "/Account/Manage/RenamePasskey/{Id}" | Components\Account\Pages\Manage\RenamePasskey.razor | account-manage-renamepasskey-id.md | Afsluttet |
  | "/Account/Manage/ResetAuthenticator" | Components\Account\Pages\Manage\ResetAuthenticator.razor | account-manage-resetauthenticator.md | Afsluttet |
- | "/Account/Manage/SetPassword" | Components\Account\Pages\Manage\SetPassword.razor | Account-Manage-SetPassword.md | Ikke startet |
+ | "/Account/Manage/SetPassword" | Components\Account\Pages\Manage\SetPassword.razor | account-manage-setpassword.md | Afsluttet |
  | "/Account/Manage/TwoFactorAuthentication" | Components\Account\Pages\Manage\TwoFactorAuthentication.razor | account-manage-twofactorauthentication.md | Afsluttet |
  | "/Account/Register" | Components\Account\Pages\Register.razor | Account-Register.md | Afsluttet |
  | "/Account/RegisterConfirmation" | Components\Account\Pages\RegisterConfirmation.razor | account-registerconfirmation.md | Afsluttet |

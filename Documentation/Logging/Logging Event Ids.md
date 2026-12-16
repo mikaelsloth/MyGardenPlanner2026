@@ -156,3 +156,6 @@ EventId | Fil | Metode |
 1206 | ChangePassword.razor.cs | PasswordChangeFailed |
 1207 | DeletePersonalData.razor.cs | IncorrectPasswordEntered |
 1208 | DeletePersonalData.razor.cs | GardenChoiceRejected |
+1209 | Disable2fa.razor.cs | Disable2faPageUserNotLoaded |
+1210 | Disable2fa.razor.cs | Disable2faNotEnabled |
+1211 | Disable2fa.razor.cs | Disable2faFailed |

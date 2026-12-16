@@ -38,6 +38,7 @@ SetPassword.razor / SetPassword.razor.cs
 | `ApplicationUser` (`Core\Entities`) | Entitet | Typeparameter; ingen egne felter anvendt |
 | `HttpContext` | Cascading parameter (framework) | `User`; videregives til `IdentityRedirectManager` |
 | `InputModel` (privat, i `SetPassword`) | DTO | `NewPassword: string?`, `ConfirmPassword: string?` |
+| `ILogger<SetPassword>` | Service (framework) | `[LoggerMessage]`-metoderne `PasswordSet`, `PasswordSetFailed`, `SetPasswordPageUserNotLoaded` |
 
 ## Hjælpere
 
@@ -62,12 +63,11 @@ Ingen `href` eller `NavLink` i siden. Links i `ManageLayout` og `ManageNavMenu` 
 
 | EventId | Navn / metode | Niveau | Status (findes / mangler / dublet) |
 | ---- | ---- | ---- | ---- |
-| – | Ingen logging i siden i dag | – | mangler |
-| 1215 (forslag) | PasswordSet | Information | mangler |
-| 1216 (forslag) | PasswordSetFailed | Warning | mangler |
-| 1217 (forslag) | SetPasswordPageUserNotLoaded | Warning | mangler |
+| 1215 | PasswordSet | Information | findes (tilføjet i denne PR) |
+| 1216 | PasswordSetFailed | Warning | findes (tilføjet i denne PR) |
+| 1217 | SetPasswordPageUserNotLoaded | Warning | findes (tilføjet i denne PR) |
 
-Ingen dubletter: 1018 (PasswordChanged) og 1206 (PasswordChangeFailed) hører til ChangePassword, og 1205 (EmailPageUserNotLoaded) til Email.
+Ingen dubletter. Mønsteret følger ChangePassword (1018, 1206) og Email (1205).
 
 ## XML-dokumentation
 * Opdaterede medlemmer: `SetPassword` (klasse), `OnInitializedAsync` (protected), `OnValidSubmitAsync` (private), `InputModel` (private) med `NewPassword` og `ConfirmPassword`.

@@ -21,6 +21,15 @@ public partial class SetPassword
     [SupplyParameterFromForm]
     private InputModel Input { get; set; } = default!;
 
+    [LoggerMessage(EventId = 1215, Level = LogLevel.Information, Message = "User with ID '{UserId}' set a local password successfully.")]
+    static partial void PasswordSet(ILogger logger, string UserId);
+
+    [LoggerMessage(EventId = 1216, Level = LogLevel.Warning, Message = "User with ID '{UserId}' failed to set a local password. Error codes: {ErrorCodes}.")]
+    static partial void PasswordSetFailed(ILogger logger, string UserId, string ErrorCodes);
+
+    [LoggerMessage(EventId = 1217, Level = LogLevel.Warning, Message = "User with ID '{UserId}' could not be loaded on the SetPassword page.")]
+    static partial void SetPasswordPageUserNotLoaded(ILogger logger, string? UserId);
+
     /// <summary>
     /// Opretter formularmodellen, indlæser den aktuelle bruger og kontrollerer, at brugeren mangler en lokal adgangskode.
     /// </summary>
@@ -45,6 +54,7 @@ public partial class SetPassword
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
+            SetPasswordPageUserNotLoaded(Logger, UserManager.GetUserId(HttpContext.User));
             RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
             return;
         }
@@ -64,6 +74,8 @@ public partial class SetPassword
     /// Afvist adgangskode: <c>message</c> sættes til <c>"Error: ..."</c> (Identity-fejl adskilt af komma), og siden vises igen uden redirect.
     /// Succes: <c>RefreshSignInAsync</c>, derefter redirect til samme side med <see cref="AccountMessages.PasswordsWasSet"/>.
     /// Da brugeren nu har en adgangskode, sender <see cref="OnInitializedAsync"/> videre til <c>ChangePassword</c>.
+    /// Logger afvisning (<c>PasswordSetFailed</c>, Warning) og succes (<c>PasswordSet</c>, Information) med bruger-ID og
+    /// Identity-fejlkoder, aldrig adgangskoden.
     /// </remarks>
     /// <returns>En <see cref="Task"/>, der fuldføres, når adgangskoden er gemt (eller afvist), og redirect er udstedt.</returns>
     /// <exception cref="ArgumentNullException">
@@ -79,6 +91,7 @@ public partial class SetPassword
     {
         if (user is null)
         {
+            SetPasswordPageUserNotLoaded(Logger, UserManager.GetUserId(HttpContext.User));
             RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
             return;
         }
@@ -86,11 +99,13 @@ public partial class SetPassword
         var addPasswordResult = await UserManager.AddPasswordAsync(user, Input.NewPassword!);
         if (!addPasswordResult.Succeeded)
         {
+            PasswordSetFailed(Logger, user.Id, string.Join(",", addPasswordResult.Errors.Select(error => error.Code)));
             message = $"Error: {string.Join(",", addPasswordResult.Errors.Select(error => error.Description))}";
             return;
         }
 
         await SignInManager.RefreshSignInAsync(user);
+        PasswordSet(Logger, user.Id);
         RedirectManager.RedirectToCurrentPageWithStatus(AccountMessages.PasswordsWasSet, HttpContext);
     }
 

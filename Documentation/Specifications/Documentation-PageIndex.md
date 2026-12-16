@@ -14,7 +14,7 @@
  | "/Account/LoginWithRecoveryCode" | Components\Account\Pages\LoginWithRecoveryCode.razor | Account-LoginWithRecoveryCode.md | Afsluttet |
  | "/Account/Manage/ChangePassword" | Components\Account\Pages\Manage\ChangePassword.razor | Account-Manage-ChangePassword.md | Afsluttett |
  | "/Account/Manage/DeletePersonalData" | Components\Account\Pages\Manage\DeletePersonalData.razor | Account-Manage-DeletePersonalData.md | Afsluttett |
- | "/Account/Manage/Disable2fa" | Components\Account\Pages\Manage\Disable2fa.razor | Account-Manage-Disable2fa.md | Ikke startet |
+ | "/Account/Manage/Disable2fa" | Components\Account\Pages\Manage\Disable2fa.razor | account-manage-disable2fa.md | Afsluttet |
  | "/Account/Manage/Email" | Components\Account\Pages\Manage\Email.razor | account-manage-email.md | Afsluttett |
  | "/Account/Manage/EnableAuthenticator" | Components\Account\Pages\Manage\EnableAuthenticator.razor | account-manage-enableauthenticator.md | Afsluttet |
  | "/Account/Manage/ExternalLogins" | Components\Account\Pages\Manage\ExternalLogins.razor | Account-Manage-ExternalLogins.md | Ikke startet |

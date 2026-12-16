@@ -12,7 +12,7 @@ EventId | Fil | Metode |
 1013 | LoginWithRecoveryCode.razor.cs | InvalidRecoveryCodeEntered |
 1014 | ResetAuthenticator.razor | AuthenticatorKeyReset |
 1015 | EnableAuthenticator.razor | TwoFactorEnabled |
-1016 | Disable2fa.razor | TwoFactorDisabled |
+1016 | Disable2fa.razor.cs | TwoFactorDisabled |
 1017 | GenerateRecoveryCodes.razor | RecoveryCodesGenerated |
 1018 | ChangePassword.razor.cs | PasswordChanged |
 1019 | DeletePersonalData.razor.cs | UserSelfDeleted |

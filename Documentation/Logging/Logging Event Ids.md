@@ -165,3 +165,9 @@ EventId | Fil | Metode |
 1215 | SetPassword.razor.cs | PasswordSet |
 1216 | SetPassword.razor.cs | PasswordSetFailed |
 1217 | SetPassword.razor.cs | SetPasswordPageUserNotLoaded |
+1218 | ExternalLogins.razor.cs | ExternalLoginsPageUserNotLoaded |
+1219 | ExternalLogins.razor.cs | ExternalLoginRemoved |
+1220 | ExternalLogins.razor.cs | ExternalLoginRemoveFailed |
+1221 | ExternalLogins.razor.cs | ExternalLoginAdded |
+1222 | ExternalLogins.razor.cs | ExternalLoginAddFailed |
+1223 | ExternalLogins.razor.cs | ExternalLoginInfoNotLoaded |

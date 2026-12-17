@@ -2,7 +2,9 @@ EventId-tildeling (nye):
 
 EventId | Fil | Metode |
 --------|-----|------- |
+1001 | ExternalLogin.razor.cs | UserLoggedIn |
 1002 | Login.razor.cs | PasswordLoginSucceeded |
+1003 | ExternalLogin.razor.cs | UserCreatedAccount |
 1004 | LoginWith2fa.razor.cs | UserLoggedIn |
 1008 | Login.razor.cs | PasswordLoginAccountLockedOut |
 1005 | LoginWithRecoveryCode.razor.cs | UserLoggedIn |

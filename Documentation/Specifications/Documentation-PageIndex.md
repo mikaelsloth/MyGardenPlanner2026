@@ -30,7 +30,7 @@
  | "/Account/RegisterConfirmation" | Components\Account\Pages\RegisterConfirmation.razor | account-registerconfirmation.md | Afsluttet |
  | "/Account/ResendEmailConfirmation" | Components\Account\Pages\ResendEmailConfirmation.razor | Account-ResendEmailConfirmation.md | Ikke startet |
  | "/Account/ResetPassword" | Components\Account\Pages\ResetPassword.razor | account-resetpassword.md | Afsluttet |
- | "/Account/ResetPasswordConfirmation" | Components\Account\Pages\ResetPasswordConfirmation.razor | Account-ResetPasswordConfirmation.md | Ikke startet |
+ | "/Account/ResetPasswordConfirmation" | Components\Account\Pages\ResetPasswordConfirmation.razor | account-resetpasswordconfirmation.md | Afsluttet |
  | "/about" | Components\Pages\AboutPage.razor | about.md | Afsluttet |
  | "/admin/audit-log" | Components\Pages\Admin\AdminAuditLogPage.razor | admin-audit-log.md | Ikke startet |
  | "/admin/jit-requests" | Components\Pages\Admin\AdminJitRequestsPage.razor | admin-jit-requests.md | Ikke startet |

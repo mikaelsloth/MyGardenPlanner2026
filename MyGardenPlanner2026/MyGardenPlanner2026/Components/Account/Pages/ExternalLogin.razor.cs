@@ -51,6 +51,21 @@ public partial class ExternalLogin
     [LoggerMessage(EventId = 1001, Level = LogLevel.Information, Message = "{Name} logged in with {LoginProvider} provider.")]
     static partial void UserLoggedIn(ILogger logger, string? name, string LoginProvider);
 
+    [LoggerMessage(EventId = 1224, Level = LogLevel.Warning, Message = "External login failed at the provider. Error: {RemoteError}.")]
+    static partial void ExternalLoginRemoteError(ILogger logger, string remoteError);
+
+    [LoggerMessage(EventId = 1225, Level = LogLevel.Warning, Message = "External login information could not be loaded.")]
+    static partial void ExternalLoginInfoNotLoaded(ILogger logger);
+
+    [LoggerMessage(EventId = 1226, Level = LogLevel.Warning, Message = "User account locked out during external login with {LoginProvider} provider.")]
+    static partial void ExternalLoginAccountLockedOut(ILogger logger, string loginProvider);
+
+    [LoggerMessage(EventId = 1227, Level = LogLevel.Warning, Message = "Failed to create user via {LoginProvider} provider. Error codes: {ErrorCodes}.")]
+    static partial void ExternalLoginUserCreationFailed(ILogger logger, string loginProvider, string errorCodes);
+
+    [LoggerMessage(EventId = 1228, Level = LogLevel.Warning, Message = "User with ID '{UserId}' was created, but the {LoginProvider} login could not be added. Error codes: {ErrorCodes}.")]
+    static partial void ExternalLoginAddLoginFailed(ILogger logger, string userId, string loginProvider, string errorCodes);
+
     /// <summary>
     /// Opretter <c>Input</c>, hvis formularen ikke er postet, og håndterer sidens indgangsscenarier i rækkefølge:
     /// er <c>RemoteError</c> sat, omdirigeres til <c>Account/Login</c> med en fejlbesked. Kan
@@ -73,6 +88,7 @@ public partial class ExternalLogin
 
         if (RemoteError is not null)
         {
+            ExternalLoginRemoteError(Logger, RemoteError);
             RedirectManager.RedirectToWithStatus("Account/Login", $"Error: Fejl fra ekstern udbyder: {RemoteError}", HttpContext);
             return;
         }
@@ -80,6 +96,7 @@ public partial class ExternalLogin
         var info = await SignInManager.GetExternalLoginInfoAsync();
         if (info is null)
         {
+            ExternalLoginInfoNotLoaded(Logger);
             RedirectManager.RedirectToWithStatus("Account/Login", "Error: Kunne ikke indlæse oplysninger om ekstern login.", HttpContext);
             return;
         }
@@ -136,6 +153,7 @@ public partial class ExternalLogin
         }
         else if (result.IsLockedOut)
         {
+            ExternalLoginAccountLockedOut(Logger, externalLoginInfo.LoginProvider);
             RedirectManager.RedirectTo("Account/Lockout");
             return;
         }
@@ -218,9 +236,16 @@ public partial class ExternalLogin
                     RedirectManager.RedirectTo(ReturnUrl);
                 }
             }
+            else
+            {
+                ExternalLoginAddLoginFailed(Logger, user.Id, externalLoginInfo.LoginProvider,
+                    string.Join(",", result.Errors.Select(error => error.Code)));
+            }
         }
         else
         {
+            ExternalLoginUserCreationFailed(Logger, externalLoginInfo.LoginProvider,
+                string.Join(",", result.Errors.Select(error => error.Code)));
             message = $"Error: {string.Join(",", result.Errors.Select(error => error.Description))}";
         }
     }

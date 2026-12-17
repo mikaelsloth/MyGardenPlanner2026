@@ -173,3 +173,8 @@ EventId | Fil | Metode |
 1221 | ExternalLogins.razor.cs | ExternalLoginAdded |
 1222 | ExternalLogins.razor.cs | ExternalLoginAddFailed |
 1223 | ExternalLogins.razor.cs | ExternalLoginInfoNotLoaded |
+1224 | ExternalLogin.razor.cs | ExternalLoginRemoteError |
+1225 | ExternalLogin.razor.cs | ExternalLoginInfoNotLoaded |
+1226 | ExternalLogin.razor.cs | ExternalLoginAccountLockedOut |
+1227 | ExternalLogin.razor.cs | ExternalLoginUserCreationFailed |
+1228 | ExternalLogin.razor.cs | ExternalLoginAddLoginFailed |

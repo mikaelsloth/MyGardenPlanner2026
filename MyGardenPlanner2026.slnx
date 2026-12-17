@@ -30,6 +30,7 @@
     <File Path="Documentation/Specifications/Pages/account-forgotpassword.md" />
     <File Path="Documentation/Specifications/Pages/account-forgotpasswordconfirmation.md" />
     <File Path="Documentation/Specifications/Pages/account-invalidpasswordreset.md" />
+    <File Path="Documentation/Specifications/Pages/account-invaliduser.md" />
     <File Path="Documentation/Specifications/Pages/account-lockout.md" />
     <File Path="Documentation/Specifications/Pages/account-login.md" />
     <File Path="Documentation/Specifications/Pages/account-loginwith2fa.md" />

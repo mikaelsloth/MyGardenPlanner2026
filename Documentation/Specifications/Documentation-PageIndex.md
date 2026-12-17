@@ -7,7 +7,7 @@
  | "/Account/ForgotPassword" | Components\Account\Pages\ForgotPassword.razor | account-forgotpassword.md | Afsluttet |
  | "/Account/ForgotPasswordConfirmation" | Components\Account\Pages\ForgotPasswordConfirmation.razor | Account-ForgotPasswordConfirmation.md | Afsluttet |
  | "/Account/InvalidPasswordReset" | Components\Account\Pages\InvalidPasswordReset.razor | Account-InvalidPasswordReset.md | .md oprettet |
- | "/Account/InvalidUser" | Components\Account\Pages\InvalidUser.razor | Account-InvalidUser.md | Ikke startet |
+ | "/Account/InvalidUser" | Components\Account\Pages\InvalidUser.razor | account-invaliduser.md | Afsluttet |
  | "/Account/Lockout" | Components\Account\Pages\Lockout.razor | Account-Lockout.md | Afsluttet |
  | "/Account/Login" | Components\Account\Pages\Login.razor | account-login.md | Afsluttet |
  | "/Account/LoginWith2fa" | Components\Account\Pages\LoginWith2fa.razor | Account-LoginWith2fa.md | Afsluttet |

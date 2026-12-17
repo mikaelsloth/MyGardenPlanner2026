@@ -179,3 +179,6 @@ EventId | Fil | Metode |
 1227 | ExternalLogin.razor.cs | ExternalLoginUserCreationFailed |
 1228 | ExternalLogin.razor.cs | ExternalLoginAddLoginFailed |
 1229 | ForgotPassword.razor.cs | PasswordResetLinkRequested |
+1230 | ResetPassword.razor.cs | PasswordReset |
+1231 | ResetPassword.razor.cs | PasswordResetFailed |
+1232 | ResetPassword.razor.cs | PasswordResetUserNotFound |

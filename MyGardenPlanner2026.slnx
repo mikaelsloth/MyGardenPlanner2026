@@ -49,6 +49,7 @@
     <File Path="Documentation/Specifications/Pages/account-manage.md" />
     <File Path="Documentation/Specifications/Pages/account-register.md" />
     <File Path="Documentation/Specifications/Pages/account-registerconfirmation.md" />
+    <File Path="Documentation/Specifications/Pages/account-resetpassword.md" />
     <File Path="Documentation/Specifications/Pages/error.md" />
     <File Path="Documentation/Specifications/Pages/not-found.md" />
     <File Path="Documentation/Specifications/Pages/pricing.md" />

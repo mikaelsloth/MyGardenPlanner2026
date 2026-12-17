@@ -28,6 +28,7 @@
     <File Path="Documentation/Specifications/Pages/account-confirmemailchange.md" />
     <File Path="Documentation/Specifications/Pages/account-externallogin.md" />
     <File Path="Documentation/Specifications/Pages/account-forgotpassword.md" />
+    <File Path="Documentation/Specifications/Pages/account-forgotpasswordconfirmation.md" />
     <File Path="Documentation/Specifications/Pages/account-lockout.md" />
     <File Path="Documentation/Specifications/Pages/account-login.md" />
     <File Path="Documentation/Specifications/Pages/account-loginwith2fa.md" />

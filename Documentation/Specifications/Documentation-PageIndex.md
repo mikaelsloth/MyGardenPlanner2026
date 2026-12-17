@@ -5,7 +5,7 @@
  | "/Account/ConfirmEmailChange" | Components\Account\Pages\ConfirmEmailChange.razor | Account-ConfirmEmailChange.md | Afsluttet |
  | "/Account/ExternalLogin" | Components\Account\Pages\ExternalLogin.razor | Account-ExternalLogin.md | Afsluttet |
  | "/Account/ForgotPassword" | Components\Account\Pages\ForgotPassword.razor | account-forgotpassword.md | Afsluttet |
- | "/Account/ForgotPasswordConfirmation" | Components\Account\Pages\ForgotPasswordConfirmation.razor | Account-ForgotPasswordConfirmation.md | Ikke startet |
+ | "/Account/ForgotPasswordConfirmation" | Components\Account\Pages\ForgotPasswordConfirmation.razor | Account-ForgotPasswordConfirmation.md | Afsluttet |
  | "/Account/InvalidPasswordReset" | Components\Account\Pages\InvalidPasswordReset.razor | Account-InvalidPasswordReset.md | Ikke startet |
  | "/Account/InvalidUser" | Components\Account\Pages\InvalidUser.razor | Account-InvalidUser.md | Ikke startet |
  | "/Account/Lockout" | Components\Account\Pages\Lockout.razor | Account-Lockout.md | Afsluttet |

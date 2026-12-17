@@ -6,7 +6,7 @@
  | "/Account/ExternalLogin" | Components\Account\Pages\ExternalLogin.razor | Account-ExternalLogin.md | Afsluttet |
  | "/Account/ForgotPassword" | Components\Account\Pages\ForgotPassword.razor | account-forgotpassword.md | Afsluttet |
  | "/Account/ForgotPasswordConfirmation" | Components\Account\Pages\ForgotPasswordConfirmation.razor | Account-ForgotPasswordConfirmation.md | Afsluttet |
- | "/Account/InvalidPasswordReset" | Components\Account\Pages\InvalidPasswordReset.razor | Account-InvalidPasswordReset.md | .md oprettet |
+ | "/Account/InvalidPasswordReset" | Components\Account\Pages\InvalidPasswordReset.razor | Account-InvalidPasswordReset.md | Afsluttet |
  | "/Account/InvalidUser" | Components\Account\Pages\InvalidUser.razor | account-invaliduser.md | Afsluttet |
  | "/Account/Lockout" | Components\Account\Pages\Lockout.razor | Account-Lockout.md | Afsluttet |
  | "/Account/Login" | Components\Account\Pages\Login.razor | account-login.md | Afsluttet |
@@ -17,7 +17,7 @@
  | "/Account/Manage/Disable2fa" | Components\Account\Pages\Manage\Disable2fa.razor | account-manage-disable2fa.md | Afsluttet |
  | "/Account/Manage/Email" | Components\Account\Pages\Manage\Email.razor | account-manage-email.md | Afsluttet |
  | "/Account/Manage/EnableAuthenticator" | Components\Account\Pages\Manage\EnableAuthenticator.razor | account-manage-enableauthenticator.md | Afsluttet |
- | "/Account/Manage/ExternalLogins" | Components\Account\Pages\Manage\ExternalLogins.razor | Account-Manage-ExternalLogins.md | PR oprettet |
+ | "/Account/Manage/ExternalLogins" | Components\Account\Pages\Manage\ExternalLogins.razor | Account-Manage-ExternalLogins.md | Afsluttet |
  | "/Account/Manage/GenerateRecoveryCodes" | Components\Account\Pages\Manage\GenerateRecoveryCodes.razor | account-manage-generaterecoverycodes.md | Afsluttet |
  | "/Account/Manage" | Components\Account\Pages\Manage\Index.razor | account-manage.md | Afsluttet |
  | "/Account/Manage/Passkeys" | Components\Account\Pages\Manage\Passkeys.razor | account-manage-passkeys.md | Afsluttet |

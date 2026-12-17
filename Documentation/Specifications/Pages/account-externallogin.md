@@ -78,11 +78,11 @@ Ingen `href` eller `NavLink` på siden. Indgående: `POST /Account/PerformExtern
 | ---- | ---- | ---- | ---- |
 | 1001 | `UserLoggedIn` | Information | Findes i koden; mangler i Logging Event Ids.md (tilføjes i denne PR) |
 | 1003 | `UserCreatedAccount` | Information | Findes i koden; mangler i Logging Event Ids.md (tilføjes i denne PR) |
-| 1224 | `ExternalLoginRemoteError` | Warning | Mangler (foreslået i separat PR) |
-| 1225 | `ExternalLoginInfoNotLoaded` | Warning | Mangler (foreslået) |
-| 1226 | `ExternalLoginAccountLockedOut` | Warning | Mangler (foreslået) |
-| 1227 | `ExternalLoginUserCreationFailed` | Warning | Mangler (foreslået) |
-| 1228 | `ExternalLoginAddLoginFailed` | Warning | Mangler (foreslået) |
+| 1224 | `ExternalLoginRemoteError` | Warning | Findes |
+| 1225 | `ExternalLoginInfoNotLoaded` | Warning | Findes |
+| 1226 | `ExternalLoginAccountLockedOut` | Warning | Findes |
+| 1227 | `ExternalLoginUserCreationFailed` | Warning | Findes |
+| 1228 | `ExternalLoginAddLoginFailed` | Warning | Findes |
 
 Ingen dubletter fundet. Metodenavnet `UserLoggedIn` genbruges i andre filer, men med andre EventIds. Kun krydstjekket mod Logging Event Ids.md.
 

@@ -23,6 +23,15 @@ public partial class ResetPassword
 
     private string? Message => identityErrors is null ? null : $"Error: {string.Join(", ", identityErrors.Select(error => error.Description))}";
 
+    [LoggerMessage(EventId = 1230, Level = LogLevel.Information, Message = "User with ID '{UserId}' reset their password successfully.")]
+    static partial void PasswordReset(ILogger logger, string UserId);
+
+    [LoggerMessage(EventId = 1231, Level = LogLevel.Warning, Message = "User with ID '{UserId}' failed to reset password. Error codes: {ErrorCodes}.")]
+    static partial void PasswordResetFailed(ILogger logger, string UserId, string ErrorCodes);
+
+    [LoggerMessage(EventId = 1232, Level = LogLevel.Warning, Message = "A password reset was submitted for an unknown user and redirected to the confirmation page.")]
+    static partial void PasswordResetUserNotFound(ILogger logger);
+
     /// <summary>
     /// Opretter <c>Input</c>, hvis formularen ikke er postet. Mangler query-parameteren <c>code</c>, omdirigeres til
     /// <c>Account/InvalidPasswordReset</c>. Ellers Base64Url-dekodes <c>code</c>, tolkes som UTF-8 og gemmes i
@@ -46,11 +55,13 @@ public partial class ResetPassword
     }
 
     /// <summary>
-    /// Håndterer en gyldig indsendelse af formularen "reset-password". Findes e-mailen ikke, omdirigeres til
-    /// <c>Account/ResetPasswordConfirmation</c> uden at afsløre, at e-mailen er ukendt. Ellers nulstilles adgangskoden
-    /// via <c>UserManager.ResetPasswordAsync</c> med <c>Input.Code</c> og <c>Input.Password</c>. Ved succes omdirigeres
-    /// til <c>Account/ResetPasswordConfirmation</c>. Ved fejl gemmes Identity-fejlene i <c>identityErrors</c>, så
-    /// <c>Message</c> viser dem (kommasepareret, med præfikset "Error: "), og siden forbliver på formularen.
+    /// Håndterer en gyldig indsendelse af formularen "reset-password". Findes e-mailen ikke, logges
+    /// <c>PasswordResetUserNotFound</c>, og der omdirigeres til <c>Account/ResetPasswordConfirmation</c> uden at afsløre,
+    /// at e-mailen er ukendt. Ellers nulstilles adgangskoden via <c>UserManager.ResetPasswordAsync</c> med
+    /// <c>Input.Code</c> og <c>Input.Password</c>. Ved succes logges <c>PasswordReset</c>, og der omdirigeres til
+    /// <c>Account/ResetPasswordConfirmation</c>. Ved fejl logges <c>PasswordResetFailed</c> (kun fejlkoder), og
+    /// Identity-fejlene gemmes i <c>identityErrors</c>, så <c>Message</c> viser dem (kommasepareret, med præfikset
+    /// "Error: "). Siden forbliver på formularen. E-mailadressen logges aldrig.
     /// </summary>
     /// <returns>En <see cref="Task"/>, der fuldføres, når brugeren er omdirigeret, eller fejlene er sat.</returns>
     /// <exception cref="System.Data.Common.DbException">
@@ -61,6 +72,7 @@ public partial class ResetPassword
         var user = await UserManager.FindByEmailAsync(Input.Email);
         if (user is null)
         {
+            PasswordResetUserNotFound(Logger);
             RedirectManager.RedirectTo("Account/ResetPasswordConfirmation");
             return;
         }
@@ -68,10 +80,12 @@ public partial class ResetPassword
         var result = await UserManager.ResetPasswordAsync(user, Input.Code, Input.Password);
         if (result.Succeeded)
         {
+            PasswordReset(Logger, user.Id);
             RedirectManager.RedirectTo("Account/ResetPasswordConfirmation");
             return;
         }
 
+        PasswordResetFailed(Logger, user.Id, string.Join(",", result.Errors.Select(error => error.Code)));
         identityErrors = result.Errors;
     }
 

@@ -58,11 +58,11 @@ Ingen `href` eller `NavLink` i siden. Links i `PublicLayout`, `PublicHeader` og 
 
 | EventId | Navn / metode | Niveau | Status (findes / mangler / dublet) |
 | ---- | ---- | ---- | ---- |
-| 1230 | `PasswordReset` | Information | mangler (forslag) |
-| 1231 | `PasswordResetFailed` | Warning | mangler (forslag) |
-| 1232 | `PasswordResetUserNotFound` | Warning | mangler (forslag) |
+| 1230 | `PasswordReset` | Information | findes (PR 2) |
+| 1231 | `PasswordResetFailed` | Warning | findes (PR 2) |
+| 1232 | `PasswordResetUserNotFound` | Warning | findes (PR 2) |
 
-Siden logger i dag ingenting. Ingen poster for ResetPassword i Logging Event Ids.md, og ingen dubletter. Se PR 2.
+Ingen dubletter i Logging Event Ids.md. E-mailadressen logges ikke (persondata). Næste ledige EventId er 1233.
 
 ## XML-dokumentation
 * Opdaterede medlemmer: `ResetPassword` (klasse), `OnInitialized`, `OnValidSubmitAsync`, `InputModel` (inkl. `Email`, `Password`, `ConfirmPassword`, `Code`)

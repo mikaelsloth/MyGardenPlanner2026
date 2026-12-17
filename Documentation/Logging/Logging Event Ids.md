@@ -182,3 +182,5 @@ EventId | Fil | Metode |
 1230 | ResetPassword.razor.cs | PasswordReset |
 1231 | ResetPassword.razor.cs | PasswordResetFailed |
 1232 | ResetPassword.razor.cs | PasswordResetUserNotFound |
+1233 | ResendEmailConfirmation.razor.cs | ConfirmationEmailResent |
+1234 | ResendEmailConfirmation.razor.cs | ConfirmationResendUnknownEmail |

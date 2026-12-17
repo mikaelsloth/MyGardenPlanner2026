@@ -28,7 +28,7 @@
  | "/Account/Manage/TwoFactorAuthentication" | Components\Account\Pages\Manage\TwoFactorAuthentication.razor | account-manage-twofactorauthentication.md | Afsluttet |
  | "/Account/Register" | Components\Account\Pages\Register.razor | Account-Register.md | Afsluttet |
  | "/Account/RegisterConfirmation" | Components\Account\Pages\RegisterConfirmation.razor | account-registerconfirmation.md | Afsluttet |
- | "/Account/ResendEmailConfirmation" | Components\Account\Pages\ResendEmailConfirmation.razor | Account-ResendEmailConfirmation.md | Ikke startet |
+ | "/Account/ResendEmailConfirmation" | Components\Account\Pages\ResendEmailConfirmation.razor | Account-ResendEmailConfirmation.md | Afsluttet |
  | "/Account/ResetPassword" | Components\Account\Pages\ResetPassword.razor | account-resetpassword.md | Afsluttet |
  | "/Account/ResetPasswordConfirmation" | Components\Account\Pages\ResetPasswordConfirmation.razor | account-resetpasswordconfirmation.md | Afsluttet |
  | "/about" | Components\Pages\AboutPage.razor | about.md | Afsluttet |

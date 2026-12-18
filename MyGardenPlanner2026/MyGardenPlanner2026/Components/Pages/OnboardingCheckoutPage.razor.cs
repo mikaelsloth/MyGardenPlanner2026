@@ -30,20 +30,46 @@ public partial class OnboardingCheckoutPage
     [Inject] private IBackupImportService BackupImportService { get; set; } = default!;
     [Inject] private IPricingCalculatorService CalculatorService { get; set; } = default!;
     [Inject] private NavigationManager NavigationManager { get; set; } = default!;
+    [Inject] private ILogger<OnboardingCheckoutPage> Logger { get; set; } = default!;
+
+    [LoggerMessage(EventId = 1238, Level = LogLevel.Warning, Message = "Genberegning af prisen for checkout-kladde '{DraftId}' fejlede for bruger '{UserId}'.")]
+    static partial void DraftPriceRecalculationFailed(ILogger logger, Exception exception, Guid DraftId, string UserId);
+
+    [LoggerMessage(EventId = 1239, Level = LogLevel.Information, Message = "Provisionering ved betaling afvist for bruger '{UserId}': {Reason}")]
+    static partial void PaymentProvisioningRejected(ILogger logger, string UserId, string Reason);
 
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
-    /// <summary>Public (fraviger ellers privat konvention for SupplyParameterFromQuery) så bUnit kan sætte den direkte uden router-integration.</summary>
+    /// <summary>
+    /// Id på en gemt checkout-kladde (query-parameteren <c>draft</c>). Sættes, når brugeren vender tilbage fra
+    /// Login/Register (se <see cref="RedirectToAuthentication"/>); kladden indlæses i <see cref="OnInitializedAsync"/>.
+    /// Public (fraviger ellers privat konvention for SupplyParameterFromQuery), så bUnit kan sætte den direkte uden router-integration.
+    /// </summary>
+    /// <value>Kladdens <see cref="Guid"/>, eller <c>null</c>, hvis siden åbnes uden kladde.</value>
     [SupplyParameterFromQuery(Name = "draft")]
     public Guid? DraftId { get; set; }
 
-    /// <summary>Bruges til at deep-linke fra fx landingssidens prisknapper direkte ind i en forudkonfigureret checkout.</summary>
+    /// <summary>
+    /// Forvalgt lag fra query-parameteren <c>level</c> (navnet på en <see cref="GardenAccessLevel"/>-værdi). Bruges til at
+    /// deep-linke fra fx landingssidens prisknapper. Ugyldige værdier ignoreres.
+    /// </summary>
+    /// <value>Lagnavn som tekst, eller <c>null</c>.</value>
     [SupplyParameterFromQuery(Name = "level")]
     public string? PreselectedLevel { get; set; }
 
+    /// <summary>
+    /// Forvalgt adgangskategori fra query-parameteren <c>category</c> (navnet på en <see cref="AccessCategory"/>-værdi).
+    /// Ugyldige værdier ignoreres.
+    /// </summary>
+    /// <value>Kategorinavn som tekst, eller <c>null</c>.</value>
     [SupplyParameterFromQuery(Name = "category")]
     public string? PreselectedCategory { get; set; }
 
+    /// <summary>
+    /// Forvalgt betalingscyklus fra query-parameteren <c>cycle</c> (navnet på en <see cref="BillingCycle"/>-værdi).
+    /// Ugyldige værdier ignoreres.
+    /// </summary>
+    /// <value>Cyklusnavn som tekst, eller <c>null</c>.</value>
     [SupplyParameterFromQuery(Name = "cycle")]
     public string? PreselectedCycle { get; set; }
 
@@ -105,6 +131,15 @@ public partial class OnboardingCheckoutPage
                 ? "Gennemfør betaling og opret have"
                 : "Gennemfør betaling og gendan have";
 
+    /// <summary>
+    /// Afgør, om brugeren er logget ind, og slår bruger-id og e-mail op. For en logget ind bruger beregnes antallet af egne
+    /// haver (til volumenrabatten) og de gendannelige haver hentes. Er <see cref="DraftId"/> sat, indlæses kladden.
+    /// Slår til sidst indlæsningstilstanden fra.
+    /// </summary>
+    /// <returns>En <see cref="Task"/>, der fuldføres, når siden er klar til at blive vist.</returns>
+    /// <exception cref="ArgumentException">
+    /// Implicit fra <c>IGardenAccessQueryService.GetOwnedGardenCountsAsync</c>, hvis bruger-id kun består af blanktegn.
+    /// </exception>
     protected override async Task OnInitializedAsync()
     {
         var authState = AuthenticationStateTask is null ? null : await AuthenticationStateTask;
@@ -129,6 +164,21 @@ public partial class OnboardingCheckoutPage
         isLoading = false;
     }
 
+    /// <summary>
+    /// Indlæser en gemt kladde og forbereder betalingstrinnet. Findes kladden ikke eller er udløbet, sættes
+    /// <c>draftNotFound</c>. Er brugeren ikke logget ind, sendes brugeren til login igen med samme kladde. Ellers genberegnes
+    /// prisen med brugerens aktuelle antal haver, og siden går direkte til betalingstrinnet.
+    /// </summary>
+    /// <param name="draftId">Id på den kladde, der skal indlæses.</param>
+    /// <returns>En <see cref="Task"/>, der fuldføres, når kladden er indlæst eller afvist.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// Implicit fra <c>IPricingCalculatorService.CalculateAsync</c> (intet matchende abonnement eller ingen rabattrappe).
+    /// Fanges og vises som <c>loadErrorMessage</c>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Implicit fra <c>IPricingCalculatorService.CalculateAsync</c> (negativt antal haver eller ukendt <see cref="BillingCycle"/>).
+    /// Fanges og vises som <c>loadErrorMessage</c>.
+    /// </exception>
     private async Task LoadDraftAsync(Guid draftId)
     {
         var draft = await OnboardingService.GetCheckoutDraftAsync(draftId);
@@ -166,10 +216,17 @@ public partial class OnboardingCheckoutPage
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException)
         {
+            DraftPriceRecalculationFailed(Logger, ex, draftId, currentUserId);
             loadErrorMessage = "Kunne ikke genberegne prisen for din konfiguration. Kontakt venligst support.";
         }
     }
 
+    /// <summary>
+    /// Håndterer "Fortsæt" i prisberegneren. Kræver et udfyldt havenavn. Gemmer valget, nulstiller en tidligere kladde,
+    /// et gendannelsesvalg og et backupvalg, og går til betalingstrinnet (logget ind) eller kontotrinnet (anonym).
+    /// </summary>
+    /// <param name="selection">Den valgte konfiguration og det beregnede prisresultat.</param>
+    /// <returns>En allerede fuldført <see cref="Task"/>.</returns>
     private Task HandleConfigurationContinueAsync(PricingSelectionDto selection)
     {
         configurationErrorMessage = null;
@@ -192,12 +249,20 @@ public partial class OnboardingCheckoutPage
         return Task.CompletedTask;
     }
 
+    /// <summary>
+    /// Gemmer valget af gemt have (eller "opret ny have" ved <c>null</c>) og rydder et evt. backupvalg, da de to
+    /// gendannelseskilder udelukker hinanden.
+    /// </summary>
+    /// <param name="pendingRestoreId">Gendannelsesbilletten, eller <c>null</c> for en ny have.</param>
     private void HandleRestoreSelectionChanged(Guid? pendingRestoreId)
     {
         selectedRestoreId = pendingRestoreId;
         backupSession.ClearSelection();
     }
 
+    /// <summary>
+    /// Reagerer på ændret valg i <see cref="BackupImportSession"/>. Er en backup-have valgt, ryddes valget af gemt have.
+    /// </summary>
     private void HandleBackupSelectionChanged()
     {
         if (backupSession.SelectedGardenId is not null)
@@ -206,6 +271,10 @@ public partial class OnboardingCheckoutPage
         }
     }
 
+    /// <summary>
+    /// Går tilbage til konfigurationstrinnet. Rydder fejlbeskeder, en indlæst kladde, gendannelsesvalget og backupvalget,
+    /// så betalingen bruger det nye valg.
+    /// </summary>
     private void BackToConfiguration()
     {
         currentStep = CheckoutStep.Configuration;
@@ -221,6 +290,15 @@ public partial class OnboardingCheckoutPage
     private Task ContinueToRegisterAsync() => SaveDraftAndRedirectAsync("/Account/Register");
     private Task ContinueToLoginAsync() => SaveDraftAndRedirectAsync("/Account/Login");
 
+    /// <summary>
+    /// Gemmer den aktuelle konfiguration som checkout-kladde og sender brugeren til Login eller Register med kladden som
+    /// returparameter. Gør intet, hvis der ikke er et valg (<c>pendingSelection</c>).
+    /// </summary>
+    /// <param name="authPath">Målsiden: <c>/Account/Login</c> eller <c>/Account/Register</c>.</param>
+    /// <returns>En <see cref="Task"/>, der fuldføres, når kladden er gemt og navigationen er startet.</returns>
+    /// <exception cref="ArgumentException">
+    /// Implicit fra <c>IOnboardingService.SaveCheckoutDraftAsync</c>, hvis havenavnet er tomt.
+    /// </exception>
     private async Task SaveDraftAndRedirectAsync(string authPath)
     {
         if (pendingSelection is null)
@@ -237,6 +315,12 @@ public partial class OnboardingCheckoutPage
         RedirectToAuthentication(authPath, draftId);
     }
 
+    /// <summary>
+    /// Navigerer med <c>forceLoad</c> til Login eller Register. <c>ReturnUrl</c> er den absolutte adresse
+    /// <c>/onboarding/checkout?draft=&lt;draftId&gt;</c>, så brugeren vender tilbage til betalingstrinnet.
+    /// </summary>
+    /// <param name="authPath">Målsiden: <c>/Account/Login</c> eller <c>/Account/Register</c>.</param>
+    /// <param name="draftId">Id på den gemte kladde, der bæres med som returparameter.</param>
     private void RedirectToAuthentication(string authPath, Guid draftId)
     {
         var returnUrl = NavigationManager.GetUriWithQueryParameters(
@@ -251,9 +335,10 @@ public partial class OnboardingCheckoutPage
     }
 
     /// <summary>
-    /// Indlæser brugerens gendannelige haver (kræver bekræftet e-mail fra login) og fjerner et
-    /// valg, der ikke længere findes (fx udløbet).
+    /// Henter brugerens gendannelige haver via den bekræftede e-mail og fjerner et valg, der ikke længere findes (fx udløbet).
+    /// Gør intet uden e-mail.
     /// </summary>
+    /// <returns>En <see cref="Task"/>, der fuldføres, når listen er opdateret.</returns>
     private async Task RefreshRestorableGardensAsync()
     {
         if (string.IsNullOrWhiteSpace(currentUserEmail))
@@ -269,6 +354,22 @@ public partial class OnboardingCheckoutPage
         }
     }
 
+    /// <summary>
+    /// Gennemfører den simulerede betaling: provisionerer haven (ny, gendannet eller fra backup) og navigerer til
+    /// <c>/gardens/{GardenId}/access</c>. Ved <see cref="InvalidOperationException"/> vises beskeden, listen over
+    /// gendannelige haver genindlæses, og en backup-session nulstilles. Gør intet uden valg eller bruger.
+    /// </summary>
+    /// <returns>En <see cref="Task"/>, der fuldføres, når provisioneringen er afsluttet eller afvist.</returns>
+    /// <exception cref="ArgumentException">
+    /// Implicit fra servicekaldene (<c>ThrowIfNullOrWhiteSpace</c> på bruger-id, e-mail eller havenavn). Fanges ikke.
+    /// </exception>
+    /// <exception cref="Microsoft.EntityFrameworkCore.DbUpdateException">
+    /// Implicit ved databasefejl under provisionering. Fanges ikke.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Fra <see cref="ProvisionAsync"/> (fx ugyldig eller udløbet kladde/gendannelse, ugyldig backup, utilstrækkeligt niveau,
+    /// ukendt tilkøb). Fanges og vises som <c>paymentErrorMessage</c>.
+    /// </exception>
     private async Task ConfirmPaymentAsync()
     {
         if (pendingSelection is null || currentUserId is null)
@@ -291,6 +392,7 @@ public partial class OnboardingCheckoutPage
         }
         catch (InvalidOperationException ex)
         {
+            PaymentProvisioningRejected(Logger, currentUserId, ex.Message);
             paymentErrorMessage = ex.Message;
 
             if (restore is not null)
@@ -311,6 +413,23 @@ public partial class OnboardingCheckoutPage
         }
     }
 
+    /// <summary>
+    /// Vælger provisioneringsvej efter prioritet: 1) import fra backup, 2) gendannelse af gemt have (fra kladde eller direkte),
+    /// 3) ny have fra kladde, 4) ny have fra den aktuelle konfiguration.
+    /// </summary>
+    /// <param name="userId">Id på den indloggede bruger.</param>
+    /// <param name="restore">Den valgte gemte have, eller <c>null</c>.</param>
+    /// <returns>Id'er for have, medlemskab og entitlement.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// Implicit fra <c>IBackupImportService.ImportGardenAsync</c> og <c>IOnboardingService.Provision*</c>: ugyldig eller
+    /// udløbet kladde eller gendannelse, ugyldig backup eller bevis, haven findes ikke eller ejes ikke af brugeren,
+    /// købet dækker ikke havens niveau, ukendt tilkøb.
+    /// </exception>
+    /// <exception cref="ArgumentException">Implicit, hvis bruger-id, e-mail eller havenavn er tomt.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Implicit ved ukendt <see cref="BillingCycle"/> eller bevistype.</exception>
+    /// <exception cref="NullReferenceException">
+    /// Hvis <c>pendingSelection</c> er <c>null</c> (<c>pendingSelection!</c>). Kaldere sikrer, at det ikke sker.
+    /// </exception>
     private async Task<PaidGardenProvisionResultDto> ProvisionAsync(string userId, RestorableGardenDto? restore)
     {
         var selection = pendingSelection!;

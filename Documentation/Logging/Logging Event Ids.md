@@ -197,3 +197,5 @@ EventId | Fil | Metode |
 1235 | OnboardingWelcomePage.razor.cs | RestorableGardensLoadFailed |
 1236 | OnboardingWelcomePage.razor.cs | SandboxCreationFailed |
 1237 | OnboardingWelcomePage.razor.cs | SandboxUserNotResolved |
+1238 | OnboardingCheckoutPage.razor.cs | DraftPriceRecalculationFailed |
+1239 | OnboardingCheckoutPage.razor.cs | PaymentProvisioningRejected |

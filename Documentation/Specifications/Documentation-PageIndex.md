@@ -43,7 +43,7 @@
  | "/" | Components\Pages\LandingPage.razor | Root.md | Afsluttet |
  | "/not-found" | Components\Pages\NotFound.razor | not-found.md | Afsluttet |
  | "/onboarding/checkout" | Components\Pages\OnboardingCheckoutPage.razor | onboarding-checkout.md | Ikke startet |
- | "/onboarding/welcome" | Components\Pages\OnboardingWelcomePage.razor | onboarding-welcome.md | Ikke startet |
+ | "/onboarding/welcome" | Components\Pages\OnboardingWelcomePage.razor | onboarding-welcome.md | Afsluttet |
  | "/pricing" | Components\Pages\PricingPage.razor | pricing.md | Afsluttet |
  | "/privacy" | Components\Pages\PrivacyPage.razor | privacy.md | Afsluttet |
  | "/terms" | Components\Pages\TermsPage.razor | terms.md | Afsluttet |

@@ -82,6 +82,16 @@ EventId | Fil | Metode |
 1081 | AccountDeletionService.cs | AccountDataDeleted |
 1082 | AccountDeletionService.cs | AccountDeletionBlocked |
 1083 | DeletePersonalData.razor.cs | UserDeleteFailed |
+1100 | OnboardingService.cs | SandboxGardenCreated |
+1101 | OnboardingService.cs | PaidGardenProvisioned |
+1102 | OnboardingService.cs | InvitationCreated |
+1103 | OnboardingService.cs | InvitationCreationRejected |
+1104 | OnboardingService.cs | InvitationRevoked |
+1105 | OnboardingService.cs | CheckoutDraftSaved |
+1106 | OnboardingService.cs | CheckoutDraftProvisioned |
+1107 | OnboardingService.cs | CheckoutDraftProvisionFailed |
+1108 | OnboardingService.cs | InvitationAccepted |
+1109 | OnboardingService.cs | InvitationAcceptanceRejected |
 1133 | SmtpSecurityEmailSender.cs | SendFailed |
 1134 | SmtpSecurityEmailSender.cs | SendTimedOut |
 1135 | JitElevationService.cs | ElevationRequestReasonMissing

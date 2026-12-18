@@ -17,6 +17,7 @@ public partial class OnboardingWelcomePage
     [Inject] private IOnboardingService OnboardingService { get; set; } = default!;
     [Inject] private IGardenRestoreService RestoreService { get; set; } = default!;
     [Inject] private NavigationManager NavigationManager { get; set; } = default!;
+    [Inject] private ILogger<OnboardingWelcomePage> Logger { get; set; } = default!;
 
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
@@ -29,48 +30,60 @@ public partial class OnboardingWelcomePage
     private string NearestExpiryLabel =>
         restorableGardens.Min(g => g.ExpiresUtc).UtcDateTime.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) + " (UTC)";
 
+    [LoggerMessage(EventId = 1235, Level = LogLevel.Warning, Message = "Gendannelige haver kunne ikke indlæses til velkomstsiden.")]
+    static partial void RestorableGardensLoadFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(EventId = 1236, Level = LogLevel.Error, Message = "Oprettelse af sandkasse-have fejlede for bruger '{UserId}'.")]
+    static partial void SandboxCreationFailed(ILogger logger, Exception exception, string UserId);
+
+    [LoggerMessage(EventId = 1237, Level = LogLevel.Warning, Message = "Sandkasse-have kunne ikke oprettes: den aktuelle bruger kunne ikke bestemmes.")]
+    static partial void SandboxUserNotResolved(ILogger logger);
+
     /// <summary>
     /// Henter brugerens gendannelige haver (R10.1e), før siden vises.
     /// Den bekræftede e-mail læses fra den cascadede <c>AuthenticationState</c>. Er e-mailen tom eller
     /// mangler, springes opslaget over, og <c>restorableGardens</c> forbliver tom (ingen banner).
+    /// Fejler opslaget, logges det (EventId 1235), banneret udelades, og <c>errorMessage</c> sættes, så resten af siden stadig kan bruges.
     /// </summary>
-    /// <returns>En <see cref="Task"/>, der fuldføres, når opslaget er gennemført eller sprunget over.</returns>
-    /// <exception cref="System.Data.Common.DbException">
-    /// Databasefejl (fx <c>SqlException</c>) fra
-    /// <see cref="MyGardenPlanner2026.Core.Contracts.Account.IGardenRestoreService.GetRestorableGardensAsync"/>.
-    /// Fanges ikke her og ender som en ubehandlet fejl i kredsløbet.
-    /// </exception>
+    /// <returns>En <see cref="Task"/>, der fuldføres, når opslaget er gennemført, sprunget over eller fejlet.</returns>
     /// <remarks>
-    /// Servicens <see cref="System.ArgumentException"/> ved tom e-mail kan ikke opstå, fordi kaldet er beskyttet
-    /// af <c>string.IsNullOrWhiteSpace</c>. Exceptions fra <c>RestoreEmailHasher</c> er ikke undersøgt.
+    /// Metoden kaster ikke selv. Alle exceptions undtagen <see cref="OperationCanceledException"/> fanges og logges.
+    /// Exceptions fra <c>RestoreEmailHasher</c> er ikke undersøgt.
     /// </remarks>
     protected override async Task OnInitializedAsync()
     {
-        // R10.1e: gemte haver kan gendannes via et betalt køb (ikke via prøveperioden).
-        var email = await CurrentUserEmailResolver.ResolveAsync(AuthenticationStateTask);
-        if (!string.IsNullOrWhiteSpace(email))
+        try
         {
-            restorableGardens = await RestoreService.GetRestorableGardensAsync(email);
+            // R10.1e: gemte haver kan gendannes via et betalt køb (ikke via prøveperioden).
+            var email = await CurrentUserEmailResolver.ResolveAsync(AuthenticationStateTask);
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                restorableGardens = await RestoreService.GetRestorableGardensAsync(email);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            RestorableGardensLoadFailed(Logger, ex);
+            restorableGardens = [];
+            errorMessage = "Error: Dine gemte haver kunne ikke indlæses. Du kan stadig komme i gang nedenfor.";
         }
     }
 
     /// <summary>
     /// Opretter en gratis sandkasse-have til den aktuelle bruger og navigerer til <c>/demo-dashboard</c>.
-    /// Nulstiller <c>errorMessage</c> ved start. Kan bruger-ID'et ikke bestemmes, sættes
-    /// <c>errorMessage</c> til "Error: Kunne ikke bestemme den aktuelle bruger.", og der navigeres ikke.
+    /// Nulstiller <c>errorMessage</c> ved start. Kan bruger-ID'et ikke bestemmes, logges det (EventId 1237),
+    /// <c>errorMessage</c> sættes til "Error: Kunne ikke bestemme den aktuelle bruger.", og der navigeres ikke.
+    /// Fejler oprettelsen, logges det (EventId 1236), <c>errorMessage</c> sættes, og der navigeres ikke.
     /// <c>isCreatingSandbox</c> er <c>true</c> under oprettelsen (knappen viser spinner og er deaktiveret) og
     /// nulstilles altid i <c>finally</c>.
     /// </summary>
     /// <returns>En <see cref="Task"/>, der fuldføres, når sandkassen er oprettet og navigationen udløst, eller når fejlbeskeden er sat.</returns>
-    /// <exception cref="System.ArgumentException">
-    /// Implicit fra <see cref="MyGardenPlanner2026.Core.Contracts.Onboarding.IOnboardingService.CreateSandboxGardenAsync"/>,
-    /// hvis bruger-ID'et er tomt eller kun whitespace (claim'et findes, men er blankt).
-    /// </exception>
-    /// <exception cref="Microsoft.EntityFrameworkCore.DbUpdateException">
-    /// Implicit fra <c>SaveChangesAsync</c> i <c>OnboardingService.CreateSandboxGardenAsync</c>, hvis have, medlemskab
-    /// eller entitlement ikke kan gemmes. Fanges ikke her.
-    /// </exception>
-    /// <remarks>Metoden kaster ikke selv. Der er ingen <c>catch</c>, så fejl når kredsløbet ubehandlet.</remarks>
+    /// <remarks>
+    /// Metoden kaster ikke selv. Alle exceptions fra
+    /// <see cref="MyGardenPlanner2026.Core.Contracts.Onboarding.IOnboardingService.CreateSandboxGardenAsync"/>
+    /// (fx <see cref="ArgumentException"/> ved blankt bruger-ID eller <see cref="Microsoft.EntityFrameworkCore.DbUpdateException"/>
+    /// fra <c>SaveChangesAsync</c>) undtagen <see cref="OperationCanceledException"/> fanges og logges.
+    /// </remarks>
     private async Task CreateSandboxAsync()
     {
         errorMessage = null;
@@ -78,6 +91,7 @@ public partial class OnboardingWelcomePage
         var userId = await CurrentUserIdResolver.ResolveAsync(AuthenticationStateTask);
         if (userId is null)
         {
+            SandboxUserNotResolved(Logger);
             errorMessage = "Error: Kunne ikke bestemme den aktuelle bruger.";
             return;
         }
@@ -86,12 +100,19 @@ public partial class OnboardingWelcomePage
         try
         {
             await OnboardingService.CreateSandboxGardenAsync(userId);
-            NavigationManager.NavigateTo("/demo-dashboard");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            SandboxCreationFailed(Logger, ex, userId);
+            errorMessage = "Error: Sandkasse-haven kunne ikke oprettes. Prøv igen, eller kontakt en administrator.";
+            return;
         }
         finally
         {
             isCreatingSandbox = false;
         }
+
+        NavigationManager.NavigateTo("/demo-dashboard");
     }
 
     private void GoToCheckout() => NavigationManager.NavigateTo("/onboarding/checkout");

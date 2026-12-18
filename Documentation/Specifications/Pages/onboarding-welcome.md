@@ -34,6 +34,7 @@ OnboardingWelcomePage.razor / .razor.cs / .razor.css
 | `RestorableGardenDto` | DTO | Brugt: `Name`, `ExpiresUtc`. Ubrugt her: `PendingRestoreId`, `GardenId`, `DeletedAtUtc`, `Layer`, `Category` |
 | `NavigationManager` | Framework | `NavigateTo(string)` |
 | `Task<AuthenticationState>?` (`[CascadingParameter]`) | Framework | Videregives til hjælperne nedenfor |
+| `ILogger<OnboardingWelcomePage>` | Framework | Via `LoggerMessage`-metoderne i tabellen "Logging" |
 
 ## Hjælpere
 
@@ -45,6 +46,7 @@ OnboardingWelcomePage.razor / .razor.cs / .razor.css
 | `NearestExpiryLabel` (private property i siden) | Intern | Ingen. `dd.MM.yyyy` (InvariantCulture) + " (UTC)". Kaster `InvalidOperationException` ved tom liste, men læses kun inde i `@if (restorableGardens.Count > 0)` |
 | `GoToCheckout` (private metode i siden) | Intern | Ingen |
 | `string.Join`, `Enumerable.Min`, `DateTimeOffset.UtcDateTime.ToString` | Ekstern | n/a |
+| `RestorableGardensLoadFailed`, `SandboxCreationFailed`, `SandboxUserNotResolved` (private `LoggerMessage`-metoder) | Intern | Se tabellen "Logging" |
 
 ## Links
 
@@ -60,12 +62,14 @@ Links i `PublicLayout`, `PublicHeader` og `PublicFooter` hører til layoutet.
 
 | EventId | Navn / metode | Niveau | Status (findes / mangler / dublet) |
 | ---- | ---- | ---- | ---- |
-| – | Ingen logging i siden | – | Mangler. `OnInitializedAsync` og `CreateSandboxAsync` har hverken `catch` eller log (se åbne punkter) |
-| 1100 | `OnboardingService.SandboxGardenCreated` (kaldes fra `CreateSandboxAsync`) | Information | Findes i koden. Mangler i Logging Event Ids.md (tilføjes i denne PR) |
+| 1235 | `RestorableGardensLoadFailed` (`OnInitializedAsync`) | Warning | Findes |
+| 1236 | `SandboxCreationFailed` (`CreateSandboxAsync`, parameter `UserId`) | Error | Findes |
+| 1237 | `SandboxUserNotResolved` (`CreateSandboxAsync`) | Warning | Findes |
+| 1100 | `OnboardingService.SandboxGardenCreated` (kaldes fra `CreateSandboxAsync`) | Information | Findes i koden. Tilføjet i Logging Event Ids.md |
 | – | `GardenRestoreService` | – | Ingen logging i servicen |
 
 ## XML-dokumentation
-* Opdaterede medlemmer: `OnboardingWelcomePage` (klasse), `OnInitializedAsync` (protected), `CreateSandboxAsync` (private)
+* Opdaterede medlemmer: `OnboardingWelcomePage` (klasse), `OnInitializedAsync` (protected), `CreateSandboxAsync` (private). `LoggerMessage`-metoderne har ingen XML-doc.
 * Udeladt (private): `isCreatingSandbox`, `errorMessage`, `restorableGardens`, `RestorableNames`, `NearestExpiryLabel`, `GoToCheckout` og de injicerede properties. Kun de to metoder blev bedt om.
 
 ## Designfund
@@ -84,7 +88,7 @@ Links i `PublicLayout`, `PublicHeader` og `PublicFooter` hører til layoutet.
 
 ## Åbne punkter
 * `CreateSandboxGardenAsync` tjekker ikke, om brugeren allerede har en sandkasse. Hvert klik, og hver gang siden besøges igen, opretter en ny have med medlemskab og entitlement. Ikke verificeret, om andre sider forhindrer, at brugere med adgang når siden. Teksten "Du har endnu ikke adgang til nogen have" kontrolleres ikke i siden.
-* `OnInitializedAsync` og `CreateSandboxAsync` har ingen `catch`. En databasefejl giver en ubehandlet fejl i kredsløbet (`#blazor-error-ui`). `try/finally` nulstiller kun `isCreatingSandbox`.
+* `OnInitializedAsync` og `CreateSandboxAsync` fanger alle exceptions undtagen `OperationCanceledException` og viser en `Error:`-besked (EventId 1235/1236). Dækket af bUnit (`OnboardingWelcomePageLoggingTests`).
 * Antagelse: `@rendermode InteractiveServer` uden `prerender: false` får `OnInitializedAsync` til at køre to gange (prerender + interaktiv), og dermed to databaseopslag i `GetRestorableGardensAsync`. Ikke verificeret.
 * `RestoreEmailHasher.Hash` er ikke læst. Eventuelle exceptions derfra er ikke medtaget i XML-doc.
 * Sandkassens "begrænsede adgang" ligger i `IsTrial` og `ValidToUtc` (30 dage). `CreateSandboxGardenAsync` sætter selv `HaveArkitekt`/`Administrator`. Kvotehåndhævelsen er ikke verificeret.

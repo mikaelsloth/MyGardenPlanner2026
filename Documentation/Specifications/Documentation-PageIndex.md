@@ -35,7 +35,7 @@
  | "/admin/audit-log" | Components\Pages\Admin\AdminAuditLogPage.razor | admin-audit-log.md | Ikke startet |
  | "/admin/jit-requests" | Components\Pages\Admin\AdminJitRequestsPage.razor | admin-jit-requests.md | Ikke startet |
  | "/admin/security-policies" | Components\Pages\Admin\AdminSecurityPolicyPage.razor | admin-security-policies.md | Ikke startet |
- | "/admin/subscriptions" | Components\Pages\Admin\AdminSubscriptionManagementPage.razor | admin-subscriptions.md | Ikke startet |
+ | "/admin/subscriptions" | Components\Pages\Admin\AdminSubscriptionManagementPage.razor | admin-subscriptions.md | Afsluttet |
  | "/demo-dashboard" | Components\Pages\DemoDashboardPage.razor | demo-dashboard.md | Afsluttet |
  | "/Error" | Components\Pages\Error.razor | Error.md | Afsluttet |
  | "/gardens/{GardenId:guid}/access" | Components\Pages\Gardens\GardenAccessManagementPage.razor | gardens-GardenId-access.md | Afsluttet |

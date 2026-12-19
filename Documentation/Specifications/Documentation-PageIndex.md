@@ -38,7 +38,7 @@
  | "/admin/subscriptions" | Components\Pages\Admin\AdminSubscriptionManagementPage.razor | admin-subscriptions.md | Ikke startet |
  | "/demo-dashboard" | Components\Pages\DemoDashboardPage.razor | demo-dashboard.md | Ikke startet |
  | "/Error" | Components\Pages\Error.razor | Error.md | Afsluttet |
- | "/gardens/{GardenId:guid}/access" | Components\Pages\Gardens\GardenAccessManagementPage.razor | gardens-GardenId-access.md | Ikke startet |
+ | "/gardens/{GardenId:guid}/access" | Components\Pages\Gardens\GardenAccessManagementPage.razor | gardens-GardenId-access.md | Afsluttet |
  | "/invite" | Components\Pages\InviteAcceptancePage.razor | invite.md | Ikke startet |
  | "/" | Components\Pages\LandingPage.razor | Root.md | Afsluttet |
  | "/not-found" | Components\Pages\NotFound.razor | not-found.md | Afsluttet |

@@ -63,6 +63,7 @@ Inline markup (ikke komponenter): skeleton-kort (`.skeleton-card`), `.status-mes
 | `ConfirmUpgradePaymentAsync` | Intern (private) | Ingen |
 | `AcceptAsync` | Intern (private) | `grantedLayer: GardenAccessLevel`, `grantedCategory: AccessCategory`, `upgradeBillingCycle: BillingCycle?`, `addOnQuantities: IReadOnlyDictionary<Guid, int>` |
 | `DanishCulture` | Intern (private static) | `CultureInfo("da-DK")`, bruges til udløbsdato |
+| `ILogger<InviteAcceptancePage>` | Service (framework) | `InvitationAcceptFailed` (EventId 1241) |
 
 ## Links
 
@@ -78,7 +79,7 @@ Ingen `href` eller `NavLink` på siden. Links i layoutet dokumenteres dér.
 
 | EventId | Navn / metode | Niveau | Status (findes / mangler / dublet) |
 | ---- | ---- | ---- | ---- |
-| – | Ingen logging i siden (`InviteAcceptancePage.razor.cs` har ingen `ILogger`) | – | Mangler. `IOnboardingService.AcceptInvitationAsync` logger selv afvisninger (1109 `InvitationAcceptanceRejected`) og accept (1108 `InvitationAccepted`), så en sidelogning ville delvist være dublet. Afventer afklaring. |
+| 1241 | `InvitationAcceptFailed` (`AcceptAsync`, catch af `InvalidOperationException`) | Warning | Findes. Delvist overlap med 1109 `InvitationAcceptanceRejected` i `OnboardingService` (samme afvisninger, andet niveau og kilde). |
 
 ## XML-dokumentation
 * Opdaterede medlemmer: `InviteAcceptancePage` (klasse, summary omskrevet), `Token`, `OnInitializedAsync`, `AcceptBaselineAsync`, `HandleUpgradeContinueAsync`, `BackToDetails`, `RedirectToAuthenticationAsync`, `ConfirmUpgradePaymentAsync`, `AcceptAsync`

@@ -199,3 +199,4 @@ EventId | Fil | Metode |
 1237 | OnboardingWelcomePage.razor.cs | SandboxUserNotResolved |
 1238 | OnboardingCheckoutPage.razor.cs | DraftPriceRecalculationFailed |
 1239 | OnboardingCheckoutPage.razor.cs | PaymentProvisioningRejected |
+1240 | GardenAccessManagementPage.razor.cs | GardenAccessDenied |

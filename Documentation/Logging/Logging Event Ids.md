@@ -200,3 +200,4 @@ EventId | Fil | Metode |
 1238 | OnboardingCheckoutPage.razor.cs | DraftPriceRecalculationFailed |
 1239 | OnboardingCheckoutPage.razor.cs | PaymentProvisioningRejected |
 1240 | GardenAccessManagementPage.razor.cs | GardenAccessDenied |
+1241 | InviteAcceptancePage.razor.cs | InvitationAcceptFailed |

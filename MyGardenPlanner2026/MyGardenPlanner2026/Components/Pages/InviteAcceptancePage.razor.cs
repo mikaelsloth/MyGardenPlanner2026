@@ -28,9 +28,13 @@ public partial class InviteAcceptancePage
 
     private static readonly CultureInfo DanishCulture = new("da-DK");
 
+    [LoggerMessage(EventId = 1241, Level = LogLevel.Warning, Message = "Accept af invitation til have '{GardenId}' fejlede for bruger '{UserId}': {Reason}")]
+    static partial void InvitationAcceptFailed(ILogger logger, Guid GardenId, string UserId, string Reason);
+
     [Inject] private IOnboardingService OnboardingService { get; set; } = default!;
     [Inject] private IGardenAccessQueryService QueryService { get; set; } = default!;
     [Inject] private NavigationManager NavigationManager { get; set; } = default!;
+    [Inject] private ILogger<InviteAcceptancePage> Logger { get; set; } = default!;
 
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
@@ -240,6 +244,7 @@ public partial class InviteAcceptancePage
         catch (InvalidOperationException ex)
         {
             acceptErrorMessage = ex.Message;
+            InvitationAcceptFailed(Logger, invitation.GardenId, currentUserId, ex.Message);
         }
         finally
         {

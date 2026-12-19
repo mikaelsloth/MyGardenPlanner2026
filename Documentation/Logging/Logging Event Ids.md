@@ -194,3 +194,10 @@ EventId | Fil | Metode |
 1232 | ResetPassword.razor.cs | PasswordResetUserNotFound |
 1233 | ResendEmailConfirmation.razor.cs | ConfirmationEmailResent |
 1234 | ResendEmailConfirmation.razor.cs | ConfirmationResendUnknownEmail |
+1235 | OnboardingWelcomePage.razor.cs | RestorableGardensLoadFailed |
+1236 | OnboardingWelcomePage.razor.cs | SandboxCreationFailed |
+1237 | OnboardingWelcomePage.razor.cs | SandboxUserNotResolved |
+1238 | OnboardingCheckoutPage.razor.cs | DraftPriceRecalculationFailed |
+1239 | OnboardingCheckoutPage.razor.cs | PaymentProvisioningRejected |
+1240 | GardenAccessManagementPage.razor.cs | GardenAccessDenied |
+1241 | InviteAcceptancePage.razor.cs | InvitationAcceptFailed |

@@ -36,13 +36,13 @@
  | "/admin/jit-requests" | Components\Pages\Admin\AdminJitRequestsPage.razor | admin-jit-requests.md | Ikke startet |
  | "/admin/security-policies" | Components\Pages\Admin\AdminSecurityPolicyPage.razor | admin-security-policies.md | Ikke startet |
  | "/admin/subscriptions" | Components\Pages\Admin\AdminSubscriptionManagementPage.razor | admin-subscriptions.md | Ikke startet |
- | "/demo-dashboard" | Components\Pages\DemoDashboardPage.razor | demo-dashboard.md | Ikke startet |
+ | "/demo-dashboard" | Components\Pages\DemoDashboardPage.razor | demo-dashboard.md | Afsluttet |
  | "/Error" | Components\Pages\Error.razor | Error.md | Afsluttet |
- | "/gardens/{GardenId:guid}/access" | Components\Pages\Gardens\GardenAccessManagementPage.razor | gardens-GardenId-access.md | Ikke startet |
- | "/invite" | Components\Pages\InviteAcceptancePage.razor | invite.md | Ikke startet |
+ | "/gardens/{GardenId:guid}/access" | Components\Pages\Gardens\GardenAccessManagementPage.razor | gardens-GardenId-access.md | Afsluttet |
+ | "/invite" | Components\Pages\InviteAcceptancePage.razor | invite.md | Afsluttet |
  | "/" | Components\Pages\LandingPage.razor | Root.md | Afsluttet |
  | "/not-found" | Components\Pages\NotFound.razor | not-found.md | Afsluttet |
- | "/onboarding/checkout" | Components\Pages\OnboardingCheckoutPage.razor | onboarding-checkout.md | Ikke startet |
+ | "/onboarding/checkout" | Components\Pages\OnboardingCheckoutPage.razor | onboarding-checkout.md | Afsluttet |
  | "/onboarding/welcome" | Components\Pages\OnboardingWelcomePage.razor | onboarding-welcome.md | Afsluttet |
  | "/pricing" | Components\Pages\PricingPage.razor | pricing.md | Afsluttet |
  | "/privacy" | Components\Pages\PrivacyPage.razor | privacy.md | Afsluttet |

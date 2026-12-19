@@ -54,8 +54,12 @@
     <File Path="Documentation/Specifications/Pages/account-resendemailconfirmation.md" />
     <File Path="Documentation/Specifications/Pages/account-resetpassword.md" />
     <File Path="Documentation/Specifications/Pages/account-resetpasswordconfirmation.md" />
+    <File Path="Documentation/Specifications/Pages/demo-dashboard.md" />
     <File Path="Documentation/Specifications/Pages/error.md" />
+    <File Path="Documentation/Specifications/Pages/gardens-gardenid-access.md" />
+    <File Path="Documentation/Specifications/Pages/invite.md" />
     <File Path="Documentation/Specifications/Pages/not-found.md" />
+    <File Path="Documentation/Specifications/Pages/onboarding-checkout.md" />
     <File Path="Documentation/Specifications/Pages/onboarding-welcome.md" />
     <File Path="Documentation/Specifications/Pages/pricing.md" />
     <File Path="Documentation/Specifications/Pages/privacy.md" />

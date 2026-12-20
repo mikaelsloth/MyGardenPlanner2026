@@ -54,6 +54,10 @@
     <File Path="Documentation/Specifications/Pages/account-resendemailconfirmation.md" />
     <File Path="Documentation/Specifications/Pages/account-resetpassword.md" />
     <File Path="Documentation/Specifications/Pages/account-resetpasswordconfirmation.md" />
+    <File Path="Documentation/Specifications/Pages/admin-audit-log.md" />
+    <File Path="Documentation/Specifications/Pages/admin-jit-requests.md" />
+    <File Path="Documentation/Specifications/Pages/admin-security-policies.md" />
+    <File Path="Documentation/Specifications/Pages/admin-subscriptions.md" />
     <File Path="Documentation/Specifications/Pages/demo-dashboard.md" />
     <File Path="Documentation/Specifications/Pages/error.md" />
     <File Path="Documentation/Specifications/Pages/gardens-gardenid-access.md" />

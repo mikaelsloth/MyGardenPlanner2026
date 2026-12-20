@@ -32,10 +32,10 @@
  | "/Account/ResetPassword" | Components\Account\Pages\ResetPassword.razor | account-resetpassword.md | Afsluttet |
  | "/Account/ResetPasswordConfirmation" | Components\Account\Pages\ResetPasswordConfirmation.razor | account-resetpasswordconfirmation.md | Afsluttet |
  | "/about" | Components\Pages\AboutPage.razor | about.md | Afsluttet |
- | "/admin/audit-log" | Components\Pages\Admin\AdminAuditLogPage.razor | admin-audit-log.md | Ikke startet |
- | "/admin/jit-requests" | Components\Pages\Admin\AdminJitRequestsPage.razor | admin-jit-requests.md | Ikke startet |
- | "/admin/security-policies" | Components\Pages\Admin\AdminSecurityPolicyPage.razor | admin-security-policies.md | Ikke startet |
- | "/admin/subscriptions" | Components\Pages\Admin\AdminSubscriptionManagementPage.razor | admin-subscriptions.md | Ikke startet |
+ | "/admin/audit-log" | Components\Pages\Admin\AdminAuditLogPage.razor | admin-audit-log.md | Afsluttet |
+ | "/admin/jit-requests" | Components\Pages\Admin\AdminJitRequestsPage.razor | admin-jit-requests.md | Afsluttet |
+ | "/admin/security-policies" | Components\Pages\Admin\AdminSecurityPolicyPage.razor | admin-security-policies.md | Afsluttet |
+ | "/admin/subscriptions" | Components\Pages\Admin\AdminSubscriptionManagementPage.razor | admin-subscriptions.md | Afsluttet |
  | "/demo-dashboard" | Components\Pages\DemoDashboardPage.razor | demo-dashboard.md | Afsluttet |
  | "/Error" | Components\Pages\Error.razor | Error.md | Afsluttet |
  | "/gardens/{GardenId:guid}/access" | Components\Pages\Gardens\GardenAccessManagementPage.razor | gardens-GardenId-access.md | Afsluttet |

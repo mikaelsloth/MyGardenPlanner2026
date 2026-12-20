@@ -32,7 +32,7 @@
  | "/Account/ResetPassword" | Components\Account\Pages\ResetPassword.razor | account-resetpassword.md | Afsluttet |
  | "/Account/ResetPasswordConfirmation" | Components\Account\Pages\ResetPasswordConfirmation.razor | account-resetpasswordconfirmation.md | Afsluttet |
  | "/about" | Components\Pages\AboutPage.razor | about.md | Afsluttet |
- | "/admin/audit-log" | Components\Pages\Admin\AdminAuditLogPage.razor | admin-audit-log.md | Ikke startet |
+ | "/admin/audit-log" | Components\Pages\Admin\AdminAuditLogPage.razor | admin-audit-log.md | Afsluttet |
  | "/admin/jit-requests" | Components\Pages\Admin\AdminJitRequestsPage.razor | admin-jit-requests.md | Afsluttet |
  | "/admin/security-policies" | Components\Pages\Admin\AdminSecurityPolicyPage.razor | admin-security-policies.md | Afsluttet |
  | "/admin/subscriptions" | Components\Pages\Admin\AdminSubscriptionManagementPage.razor | admin-subscriptions.md | Afsluttet |

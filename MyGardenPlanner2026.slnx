@@ -22,7 +22,9 @@
     <File Path="Documentation/Specifications/Overdragelse af ejerskab.md" />
     <File Path="Documentation/Specifications/Prismatrix.md" />
   </Folder>
-  <Folder Name="/Documentation/Specifications/Komponenter/" />
+  <Folder Name="/Documentation/Specifications/Components/">
+    <File Path="Documentation/Specifications/Components/Badge.md" />
+  </Folder>
   <Folder Name="/Documentation/Specifications/Pages/">
     <File Path="Documentation/Specifications/Pages/about.md" />
     <File Path="Documentation/Specifications/Pages/account-accessdenied.md" />

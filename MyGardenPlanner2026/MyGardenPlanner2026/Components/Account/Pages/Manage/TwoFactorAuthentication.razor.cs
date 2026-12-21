@@ -70,7 +70,11 @@ public partial class TwoFactorAuthentication
     private async Task OnSubmitForgetBrowserAsync()
     {
         await SignInManager.ForgetTwoFactorClientAsync();
-        BrowserForgotten(Logger, UserManager.GetUserId(HttpContext.User));
+        if (Logger.IsEnabled(LogLevel.Information))
+        {
+            string? userId = UserManager.GetUserId(HttpContext.User);
+            BrowserForgotten(Logger, userId);
+        }
 
         RedirectManager.RedirectToCurrentPageWithStatus(AccountMessages.BrowserWasForgotten, HttpContext);
     }

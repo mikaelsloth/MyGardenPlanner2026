@@ -1,7 +1,7 @@
 | Komponent | File | Dokumentation | Status |
 | ---- | ---- | ---- | ---- |
-| Badge | Components\Foundation\Badge.razor | Badge.md | Ikke startet |
-| Button | Components\Foundation\Button.razor | Button.md | Ikke startet |
+| Badge | Components\Foundation\Badge.razor | Badge.md | .md oprettet |
+| Button | Components\Foundation\Button.razor | Button.md | .md oprettet |
 | Card | Components\Foundation\Card.razor | Card.md | Ikke startet |
 | EmptyState | Components\Foundation\EmptyState.razor | EmptyState.md | Ikke startet |
 | StatusBanner | Components\Foundation\StatusBanner.razor | StatusBanner.md | Ikke startet |

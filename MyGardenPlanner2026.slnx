@@ -22,8 +22,8 @@
     <File Path="Documentation/Specifications/Overdragelse af ejerskab.md" />
     <File Path="Documentation/Specifications/Prismatrix.md" />
   </Folder>
-  <Folder Name="/Documentation/Specifications/Components/">
-    <File Path="Documentation/Specifications/Components/Badge.md" />
+  <Folder Name="/Documentation/Specifications/Components/" Id="9ed9e0d6-12ba-29d5-6fef-949c0cdbbde8">
+    <File Path="Documentation/Specifications/Components/Button.md" />
   </Folder>
   <Folder Name="/Documentation/Specifications/Pages/">
     <File Path="Documentation/Specifications/Pages/about.md" />

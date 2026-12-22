@@ -26,6 +26,7 @@
     <File Path="Documentation/Specifications/Components/Button.md" />
     <File Path="Documentation/Specifications/Components/Card.md" />
     <File Path="Documentation/Specifications/Components/EmptyState.md" />
+    <File Path="Documentation/Specifications/Components/StatusBanner.md" />
   </Folder>
   <Folder Name="/Documentation/Specifications/Pages/">
     <File Path="Documentation/Specifications/Pages/about.md" />

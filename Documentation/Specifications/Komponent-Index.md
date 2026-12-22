@@ -4,7 +4,7 @@
 | Button | Components\Foundation\Button.razor | Button.md | .md oprettet |
 | Card | Components\Foundation\Card.razor | Card.md | .md oprettet |
 | EmptyState | Components\Foundation\EmptyState.razor | EmptyState.md | .md oprettet |
-| StatusBanner | Components\Foundation\StatusBanner.razor | StatusBanner.md | Ikke startet |
+| StatusBanner | Components\Foundation\StatusBanner.razor | StatusBanner.md | .md oprettet |
 | PermissionHint | Components\Foundation\PermissionHint.razor | PermissionHint.md | Ikke startet |
 | PermissionGate | Components\Foundation\PermissionGate.razor | PermissionGate.md | Ikke startet |
 | PageHeader | Components\Layout\PageHeader.razor | PageHeader.md | Ikke startet |

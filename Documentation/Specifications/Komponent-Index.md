@@ -1,13 +1,13 @@
 | Komponent | File | Dokumentation | Status |
 | ---- | ---- | ---- | ---- |
-| Badge | Components\Foundation\Badge.razor | Badge.md | PR Oprettet |
-| Button | Components\Foundation\Button.razor | Button.md | PR Oprettet |
-| Card | Components\Foundation\Card.razor | Card.md | PR Oprettet |
-| EmptyState | Components\Foundation\EmptyState.razor | EmptyState.md | PR Oprettet |
-| StatusBanner | Components\Foundation\StatusBanner.razor | StatusBanner.md | PR Oprettet |
-| PermissionHint | Components\Foundation\PermissionHint.razor | PermissionHint.md | PR Oprettet |
-| PermissionGate | Components\Foundation\PermissionGate.razor | PermissionGate.md | PR Oprettet |
-| PageHeader | Components\Layout\PageHeader.razor | PageHeader.md | Ikke startet |
+| Badge | Components\Foundation\Badge.razor | Badge.md | Adsluttet |
+| Button | Components\Foundation\Button.razor | Button.md | Adsluttet |
+| Card | Components\Foundation\Card.razor | Card.md | Adsluttet |
+| EmptyState | Components\Foundation\EmptyState.razor | EmptyState.md | Adsluttet |
+| StatusBanner | Components\Foundation\StatusBanner.razor | StatusBanner.md | Adsluttet |
+| PermissionHint | Components\Foundation\PermissionHint.razor | PermissionHint.md | Adsluttet |
+| PermissionGate | Components\Foundation\PermissionGate.razor | PermissionGate.md | Adsluttet |
+| PageHeader | Components\Layout\PageHeader.razor | PageHeader.md | PR Oprettet |
 | FormSection | Components\Layout\FormSection.razor | FormSection.md | Ikke startet |
 | AuthPageShell | Components\Layout\AuthPageShell.razor | AuthPageShell.md | Ikke startet |
 | NavDrawer | Components\Layout\NavDrawer.razor | NavDrawer.md | Ikke startet |

@@ -9,7 +9,7 @@
 | PermissionGate | Components\Foundation\PermissionGate.razor | PermissionGate.md | Adsluttet |
 | PageHeader | Components\Layout\PageHeader.razor | PageHeader.md | PR Oprettet |
 | FormSection | Components\Layout\FormSection.razor | FormSection.md | .md oprettet |
-| AuthPageShell | Components\Layout\AuthPageShell.razor | AuthPageShell.md | Ikke startet |
+| AuthPageShell | Components\Layout\AuthPageShell.razor | AuthPageShell.md | .md oprettet |
 | NavDrawer | Components\Layout\NavDrawer.razor | NavDrawer.md | Ikke startet |
 | PublicHeader | Components\Layout\PublicHeader.razor | PublicHeader.md | Ikke startet |
 | PublicFooter | Components\Layout\PublicFooter.razor | PublicFooter.md | Ikke startet |

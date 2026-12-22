@@ -3,7 +3,7 @@
 | Badge | Components\Foundation\Badge.razor | Badge.md | .md oprettet |
 | Button | Components\Foundation\Button.razor | Button.md | .md oprettet |
 | Card | Components\Foundation\Card.razor | Card.md | .md oprettet |
-| EmptyState | Components\Foundation\EmptyState.razor | EmptyState.md | Ikke startet |
+| EmptyState | Components\Foundation\EmptyState.razor | EmptyState.md | .md oprettet |
 | StatusBanner | Components\Foundation\StatusBanner.razor | StatusBanner.md | Ikke startet |
 | PermissionHint | Components\Foundation\PermissionHint.razor | PermissionHint.md | Ikke startet |
 | PermissionGate | Components\Foundation\PermissionGate.razor | PermissionGate.md | Ikke startet |

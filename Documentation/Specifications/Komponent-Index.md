@@ -6,7 +6,7 @@
 | EmptyState | Components\Foundation\EmptyState.razor | EmptyState.md | .md oprettet |
 | StatusBanner | Components\Foundation\StatusBanner.razor | StatusBanner.md | .md oprettet |
 | PermissionHint | Components\Foundation\PermissionHint.razor | PermissionHint.md | .md oprettet |
-| PermissionGate | Components\Foundation\PermissionGate.razor | PermissionGate.md | Ikke startet |
+| PermissionGate | Components\Foundation\PermissionGate.razor | PermissionGate.md | .md oprettet |
 | PageHeader | Components\Layout\PageHeader.razor | PageHeader.md | Ikke startet |
 | FormSection | Components\Layout\FormSection.razor | FormSection.md | Ikke startet |
 | AuthPageShell | Components\Layout\AuthPageShell.razor | AuthPageShell.md | Ikke startet |

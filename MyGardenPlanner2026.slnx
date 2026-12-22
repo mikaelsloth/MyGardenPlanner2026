@@ -27,6 +27,7 @@
     <File Path="Documentation/Specifications/Components/Button.md" />
     <File Path="Documentation/Specifications/Components/Card.md" />
     <File Path="Documentation/Specifications/Components/EmptyState.md" />
+    <File Path="Documentation/Specifications/Components/FormSection.md" />
     <File Path="Documentation/Specifications/Components/PageHeader.md" />
     <File Path="Documentation/Specifications/Components/PermissionGate.md" />
     <File Path="Documentation/Specifications/Components/PermissionHint.md" />

@@ -11,7 +11,7 @@
 | FormSection | Components\Layout\FormSection.razor | FormSection.md | .md oprettet |
 | AuthPageShell | Components\Layout\AuthPageShell.razor | AuthPageShell.md | .md oprettet |
 | NavDrawer | Components\Layout\NavDrawer.razor | NavDrawer.md | .md oprettet |
-| PublicHeader | Components\Layout\PublicHeader.razor | PublicHeader.md | Ikke startet |
+| PublicHeader | Components\Layout\PublicHeader.razor | PublicHeader.md | .md oprettet |
 | PublicFooter | Components\Layout\PublicFooter.razor | PublicFooter.md | Ikke startet |
 | PublicLayout | Components\Layout\PublicLayout.razor | PublicLayout.md | Ikke startet |
 | MainLayout | Components\Layout\MainLayout.razor | MainLayout.md | Ikke startet |

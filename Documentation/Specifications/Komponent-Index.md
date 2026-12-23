@@ -15,7 +15,7 @@
 | PublicFooter | Components\Layout\PublicFooter.razor | PublicFooter.md | Afsluttet |
 | PublicLayout | Components\Layout\PublicLayout.razor | PublicLayout.md | Afsluttet |
 | MainLayout | Components\Layout\MainLayout.razor | MainLayout.md | .md oprettet |
-| OnboardingGate | Components\Layout\OnboardingGate.razor | OnboardingGate.md | Ikke startet |
+| OnboardingGate | Components\Layout\OnboardingGate.razor | OnboardingGate.md | .md oprettet |
 | AppNavDrawer | Components\Layout\AppNavDrawer.razor | AppNavDrawer.md | Ikke startet |
 | AppShell | Components\Layout\AppShell.razor | AppShell.md | Ikke startet |
 | ManageNavMenu | Components\Account\Shared\ManageNavMenu.razor | ManageNavMenu.md | Ikke startet |

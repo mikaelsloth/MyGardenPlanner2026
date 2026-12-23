@@ -33,6 +33,7 @@
     <File Path="Documentation/Specifications/Components/PageHeader.md" />
     <File Path="Documentation/Specifications/Components/PermissionGate.md" />
     <File Path="Documentation/Specifications/Components/PermissionHint.md" />
+    <File Path="Documentation/Specifications/Components/PublicHeader.md" />
     <File Path="Documentation/Specifications/Components/StatusBanner.md" />
   </Folder>
   <Folder Name="/Documentation/Specifications/Pages/">

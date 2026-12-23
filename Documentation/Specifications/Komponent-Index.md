@@ -12,7 +12,7 @@
 | AuthPageShell | Components\Layout\AuthPageShell.razor | AuthPageShell.md | .md oprettet |
 | NavDrawer | Components\Layout\NavDrawer.razor | NavDrawer.md | .md oprettet |
 | PublicHeader | Components\Layout\PublicHeader.razor | PublicHeader.md | .md oprettet |
-| PublicFooter | Components\Layout\PublicFooter.razor | PublicFooter.md | Ikke startet |
+| PublicFooter | Components\Layout\PublicFooter.razor | PublicFooter.md | .md oprettet |
 | PublicLayout | Components\Layout\PublicLayout.razor | PublicLayout.md | Ikke startet |
 | MainLayout | Components\Layout\MainLayout.razor | MainLayout.md | Ikke startet |
 | OnboardingGate | Components\Layout\OnboardingGate.razor | OnboardingGate.md | Ikke startet |

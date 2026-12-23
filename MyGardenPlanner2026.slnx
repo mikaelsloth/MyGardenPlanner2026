@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/Documentation/" />
-  <Folder Name="/Documentation/Architecture/" />
+  <Folder Name="/Documentation/Architecture/">
+    <File Path="Documentation/Architecture/Architecture.md" />
+  </Folder>
   <Folder Name="/Documentation/Database/">
     <File Path="Documentation/Database/01-CreateAdminSchemaAndUsers.sql" />
     <File Path="Documentation/Database/01-Undo-CreateAdminSchemaAndUsers.sql" />
@@ -33,6 +35,7 @@
     <File Path="Documentation/Specifications/Components/PageHeader.md" />
     <File Path="Documentation/Specifications/Components/PermissionGate.md" />
     <File Path="Documentation/Specifications/Components/PermissionHint.md" />
+    <File Path="Documentation/Specifications/Components/PublicFooter.md" />
     <File Path="Documentation/Specifications/Components/PublicHeader.md" />
     <File Path="Documentation/Specifications/Components/StatusBanner.md" />
   </Folder>

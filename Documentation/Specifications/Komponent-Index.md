@@ -1,19 +1,19 @@
 | Komponent | File | Dokumentation | Status |
 | ---- | ---- | ---- | ---- |
-| Badge | Components\Foundation\Badge.razor | Badge.md | PR Oprettet |
-| Button | Components\Foundation\Button.razor | Button.md | PR Oprettet |
-| Card | Components\Foundation\Card.razor | Card.md | PR Oprettet |
-| EmptyState | Components\Foundation\EmptyState.razor | EmptyState.md | PR Oprettet |
-| StatusBanner | Components\Foundation\StatusBanner.razor | StatusBanner.md | PR Oprettet |
-| PermissionHint | Components\Foundation\PermissionHint.razor | PermissionHint.md | PR Oprettet |
-| PermissionGate | Components\Foundation\PermissionGate.razor | PermissionGate.md | PR Oprettet |
-| PageHeader | Components\Layout\PageHeader.razor | PageHeader.md | Ikke startet |
-| FormSection | Components\Layout\FormSection.razor | FormSection.md | Ikke startet |
-| AuthPageShell | Components\Layout\AuthPageShell.razor | AuthPageShell.md | Ikke startet |
-| NavDrawer | Components\Layout\NavDrawer.razor | NavDrawer.md | Ikke startet |
-| PublicHeader | Components\Layout\PublicHeader.razor | PublicHeader.md | Ikke startet |
-| PublicFooter | Components\Layout\PublicFooter.razor | PublicFooter.md | Ikke startet |
-| PublicLayout | Components\Layout\PublicLayout.razor | PublicLayout.md | Ikke startet |
+| Badge | Components\Foundation\Badge.razor | Badge.md | Afsluttet |
+| Button | Components\Foundation\Button.razor | Button.md | Afsluttet |
+| Card | Components\Foundation\Card.razor | Card.md | Afsluttet |
+| EmptyState | Components\Foundation\EmptyState.razor | EmptyState.md | Afsluttet |
+| StatusBanner | Components\Foundation\StatusBanner.razor | StatusBanner.md | Afsluttet |
+| PermissionHint | Components\Foundation\PermissionHint.razor | PermissionHint.md | Afsluttet |
+| PermissionGate | Components\Foundation\PermissionGate.razor | PermissionGate.md | Afsluttet |
+| PageHeader | Components\Layout\PageHeader.razor | PageHeader.md | Afsluttet |
+| FormSection | Components\Layout\FormSection.razor | FormSection.md | Afsluttet |
+| AuthPageShell | Components\Layout\AuthPageShell.razor | AuthPageShell.md | Afsluttet |
+| NavDrawer | Components\Layout\NavDrawer.razor | NavDrawer.md | Afsluttet |
+| PublicHeader | Components\Layout\PublicHeader.razor | PublicHeader.md | Afsluttet |
+| PublicFooter | Components\Layout\PublicFooter.razor | PublicFooter.md | Afsluttet |
+| PublicLayout | Components\Layout\PublicLayout.razor | PublicLayout.md | Afsluttet |
 | MainLayout | Components\Layout\MainLayout.razor | MainLayout.md | Ikke startet |
 | OnboardingGate | Components\Layout\OnboardingGate.razor | OnboardingGate.md | Ikke startet |
 | AppNavDrawer | Components\Layout\AppNavDrawer.razor | AppNavDrawer.md | Ikke startet |

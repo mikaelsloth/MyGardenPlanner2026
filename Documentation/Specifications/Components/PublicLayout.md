@@ -2,7 +2,7 @@
 
 | Felt | Værdi |
 | ---- | ---- |
-| Bruges af | Offentlige sider og Account-sider (kilde: Komponent-Rækkefølge.xlsx) |
+| Bruges af | **Offentlige sider** (`Components/Pages`): `LandingPage`, `AboutPage`, `PricingPage`, `PrivacyPage`, `TermsPage`, `InviteAcceptancePage`, `OnboardingWelcomePage`, `OnboardingCheckoutPage`, `NotFound`, `Error`<br>**Account-sider** (`Components/Account/Pages`): via `_Imports.razor`; `Login` og `Register` angiver også selv `@layout` |
 | Filer | `MyGardenPlanner2026/MyGardenPlanner2026/Components/Layout/PublicLayout.razor` |
 | Namespace | `MyGardenPlanner2026.Components.Layout` |
 | Render mode | Arvet, ingen egen `@rendermode`. Layoutet renderes statisk (SSR). `PublicHeader` er en `InteractiveServer`-ø |
@@ -90,6 +90,6 @@ Næste ledige EventId er fortsat 1242.
 | PL-08 | PublicLayout.razor | Afvigelse (variants) | Appendiks A angiver `standard` og `centered-auth`. Komponenten har ingen variant | Afklar: ret Appendiks A (`AuthPageShell` dækker login/register) eller tilføj variant |
 
 ## Åbne punkter
-* Den præcise liste over sider, der bruger layoutet, er ikke verificeret mod sidefilerne.
+* `Login.razor` og `Register.razor` har `@layout PublicLayout`, selvom `Account/Pages/_Imports.razor` allerede sætter det. Afklar, om linjerne kan fjernes.
 * PL-01 og PL-02 er udledt af koden. Verificér i browser: åbn `/about`, tryk Tab og derefter Enter.
 * Uden for scope: `App.razor` har `<html lang="en">`, men UI-teksten er dansk. Bør være `lang="da"`.

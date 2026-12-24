@@ -34,6 +34,7 @@
     <File Path="Documentation/Specifications/Components/EmptyState.md" />
     <File Path="Documentation/Specifications/Components/FormSection.md" />
     <File Path="Documentation/Specifications/Components/MainLayout.md" />
+    <File Path="Documentation/Specifications/Components/ManageNavMenu.md" />
     <File Path="Documentation/Specifications/Components/NavDrawer.md" />
     <File Path="Documentation/Specifications/Components/OnboardingGate.md" />
     <File Path="Documentation/Specifications/Components/PageHeader.md" />

@@ -27,6 +27,8 @@ public partial class OnboardingGate
     private bool isChecking = true;
     private bool hasAccess;
 
+    [Inject] private ILogger<OnboardingGate> Logger { get; set; } = default!;
+
     /// <summary>
     /// Finder den aktuelle bruger og tjekker haveadgangen. Navigerer til /onboarding/welcome,
     /// hvis brugeren ikke har adgang. Har ingen parametre og returnerer ingen værdi ud over opgaven.
@@ -40,6 +42,7 @@ public partial class OnboardingGate
 
         if (userId is null)
         {
+            OnboardingGateUserNotResolved(Logger);
             isChecking = false;
             hasAccess = false;
             return;
@@ -50,7 +53,16 @@ public partial class OnboardingGate
 
         if (!hasAccess)
         {
+            RedirectedToOnboarding(Logger, userId);
             NavigationManager.NavigateTo("/onboarding/welcome");
         }
     }
+
+    [LoggerMessage(EventId = 1242, Level = LogLevel.Information,
+        Message = "Bruger {UserId} har ingen haveadgang og sendes til onboarding.")]
+    static partial void RedirectedToOnboarding(ILogger logger, string userId);
+
+    [LoggerMessage(EventId = 1243, Level = LogLevel.Warning,
+        Message = "OnboardingGate kunne ikke finde bruger-id. Indholdet vises ikke.")]
+    static partial void OnboardingGateUserNotResolved(ILogger logger);
 }

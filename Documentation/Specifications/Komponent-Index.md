@@ -18,7 +18,7 @@
 | OnboardingGate | Components\Layout\OnboardingGate.razor | OnboardingGate.md | .md oprettet |
 | AppNavDrawer | Components\Layout\AppNavDrawer.razor | AppNavDrawer.md | .md oprettet |
 | AppShell | Components\Layout\AppShell.razor | AppShell.md | .md oprettet |
-| ManageNavMenu | Components\Account\Shared\ManageNavMenu.razor | ManageNavMenu.md | Ikke startet |
+| ManageNavMenu | Components\Account\Shared\ManageNavMenu.razor | ManageNavMenu.md | .md oprettet |
 | ManageLayout | Components\Account\Shared\ManageLayout.razor | ManageLayout.md | Ikke startet |
 | AdminNavMenu | Components\Layout\AdminNavMenu.razor | AdminNavMenu.md | Ikke startet |
 | AdminLayout | Components\Layout\AdminLayout.razor | AdminLayout.md | Ikke startet |

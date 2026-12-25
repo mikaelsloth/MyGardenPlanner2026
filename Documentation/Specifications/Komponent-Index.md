@@ -21,7 +21,8 @@
 | ManageNavMenu | Components\Account\Shared\ManageNavMenu.razor | ManageNavMenu.md | Afsluttet |
 | ManageLayout | Components\Account\Shared\ManageLayout.razor | ManageLayout.md | Afsluttet |
 | AdminNavMenu | Components\Layout\AdminNavMenu.razor | AdminNavMenu.md | Afsluttet |
-| AdminLayout | Components\Layout\AdminLayout.razor | AdminLayout.md | Afsluttet || StatusMessage | Components\Account\Shared\StatusMessage.razor | StatusMessage.md | Ikke startet |
+| AdminLayout | Components\Layout\AdminLayout.razor | AdminLayout.md | Afsluttet |
+| StatusMessage | Components\Account\Shared\StatusMessage.razor | StatusMessage.md | .md oprettet |
 | ShowRecoveryCodes | Components\Account\Shared\ShowRecoveryCodes.razor | ShowRecoveryCodes.md | Ikke startet |
 | CopyButton | Components\Account\Shared\CopyButton.razor | CopyButton.md | Ikke startet |
 | ExternalLoginPicker | Components\Account\Shared\ExternalLoginPicker.razor | ExternalLoginPicker.md | Ikke startet |

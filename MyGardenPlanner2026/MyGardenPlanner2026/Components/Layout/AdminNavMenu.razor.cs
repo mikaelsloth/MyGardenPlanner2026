@@ -17,8 +17,17 @@ using MyGardenPlanner2026.Core.Contracts.Admin;
 /// </summary>
 public partial class AdminNavMenu
 {
+    /// <summary>
+    /// Et menupunkt i admin-navigationen.
+    /// </summary>
+    /// <param name="Href">Relativ route til admin-siden.</param>
+    /// <param name="Label">Den viste linktekst.</param>
+    /// <param name="PolicyName">Navnet på den AuthorizationPolicy, brugeren skal opfylde for at se linket.</param>
     private sealed record AdminNavItem(string Href, string Label, string PolicyName);
 
+    /// <summary>
+    /// Alle admin-menupunkter i visningsrækkefølge, før der filtreres efter brugerens adgang.
+    /// </summary>
     private static readonly AdminNavItem[] AllItems =
     [
         new("admin/subscriptions", "Abonnementer", AuthorizationServicesExtensions.RequireGlobalAdminPolicy),
@@ -42,6 +51,13 @@ public partial class AdminNavMenu
 
     private IReadOnlyList<AdminNavItem> visibleItems = [];
 
+    /// <summary>
+    /// Finder de synlige menupunkter. Har brugeren adgang til AuditLog og et bruger-id,
+    /// hentes også antallet af færdige eksportjobs, der ikke er set.
+    /// </summary>
+    /// <returns>En task, der fuldføres, når menupunkter og antal er indlæst.</returns>
+    /// <exception cref="System.InvalidOperationException">Implicit: en policy i <see cref="AllItems"/> er ikke registreret.</exception>
+    /// <exception cref="System.Data.Common.DbException">Implicit: databasefejl ved optælling af eksportjobs.</exception>
     protected override async Task OnInitializedAsync()
     {
         visibleItems = await ResolveVisibleItemsAsync();
@@ -56,6 +72,11 @@ public partial class AdminNavMenu
         }
     }
 
+    /// <summary>
+    /// Filtrerer <see cref="AllItems"/> efter de policies, den aktuelle bruger opfylder.
+    /// </summary>
+    /// <returns>De tilladte menupunkter i samme rækkefølge. Tom liste, hvis der ingen auth-state er.</returns>
+    /// <exception cref="System.InvalidOperationException">Implicit: en policy er ikke registreret.</exception>
     private async Task<IReadOnlyList<AdminNavItem>> ResolveVisibleItemsAsync()
     {
         if (AuthenticationStateTask is null)

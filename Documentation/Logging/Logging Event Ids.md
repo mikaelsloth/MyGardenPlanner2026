@@ -203,3 +203,4 @@ EventId | Fil | Metode |
 1241 | InviteAcceptancePage.razor.cs | InvitationAcceptFailed |
 1242 | OnboardingGate.razor.cs | RedirectedToOnboarding |
 1243 | OnboardingGate.razor.cs | OnboardingGateUserNotResolved |
+1244 | AdminNavMenu.razor.cs | UnseenExportJobCountFailed |

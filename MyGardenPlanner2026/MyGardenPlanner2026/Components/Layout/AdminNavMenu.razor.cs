@@ -17,8 +17,17 @@ using MyGardenPlanner2026.Core.Contracts.Admin;
 /// </summary>
 public partial class AdminNavMenu
 {
+    /// <summary>
+    /// Et menupunkt i admin-navigationen.
+    /// </summary>
+    /// <param name="Href">Relativ route til admin-siden.</param>
+    /// <param name="Label">Den viste linktekst.</param>
+    /// <param name="PolicyName">Navnet på den AuthorizationPolicy, brugeren skal opfylde for at se linket.</param>
     private sealed record AdminNavItem(string Href, string Label, string PolicyName);
 
+    /// <summary>
+    /// Alle admin-menupunkter i visningsrækkefølge, før der filtreres efter brugerens adgang.
+    /// </summary>
     private static readonly AdminNavItem[] AllItems =
     [
         new("admin/subscriptions", "Abonnementer", AuthorizationServicesExtensions.RequireGlobalAdminPolicy),
@@ -37,11 +46,21 @@ public partial class AdminNavMenu
     [Inject]
     private IAuthorizationService AuthorizationService { get; set; } = default!;
 
+    [Inject]
+    private ILogger<AdminNavMenu> Logger { get; set; } = default!;
+
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
     private IReadOnlyList<AdminNavItem> visibleItems = [];
 
+    /// <summary>
+    /// Finder de synlige menupunkter. Har brugeren adgang til AuditLog og et bruger-id,
+    /// hentes også antallet af færdige eksportjobs, der ikke er set.
+    /// Fejler optællingen, logges fejlen, og menuen vises uden badge.
+    /// </summary>
+    /// <returns>En task, der fuldføres, når initialiseringen er færdig.</returns>
+    /// <exception cref="System.InvalidOperationException">Implicit: en policy i <see cref="AllItems"/> er ikke registreret.</exception>
     protected override async Task OnInitializedAsync()
     {
         visibleItems = await ResolveVisibleItemsAsync();
@@ -51,11 +70,23 @@ public partial class AdminNavMenu
             var userId = await CurrentUserIdResolver.ResolveAsync(AuthenticationStateTask);
             if (userId is not null)
             {
-                unseenExportJobCount = await ExportJobService.CountUnseenCompletedAsync(userId);
+                try
+                {
+                    unseenExportJobCount = await ExportJobService.CountUnseenCompletedAsync(userId);
+                }
+                catch (Exception ex)
+                {
+                    LogUnseenExportJobCountFailed(Logger, ex);
+                }
             }
         }
     }
 
+    /// <summary>
+    /// Filtrerer <see cref="AllItems"/> efter de policies, den aktuelle bruger opfylder.
+    /// </summary>
+    /// <returns>De tilladte menupunkter i samme rækkefølge. Tom liste, hvis der ingen auth-state er.</returns>
+    /// <exception cref="System.InvalidOperationException">Implicit: en policy er ikke registreret.</exception>
     private async Task<IReadOnlyList<AdminNavItem>> ResolveVisibleItemsAsync()
     {
         if (AuthenticationStateTask is null)
@@ -77,4 +108,8 @@ public partial class AdminNavMenu
 
         return visible;
     }
+
+    [LoggerMessage(EventId = 1244, Level = LogLevel.Error,
+    Message = "Antallet af usete eksportjobs kunne ikke hentes.")]
+    static partial void LogUnseenExportJobCountFailed(ILogger logger, Exception exception);
 }

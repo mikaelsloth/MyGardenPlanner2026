@@ -10,6 +10,12 @@ using System.Security.Claims;
 /// </summary>
 public static class CurrentUserIdResolver
 {
+    /// <summary>
+    /// Henter brugerens NameIdentifier-claim fra den cascadede AuthenticationState.
+    /// </summary>
+    /// <param name="authenticationStateTask">Den cascadede task. Må være null.</param>
+    /// <returns>Brugerens id, eller null hvis tasken er null, eller claim'et mangler.</returns>
+    /// <exception cref="OperationCanceledException">Tasken blev annulleret.</exception>
     public static async Task<string?> ResolveAsync(Task<AuthenticationState>? authenticationStateTask)
     {
         if (authenticationStateTask is null)

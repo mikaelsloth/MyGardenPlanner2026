@@ -46,6 +46,7 @@
     <File Path="Documentation/Specifications/Components/PublicFooter.md" />
     <File Path="Documentation/Specifications/Components/PublicHeader.md" />
     <File Path="Documentation/Specifications/Components/PublicLayout.md" />
+    <File Path="Documentation/Specifications/Components/ShowRecoveryCodes.md" />
     <File Path="Documentation/Specifications/Components/StatusBanner.md" />
     <File Path="Documentation/Specifications/Components/StatusMessage.md" />
   </Folder>

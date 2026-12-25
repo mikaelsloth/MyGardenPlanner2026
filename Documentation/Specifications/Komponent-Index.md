@@ -19,7 +19,7 @@
 | AppNavDrawer | Components\Layout\AppNavDrawer.razor | AppNavDrawer.md | .md oprettet |
 | AppShell | Components\Layout\AppShell.razor | AppShell.md | .md oprettet |
 | ManageNavMenu | Components\Account\Shared\ManageNavMenu.razor | ManageNavMenu.md | .md oprettet |
-| ManageLayout | Components\Account\Shared\ManageLayout.razor | ManageLayout.md | Ikke startet |
+| ManageLayout | Components\Account\Shared\ManageLayout.razor | ManageLayout.md | .md oprettet |
 | AdminNavMenu | Components\Layout\AdminNavMenu.razor | AdminNavMenu.md | Ikke startet |
 | AdminLayout | Components\Layout\AdminLayout.razor | AdminLayout.md | Ikke startet |
 | StatusMessage | Components\Account\Shared\StatusMessage.razor | StatusMessage.md | Ikke startet |

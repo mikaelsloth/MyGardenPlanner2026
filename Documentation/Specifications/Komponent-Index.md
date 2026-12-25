@@ -14,14 +14,14 @@
 | PublicHeader | Components\Layout\PublicHeader.razor | PublicHeader.md | Afsluttet |
 | PublicFooter | Components\Layout\PublicFooter.razor | PublicFooter.md | Afsluttet |
 | PublicLayout | Components\Layout\PublicLayout.razor | PublicLayout.md | Afsluttet |
-| MainLayout | Components\Layout\MainLayout.razor | MainLayout.md | .md oprettet |
-| OnboardingGate | Components\Layout\OnboardingGate.razor | OnboardingGate.md | .md oprettet |
-| AppNavDrawer | Components\Layout\AppNavDrawer.razor | AppNavDrawer.md | .md oprettet |
-| AppShell | Components\Layout\AppShell.razor | AppShell.md | .md oprettet |
-| ManageNavMenu | Components\Account\Shared\ManageNavMenu.razor | ManageNavMenu.md | .md oprettet |
-| ManageLayout | Components\Account\Shared\ManageLayout.razor | ManageLayout.md | .md oprettet |
-| AdminNavMenu | Components\Layout\AdminNavMenu.razor | AdminNavMenu.md | .md oprettet |
-| AdminLayout | Components\Layout\AdminLayout.razor | AdminLayout.md | .md oprettet || StatusMessage | Components\Account\Shared\StatusMessage.razor | StatusMessage.md | Ikke startet |
+| MainLayout | Components\Layout\MainLayout.razor | MainLayout.md | Afsluttet |
+| OnboardingGate | Components\Layout\OnboardingGate.razor | OnboardingGate.md | Afsluttet |
+| AppNavDrawer | Components\Layout\AppNavDrawer.razor | AppNavDrawer.md | Afsluttet |
+| AppShell | Components\Layout\AppShell.razor | AppShell.md | Afsluttet |
+| ManageNavMenu | Components\Account\Shared\ManageNavMenu.razor | ManageNavMenu.md | Afsluttet |
+| ManageLayout | Components\Account\Shared\ManageLayout.razor | ManageLayout.md | Afsluttet |
+| AdminNavMenu | Components\Layout\AdminNavMenu.razor | AdminNavMenu.md | Afsluttet |
+| AdminLayout | Components\Layout\AdminLayout.razor | AdminLayout.md | Afsluttet || StatusMessage | Components\Account\Shared\StatusMessage.razor | StatusMessage.md | Ikke startet |
 | ShowRecoveryCodes | Components\Account\Shared\ShowRecoveryCodes.razor | ShowRecoveryCodes.md | Ikke startet |
 | CopyButton | Components\Account\Shared\CopyButton.razor | CopyButton.md | Ikke startet |
 | ExternalLoginPicker | Components\Account\Shared\ExternalLoginPicker.razor | ExternalLoginPicker.md | Ikke startet |

@@ -4,6 +4,7 @@ using Bunit;
 using FluentAssertions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using MyGardenPlanner2026.Components.Layout;
 using MyGardenPlanner2026.Configuration.Extensions;
 using MyGardenPlanner2026.Core.Contracts.Admin;
@@ -15,11 +16,15 @@ public class AdminNavMenuTests : BunitContext
 {
     private readonly IAuthorizationService authorizationService = Substitute.For<IAuthorizationService>();
     private readonly IAuditLogExportJobService exportJobService = Substitute.For<IAuditLogExportJobService>();
+    private readonly ILogger<AdminNavMenu> logger = Substitute.For<ILogger<AdminNavMenu>>();
 
     public AdminNavMenuTests()
     {
         Services.AddSingleton(authorizationService);
         Services.AddSingleton(exportJobService);
+        Services.AddSingleton(logger);
+        logger.IsEnabled(Arg.Any<LogLevel>()).Returns(true);
+
         exportJobService.CountUnseenCompletedAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(0));
 
@@ -138,5 +143,53 @@ public class AdminNavMenuTests : BunitContext
 
         _ = exportJobService.DidNotReceive().CountUnseenCompletedAsync(
             Arg.Any<string>(), Arg.Any<CancellationToken>());
+    }
+
+    private List<object?[]> LogCalls() =>
+    logger.ReceivedCalls()
+        .Where(call => call.GetMethodInfo().Name == nameof(ILogger.Log))
+        .Select(call => call.GetArguments())
+        .ToList();
+
+    private void SetFailingCount(Exception exception)
+    {
+        SetSucceedingPolicies(AuthorizationServicesExtensions.RequireAuditViewerPolicy);
+        exportJobService.CountUnseenCompletedAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<int>(exception));
+    }
+
+    [Fact]
+    public void CountUnseenFails_RendersLinkWithoutBadge()
+    {
+        SetFailingCount(new InvalidOperationException("db"));
+
+        var cut = RenderWithAuthState();
+
+        cut.FindAll("a.nav-link-item").Should().ContainSingle();
+        cut.FindAll(".nav-badge").Should().BeEmpty();
+    }
+
+    [Fact]
+    public void CountUnseenFails_LogsErrorWithEventId1244()
+    {
+        var exception = new InvalidOperationException("db");
+        SetFailingCount(exception);
+
+        RenderWithAuthState();
+
+        var args = LogCalls().Should().ContainSingle().Subject;
+        args[0].Should().Be(LogLevel.Error);
+        ((EventId)args[1]!).Id.Should().Be(1244);
+        args[3].Should().BeSameAs(exception);
+    }
+
+    [Fact]
+    public void CountUnseenSucceeds_DoesNotLog()
+    {
+        SetSucceedingPolicies(AuthorizationServicesExtensions.RequireAuditViewerPolicy);
+
+        RenderWithAuthState();
+
+        LogCalls().Should().BeEmpty();
     }
 }

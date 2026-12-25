@@ -41,7 +41,7 @@ AdminNavMenu.razor / .razor.cs / .razor.css
 | Links synlige | Ét link pr. godkendt policy |
 | Aktivt link | `NavLink` tilføjer klassen `active` |
 | Badge | Vises kun på AuditLog, når antallet er større end 0. Beregnes ved initialisering |
-| Loading / error | Ingen egen visning. Fejl under initialisering håndteres ikke |
+| Loading / error | Ingen egen visning. Fejler optællingen, logges det (1244), og badgen udelades |
 
 ## Services, kontrakter og DTO'er
 
@@ -50,6 +50,7 @@ AdminNavMenu.razor / .razor.cs / .razor.css
 | `IAuditLogExportJobService` | Service (kontrakt) | `CountUnseenCompletedAsync(userId)` |
 | `IAuthorizationService` | Service (framework) | `AuthorizeAsync(user, resource: null, policyName)` |
 | `AuthorizationServicesExtensions` | Konfiguration | `RequireGlobalAdminPolicy`, `RequirePolicyAdminPolicy`, `RequireAnyAdminRolePolicy`, `RequireAuditViewerPolicy` |
+| ILogger<AdminNavMenu> | Service | LogUnseenExportJobCountFailed (intern, logger: ILogger, exception: Exception)
 
 ## Hjælpere
 
@@ -72,7 +73,7 @@ AdminNavMenu.razor / .razor.cs / .razor.css
 
 | EventId | Navn / metode | Niveau | Status (findes / mangler / dublet) |
 | ---- | ---- | ---- | ---- |
-| 1244 (forslag) | `UnseenExportJobCountFailed` / `OnInitializedAsync` | Error | mangler |
+| 1244 | `UnseenExportJobCountFailed` / `OnInitializedAsync` | Error | findes |
 
 ## XML-dokumentation
 * Opdaterede medlemmer: `AdminNavItem`, `AllItems`, `OnInitializedAsync`, `ResolveVisibleItemsAsync`
@@ -89,11 +90,8 @@ AdminNavMenu.razor / .razor.cs / .razor.css
 | ANM-04 | AdminNavMenu.razor, linje 12 | Afvigelse (Appendiks A, accessibility) | `aria-label` på et `<span>` uden rolle er ikke tilladt i ARIA og kan blive ignoreret af skærmlæsere, så kun tallet læses op | `aria-hidden="true"` på tallet og tilføj `<span class="sr-only">n nye eksportfiler klar</span>` |
 | ANM-05 | navigation.css, linje 29-42 (`.nav-badge`) | Hardkodning | `#653521`, `1.25rem` og `0.35rem` uden token. Farven findes også i `.status-banner-warning` (feedback.css) | Indfør `--mgp-warning-text` i colors.css og brug den begge steder |
 | ANM-06 | AdminNavMenu.razor, linje 12 | Manglende komponent | Badgen er rå markup. Appendiks A placerer `NavBadge` under `Badge` | Vurdér `Badge`, hvis den kan gengive samme udseende (ikke verificeret) |
-| ANM-07 | AdminNavMenu.razor, linje 9 | Afvigelse (Appendiks A, NavMenu `collapsed`) | Label er ikke pakket i `.nav-label`, så den skjules ikke i en sammenfoldet sidebar | `<span class="nav-label">@item.Label</span>`, hvis menuen skal kunne foldes sammen |
-| ANM-08 | print.css | Afvigelse (Appendiks A, print) | `.admin-nav-menu` er ikke på listen over skjulte elementer. Menuen skrives ud, medmindre AdminLayout skjuler den (ikke verificeret) | Tilføj `screen-only` på `<nav>` |
+| ANM-07 | print.css / AdminLayout.razor, linje 6-8 | Afvigelse (Appendiks A, print) | Hverken `print.css` eller AdminLayout skjuler `.admin-nav-menu`, så menuen skrives ud | Tilføj `screen-only` på `<nav>` |
 
 ## Åbne punkter
-* Fejler `CountUnseenCompletedAsync`, fanges undtagelsen ikke. Da menuen ligger i AdminLayout, kan det vælte admin-siderne. Forslag: try/catch med log 1244, og skjul badgen.
 * `CountUnseenCompletedAsync` kaldes uden `CancellationToken`.
 * EventId 1242 og 1243 står ikke i den medsendte `Logging Event Ids.md` (sidste er 1241).
-* AdminLayout.razor er ikke gennemgået (ANM-07 og ANM-08 afhænger af den).

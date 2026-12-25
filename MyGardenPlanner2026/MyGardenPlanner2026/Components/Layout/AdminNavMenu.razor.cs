@@ -46,6 +46,9 @@ public partial class AdminNavMenu
     [Inject]
     private IAuthorizationService AuthorizationService { get; set; } = default!;
 
+    [Inject]
+    private ILogger<AdminNavMenu> Logger { get; set; } = default!;
+
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
@@ -54,10 +57,10 @@ public partial class AdminNavMenu
     /// <summary>
     /// Finder de synlige menupunkter. Har brugeren adgang til AuditLog og et bruger-id,
     /// hentes også antallet af færdige eksportjobs, der ikke er set.
+    /// Fejler optællingen, logges fejlen, og menuen vises uden badge.
     /// </summary>
-    /// <returns>En task, der fuldføres, når menupunkter og antal er indlæst.</returns>
+    /// <returns>En task, der fuldføres, når initialiseringen er færdig.</returns>
     /// <exception cref="System.InvalidOperationException">Implicit: en policy i <see cref="AllItems"/> er ikke registreret.</exception>
-    /// <exception cref="System.Data.Common.DbException">Implicit: databasefejl ved optælling af eksportjobs.</exception>
     protected override async Task OnInitializedAsync()
     {
         visibleItems = await ResolveVisibleItemsAsync();
@@ -67,7 +70,14 @@ public partial class AdminNavMenu
             var userId = await CurrentUserIdResolver.ResolveAsync(AuthenticationStateTask);
             if (userId is not null)
             {
-                unseenExportJobCount = await ExportJobService.CountUnseenCompletedAsync(userId);
+                try
+                {
+                    unseenExportJobCount = await ExportJobService.CountUnseenCompletedAsync(userId);
+                }
+                catch (Exception ex)
+                {
+                    LogUnseenExportJobCountFailed(Logger, ex);
+                }
             }
         }
     }
@@ -98,4 +108,8 @@ public partial class AdminNavMenu
 
         return visible;
     }
+
+    [LoggerMessage(EventId = 1244, Level = LogLevel.Error,
+    Message = "Antallet af usete eksportjobs kunne ikke hentes.")]
+    static partial void LogUnseenExportJobCountFailed(ILogger logger, Exception exception);
 }

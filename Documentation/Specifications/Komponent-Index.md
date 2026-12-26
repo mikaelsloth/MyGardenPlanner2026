@@ -25,7 +25,7 @@
 | StatusMessage | Components\Account\Shared\StatusMessage.razor | StatusMessage.md | .md oprettet |
 | ShowRecoveryCodes | Components\Account\Shared\ShowRecoveryCodes.razor | ShowRecoveryCodes.md | .md oprettet |
 | CopyButton | Components\Account\Shared\CopyButton.razor | CopyButton.md | .md oprettet |
-| ExternalLoginPicker | Components\Account\Shared\ExternalLoginPicker.razor | ExternalLoginPicker.md | Ikke startet |
+| ExternalLoginPicker | Components\Account\Shared\ExternalLoginPicker.razor | ExternalLoginPicker.md | .md oprettet |
 | PasskeySubmit | Components\Account\Shared\PasskeySubmit.razor | PasskeySubmit.md | Ikke startet |
 | HeroBanner | Components\Domain\Marketing\HeroBanner.razor | HeroBanner.md | Ikke startet |
 | FeatureCard | Components\Domain\Marketing\FeatureCard.razor | FeatureCard.md | Ikke startet |

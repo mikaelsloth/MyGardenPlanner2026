@@ -31,7 +31,7 @@
 | FeatureCard | Components\Domain\Marketing\FeatureCard.razor | FeatureCard.md | .md oprettet |
 | PricingCard | Components\Domain\Subscriptions\PricingCard.razor | PricingCard.md | .md oprettet |
 | SubscriptionAddOnCard | Components\Domain\Subscriptions\SubscriptionAddOnCard.razor | SubscriptionAddOnCard.md | .md oprettet |
-| GardenVolumeDiscountTable | Components\Domain\Subscriptions\GardenVolumeDiscountTable.razor | GardenVolumeDiscountTable.md | Ikke startet |
+| GardenVolumeDiscountTable | Components\Domain\Subscriptions\GardenVolumeDiscountTable.razor | GardenVolumeDiscountTable.md | .md oprettet |
 | PricingMatrixTable | Components\Domain\Subscriptions\PricingMatrixTable.razor | PricingMatrixTable.md | Ikke startet |
 | PricingCalculator | Components\Domain\Subscriptions\PricingCalculator.razor | PricingCalculator.md | Ikke startet |
 | PaymentMockPage | Components\Domain\Subscriptions\PaymentMockPage.razor | PaymentMockPage.md | Ikke startet |

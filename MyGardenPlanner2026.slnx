@@ -36,6 +36,7 @@
     <File Path="Documentation/Specifications/Components/CopyButton.md" />
     <File Path="Documentation/Specifications/Components/EmptyState.md" />
     <File Path="Documentation/Specifications/Components/ExternalLoginPicker.md" />
+    <File Path="Documentation/Specifications/Components/FeatureCard.md" />
     <File Path="Documentation/Specifications/Components/FormSection.md" />
     <File Path="Documentation/Specifications/Components/HeroBanner.md" />
     <File Path="Documentation/Specifications/Components/MainLayout.md" />

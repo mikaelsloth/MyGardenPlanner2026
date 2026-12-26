@@ -27,7 +27,7 @@
 | CopyButton | Components\Account\Shared\CopyButton.razor | CopyButton.md | Afsluttet |
 | ExternalLoginPicker | Components\Account\Shared\ExternalLoginPicker.razor | ExternalLoginPicker.md | Afsluttet |
 | PasskeySubmit | Components\Account\Shared\PasskeySubmit.razor | PasskeySubmit.md | Afsluttet |
-| HeroBanner | Components\Domain\Marketing\HeroBanner.razor | HeroBanner.md | Ikke startet |
+| HeroBanner | Components\Domain\Marketing\HeroBanner.razor | HeroBanner.md | .md oprettet |
 | FeatureCard | Components\Domain\Marketing\FeatureCard.razor | FeatureCard.md | Ikke startet |
 | PricingCard | Components\Domain\Subscriptions\PricingCard.razor | PricingCard.md | Ikke startet |
 | SubscriptionAddOnCard | Components\Domain\Subscriptions\SubscriptionAddOnCard.razor | SubscriptionAddOnCard.md | Ikke startet |

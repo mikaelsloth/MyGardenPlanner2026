@@ -1,6 +1,7 @@
 namespace MyGardenPlanner2026.Components.Domain.Subscriptions;
 
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using MyGardenPlanner2026.Core.Contracts.Layer1;
 
 /// <summary>
@@ -11,17 +12,29 @@ public partial class GardenVolumeDiscountTable
     [Inject]
     private IGardenVolumeDiscountService DiscountService { get; set; } = default!;
 
+    [Inject]
+    private ILogger<GardenVolumeDiscountTable> Logger { get; set; } = default!;
+
     private IReadOnlyList<GardenVolumeDiscountTierDto>? tiers;
+    private bool loadFailed;
 
     /// <summary>
     /// Henter de gemte volumenrabat-trin, når komponenten initialiseres.
+    /// Fejl logges og vises som en besked i tabellen.
     /// </summary>
-    /// <returns>En task, der afsluttes, når trinene er hentet.</returns>
-    /// <exception cref="System.Data.Common.DbException">Databasen kan ikke nås, eller forespørgslen fejler.</exception>
-    /// <exception cref="InvalidOperationException">Databasekonteksten er konfigureret forkert.</exception>
-    /// <exception cref="OperationCanceledException">Databasekaldet annulleres.</exception>
-    protected override async Task OnInitializedAsync() =>
-        tiers = await DiscountService.GetAllTiersAsync();
+    /// <returns>En task, der afsluttes, når hentningen er gennemført eller fejlet.</returns>
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            tiers = await DiscountService.GetAllTiersAsync();
+        }
+        catch (Exception ex)
+        {
+            loadFailed = true;
+            LogVolumeDiscountTiersLoadFailed(Logger, ex);
+        }
+    }
 
     /// <summary>
     /// Danner teksten for et trins interval af antal haver.
@@ -35,4 +48,7 @@ public partial class GardenVolumeDiscountTable
             : tier.MinGardens == tier.MaxGardens
                 ? $"{tier.MinGardens} have"
                 : $"{tier.MinGardens} - {tier.MaxGardens} haver";
+
+    [LoggerMessage(EventId = 1245, Level = LogLevel.Error, Message = "Kunne ikke hente volumenrabat-trin.")]
+    static partial void LogVolumeDiscountTiersLoadFailed(ILogger logger, Exception exception);
 }

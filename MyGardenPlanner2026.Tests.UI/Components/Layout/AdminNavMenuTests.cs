@@ -146,10 +146,9 @@ public class AdminNavMenuTests : BunitContext
     }
 
     private List<object?[]> LogCalls() =>
-    logger.ReceivedCalls()
+    [.. logger.ReceivedCalls()
         .Where(call => call.GetMethodInfo().Name == nameof(ILogger.Log))
-        .Select(call => call.GetArguments())
-        .ToList();
+        .Select(call => call.GetArguments())];
 
     private void SetFailingCount(Exception exception)
     {

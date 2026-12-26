@@ -10,7 +10,13 @@
                 </tr>
             </thead>
             <tbody>
-                @if (tiers is not null)
+                @if (loadFailed)
+                {
+                    <tr>
+                        <td colspan="2" role="alert">Volumenrabatten kunne ikke hentes. Prøv at genindlæse siden.</td>
+                    </tr>
+                }
+                else if (tiers is not null)
                 {
                     @foreach (var tier in tiers)
                     {

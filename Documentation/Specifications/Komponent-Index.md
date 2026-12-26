@@ -21,11 +21,12 @@
 | ManageNavMenu | Components\Account\Shared\ManageNavMenu.razor | ManageNavMenu.md | Afsluttet |
 | ManageLayout | Components\Account\Shared\ManageLayout.razor | ManageLayout.md | Afsluttet |
 | AdminNavMenu | Components\Layout\AdminNavMenu.razor | AdminNavMenu.md | Afsluttet |
-| AdminLayout | Components\Layout\AdminLayout.razor | AdminLayout.md | Afsluttet || StatusMessage | Components\Account\Shared\StatusMessage.razor | StatusMessage.md | Ikke startet |
-| ShowRecoveryCodes | Components\Account\Shared\ShowRecoveryCodes.razor | ShowRecoveryCodes.md | Ikke startet |
-| CopyButton | Components\Account\Shared\CopyButton.razor | CopyButton.md | Ikke startet |
-| ExternalLoginPicker | Components\Account\Shared\ExternalLoginPicker.razor | ExternalLoginPicker.md | Ikke startet |
-| PasskeySubmit | Components\Account\Shared\PasskeySubmit.razor | PasskeySubmit.md | Ikke startet |
+| AdminLayout | Components\Layout\AdminLayout.razor | AdminLayout.md | Afsluttet |
+| StatusMessage | Components\Account\Shared\StatusMessage.razor | StatusMessage.md | Afsluttet |
+| ShowRecoveryCodes | Components\Account\Shared\ShowRecoveryCodes.razor | ShowRecoveryCodes.md | Afsluttet |
+| CopyButton | Components\Account\Shared\CopyButton.razor | CopyButton.md | Afsluttet |
+| ExternalLoginPicker | Components\Account\Shared\ExternalLoginPicker.razor | ExternalLoginPicker.md | Afsluttet |
+| PasskeySubmit | Components\Account\Shared\PasskeySubmit.razor | PasskeySubmit.md | Afsluttet |
 | HeroBanner | Components\Domain\Marketing\HeroBanner.razor | HeroBanner.md | Ikke startet |
 | FeatureCard | Components\Domain\Marketing\FeatureCard.razor | FeatureCard.md | Ikke startet |
 | PricingCard | Components\Domain\Subscriptions\PricingCard.razor | PricingCard.md | Ikke startet |

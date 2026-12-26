@@ -29,7 +29,7 @@
 | PasskeySubmit | Components\Account\Shared\PasskeySubmit.razor | PasskeySubmit.md | Afsluttet |
 | HeroBanner | Components\Domain\Marketing\HeroBanner.razor | HeroBanner.md | .md oprettet |
 | FeatureCard | Components\Domain\Marketing\FeatureCard.razor | FeatureCard.md | .md oprettet |
-| PricingCard | Components\Domain\Subscriptions\PricingCard.razor | PricingCard.md | Ikke startet |
+| PricingCard | Components\Domain\Subscriptions\PricingCard.razor | PricingCard.md | .md oprettet |
 | SubscriptionAddOnCard | Components\Domain\Subscriptions\SubscriptionAddOnCard.razor | SubscriptionAddOnCard.md | Ikke startet |
 | GardenVolumeDiscountTable | Components\Domain\Subscriptions\GardenVolumeDiscountTable.razor | GardenVolumeDiscountTable.md | Ikke startet |
 | PricingMatrixTable | Components\Domain\Subscriptions\PricingMatrixTable.razor | PricingMatrixTable.md | Ikke startet |

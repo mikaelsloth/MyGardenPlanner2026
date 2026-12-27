@@ -42,6 +42,13 @@ public partial class RestoreFromBackupChoice
 
     [Inject] private IBackupImportService ImportService { get; set; } = default!;
     [Inject] private IBackupEmailChallengeService ChallengeService { get; set; } = default!;
+    [Inject] private ILogger<RestoreFromBackupChoice> Logger { get; set; } = default!;
+
+    [LoggerMessage(EventId = 1248, Level = LogLevel.Error, Message = "Backup-fil kunne ikke læses for bruger '{UserId}'.")]
+    static partial void BackupFileReadFailed(ILogger logger, string UserId, Exception exception);
+
+    [LoggerMessage(EventId = 1249, Level = LogLevel.Information, Message = "Backup-fil afvist for bruger '{UserId}': {Size} bytes overskrider grænsen.")]
+    static partial void BackupFileTooLarge(ILogger logger, string UserId, long Size);
 
     /// <summary>Tilstand for upload og haveliste. Ejes af siden.</summary>
     [Parameter, EditorRequired] public BackupImportSession Session { get; set; } = default!;
@@ -115,6 +122,7 @@ public partial class RestoreFromBackupChoice
 
         if (file.Size > MaxFileBytes)
         {
+            BackupFileTooLarge(Logger, UserId, file.Size);
             errorMessage = "Filen er for stor. Backup-filer må højst fylde 5 MB.";
             return;
         }
@@ -128,8 +136,9 @@ public partial class RestoreFromBackupChoice
             Session.File = buffer.ToArray();
             Session.FileName = file.Name;
         }
-        catch (IOException)
+        catch (IOException ex)
         {
+            BackupFileReadFailed(Logger, UserId, ex);
             Session.Reset();
             errorMessage = "Filen kunne ikke læses.";
             return;

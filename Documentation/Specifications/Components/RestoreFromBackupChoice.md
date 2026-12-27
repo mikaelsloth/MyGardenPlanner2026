@@ -76,7 +76,7 @@ Ingen RenderFragments.
 
 | Hjælper | Intern / Ekstern | Parametre (navn: type) |
 | ---- | ---- | ---- |
-| `GardenRestoreCoverage.Covers` | Intern | `SelectedLayer`, `SelectedCategory`, `garden.RequiredLayer`, `garden.RequiredCategory` (kilden ikke gennemgået) |
+| `GardenRestoreCoverage.Covers` | Intern | `SelectedLayer`, `SelectedCategory`, `garden.RequiredLayer`, `garden.RequiredCategory`. Dækker, når lagets tal er lig med eller lavere end det krævede, og kategorien er lig med eller højere |
 | `GardenAccessLevelExtensions.ToDisplayName` | Intern | `level: GardenAccessLevel` |
 | `AccessCategoryExtensions.ToDisplayName` | Intern | `category: AccessCategory` |
 
@@ -108,8 +108,8 @@ Ingen dubletter fundet. EventId 1247 står ikke i Logging Event Ids.md.
 
 | ID | Fil / linje | Kategori | Beskrivelse | Forslag (token/komponent/klasse) |
 | ---- | ---- | ---- | ---- | ---- |
-| D1 | `.razor` l. 24-27 og 32-35 | Manglende komponent | Statusmarkup skrevet inline to gange. | Fælles statuskomponent. Om den eksisterende `StatusMessage` kan bruges, er ikke verificeret. |
-| D2 | `.razor` l. 17, 121, 129 | Manglende komponent / Afvigelse App. A | Rå `<button class="btn btn-link">`. `link` er ikke en variant, og `.btn-link` har ingen MGP-override (Bootstraps linkfarve). | `<Button Variant="Ghost" Size="Small">`. |
+| D1 | `.razor` l. 24-27 og 32-35 | Manglende komponent | Statusmarkup skrevet inline to gange. | Ny fælles statuskomponent til interaktive sider. `StatusMessage` kan ikke bruges: den kræver statisk SSR (`HttpContext`), har kun `Message` og altid scope `status-page`. |
+| D2 | `.razor` l. 17, 121, 129 | Manglende komponent / Afvigelse App. A | Rå `<button class="btn btn-link">`. `link` er ikke en variant, og `.btn-link` har ingen MGP-override (Bootstraps linkfarve). | `<Button Variant="Button.ButtonVariant.Ghost" Size="Button.ButtonSize.Small">`. |
 | D3 | `.razor` l. 17, 121, 129 (`p-0 ms-1`) | Hardkodning | Spacing via Bootstrap-utilities uden MGP-token. | Scoped klasse med `var(--mgp-space-2xs)`. |
 | D4 | `.razor` l. 43-60 og 109-115 | Manglende brug af klasse | Bootstraps `.form-check` med standardfarver. | `.check-row` (forms.css). |
 | D5 | `.razor` l. 15, 73, 83, 101, 116 (`form-text`) | Dublet | Bootstraps hjælpetekst i stedet for MGP-klassen. | `.help` (forms.css). |
@@ -121,9 +121,8 @@ Ingen dubletter fundet. EventId 1247 står ikke i Logging Event Ids.md.
 ## Åbne punkter
 Fund ud fra kodelæsning. Ikke afprøvet i browser.
 
-* "Fjern filen" og bevis-radioknapperne deaktiveres ikke ved `isBusy`. Fjernes filen, mens `PreviewAsync` kører, kan havelisten blive vist for en fjernet fil. Sker det under `VerifyCodeAsync`, kan `Session.File!` være `null` (`ArgumentNullException`).
+* "Fjern filen" og bevis-radioknapperne deaktiveres ikke ved `isBusy` (`Button` med `Loading` gør). Fjernes filen, mens `PreviewAsync` kører, kan havelisten blive vist for en fjernet fil. Sker det under `VerifyCodeAsync`, kan `Session.File!` være `null` (`ArgumentNullException`).
 * Filvælgeren nulstilles ikke ved "Fjern filen". Samme fil kan derfor formentlig ikke vælges igen. Forslag: `@key` på `InputFile`, som skiftes ved nulstilling.
-* `SelectedGardenId` ryddes ikke, hvis et nyt abonnementsvalg ikke dækker haven. Sidens håndtering er ikke verificeret (servicen afviser ved import).
 * `proofChoice` og `codeSent` går tabt, når komponenten genskabes.
 * Der er ingen "Send ny kode". Et klik på den allerede valgte radioknap udløser intet.
 * Uventede exceptions fra services fanges ikke, og der sendes ingen `CancellationToken`.

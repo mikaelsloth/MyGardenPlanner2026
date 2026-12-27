@@ -47,13 +47,17 @@
     <File Path="Documentation/Specifications/Components/OnboardingGate.md" />
     <File Path="Documentation/Specifications/Components/PageHeader.md" />
     <File Path="Documentation/Specifications/Components/PasskeySubmit.md" />
+    <File Path="Documentation/Specifications/Components/PaymentMockPage.md" />
     <File Path="Documentation/Specifications/Components/PermissionGate.md" />
     <File Path="Documentation/Specifications/Components/PermissionHint.md" />
+    <File Path="Documentation/Specifications/Components/PricingCalculator.md" />
     <File Path="Documentation/Specifications/Components/PricingCard.md" />
     <File Path="Documentation/Specifications/Components/PricingMatrixTable.md" />
     <File Path="Documentation/Specifications/Components/PublicFooter.md" />
     <File Path="Documentation/Specifications/Components/PublicHeader.md" />
     <File Path="Documentation/Specifications/Components/PublicLayout.md" />
+    <File Path="Documentation/Specifications/Components/RestoreFromBackupChoice.md" />
+    <File Path="Documentation/Specifications/Components/RestoreGardenChoice.md" />
     <File Path="Documentation/Specifications/Components/ShowRecoveryCodes.md" />
     <File Path="Documentation/Specifications/Components/StatusBanner.md" />
     <File Path="Documentation/Specifications/Components/StatusMessage.md" />

@@ -33,10 +33,10 @@
 | SubscriptionAddOnCard | Components\Domain\Subscriptions\SubscriptionAddOnCard.razor | SubscriptionAddOnCard.md | Afsluttet |
 | GardenVolumeDiscountTable | Components\Domain\Subscriptions\GardenVolumeDiscountTable.razor | GardenVolumeDiscountTable.md | Afsluttet |
 | PricingMatrixTable | Components\Domain\Subscriptions\PricingMatrixTable.razor | PricingMatrixTable.md | Afsluttet |
-| PricingCalculator | Components\Domain\Subscriptions\PricingCalculator.razor | PricingCalculator.md | Ikke startet |
-| PaymentMockPage | Components\Domain\Subscriptions\PaymentMockPage.razor | PaymentMockPage.md | Ikke startet |
-| RestoreGardenChoice | Components\Domain\Subscriptions\RestoreGardenChoice.razor | RestoreGardenChoice.md | Ikke startet |
-| RestoreFromBackupChoice | Components\Domain\Subscriptions\RestoreFromBackupChoice.razor | RestoreFromBackupChoice.md | Ikke startet |
+| PricingCalculator | Components\Domain\Subscriptions\PricingCalculator.razor | PricingCalculator.md | Afsluttet |
+| PaymentMockPage | Components\Domain\Subscriptions\PaymentMockPage.razor | PaymentMockPage.md | Afsluttet |
+| RestoreGardenChoice | Components\Domain\Subscriptions\RestoreGardenChoice.razor | RestoreGardenChoice.md | Afsluttet |
+| RestoreFromBackupChoice | Components\Domain\Subscriptions\RestoreFromBackupChoice.razor | RestoreFromBackupChoice.md | Afsluttet |
 | RoleBadge | Components\Domain\Gardens\RoleBadge.razor | RoleBadge.md | Ikke startet |
 | GardenMemberList | Components\Domain\Gardens\GardenMemberList.razor | GardenMemberList.md | Ikke startet |
 | InvitationLinkCard | Components\Domain\Gardens\InvitationLinkCard.razor | InvitationLinkCard.md | Ikke startet |

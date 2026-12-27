@@ -206,3 +206,6 @@ EventId | Fil | Metode |
 1244 | AdminNavMenu.razor.cs | UnseenExportJobCountFailed |
 1245 | GardenVolumeDiscountTable.razor.cs | VolumeDiscountTiersLoadFailed |
 1246 | PricingMatrixTable.razor.cs | PricingTiersLoadFailed |
+1247 | PricingCalculator.razor.cs | PriceCalculationFailed |
+1248 | RestoreFromBackupChoice.razor.cs | BackupFileReadFailed |
+1249 | RestoreFromBackupChoice.razor.cs | BackupFileTooLarge |

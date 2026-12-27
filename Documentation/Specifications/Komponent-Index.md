@@ -36,7 +36,7 @@
 | PricingCalculator | Components\Domain\Subscriptions\PricingCalculator.razor | PricingCalculator.md | .md oprettet |
 | PaymentMockPage | Components\Domain\Subscriptions\PaymentMockPage.razor | PaymentMockPage.md | .md oprettet |
 | RestoreGardenChoice | Components\Domain\Subscriptions\RestoreGardenChoice.razor | RestoreGardenChoice.md | .md oprettet |
-| RestoreFromBackupChoice | Components\Domain\Subscriptions\RestoreFromBackupChoice.razor | RestoreFromBackupChoice.md | Ikke startet |
+| RestoreFromBackupChoice | Components\Domain\Subscriptions\RestoreFromBackupChoice.razor | RestoreFromBackupChoice.md | .md oprettet |
 | RoleBadge | Components\Domain\Gardens\RoleBadge.razor | RoleBadge.md | Ikke startet |
 | GardenMemberList | Components\Domain\Gardens\GardenMemberList.razor | GardenMemberList.md | Ikke startet |
 | InvitationLinkCard | Components\Domain\Gardens\InvitationLinkCard.razor | InvitationLinkCard.md | Ikke startet |

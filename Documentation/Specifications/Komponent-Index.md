@@ -37,7 +37,7 @@
 | PaymentMockPage | Components\Domain\Subscriptions\PaymentMockPage.razor | PaymentMockPage.md | Afsluttet |
 | RestoreGardenChoice | Components\Domain\Subscriptions\RestoreGardenChoice.razor | RestoreGardenChoice.md | Afsluttet |
 | RestoreFromBackupChoice | Components\Domain\Subscriptions\RestoreFromBackupChoice.razor | RestoreFromBackupChoice.md | Afsluttet |
-| RoleBadge | Components\Domain\Gardens\RoleBadge.razor | RoleBadge.md | Ikke startet |
+| RoleBadge | Components\Domain\Gardens\RoleBadge.razor | RoleBadge.md | .md oprettet |
 | GardenMemberList | Components\Domain\Gardens\GardenMemberList.razor | GardenMemberList.md | Ikke startet |
 | InvitationLinkCard | Components\Domain\Gardens\InvitationLinkCard.razor | InvitationLinkCard.md | Ikke startet |
 | GardenInvitationForm | Components\Domain\Gardens\GardenInvitationForm.razor | GardenInvitationForm.md | Ikke startet |

@@ -58,6 +58,7 @@
     <File Path="Documentation/Specifications/Components/PublicLayout.md" />
     <File Path="Documentation/Specifications/Components/RestoreFromBackupChoice.md" />
     <File Path="Documentation/Specifications/Components/RestoreGardenChoice.md" />
+    <File Path="Documentation/Specifications/Components/RoleBadge.md" />
     <File Path="Documentation/Specifications/Components/ShowRecoveryCodes.md" />
     <File Path="Documentation/Specifications/Components/StatusBanner.md" />
     <File Path="Documentation/Specifications/Components/StatusMessage.md" />

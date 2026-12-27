@@ -14,7 +14,20 @@
         }
     </div>
 
-    @if (tiers is null)
+    @if (loadFailed)
+    {
+        <div class="status-message status-danger" role="alert">
+            <span class="status-dot" aria-hidden="true"></span>
+            <div class="status-message-content">
+                <div class="status-message-text">
+                    <strong>Priserne kunne ikke hentes</strong>
+                    <p>Prøv igen om lidt.</p>
+                </div>
+                <button type="button" class="btn btn-secondary" @onclick="LoadTiersAsync">Prøv igen</button>
+            </div>
+        </div>
+    }
+    else if (tiers is null)
     {
         <div class="skeleton-table" aria-hidden="true">
             <div class="skeleton-line skeleton-title"></div>

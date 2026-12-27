@@ -204,3 +204,5 @@ EventId | Fil | Metode |
 1242 | OnboardingGate.razor.cs | RedirectedToOnboarding |
 1243 | OnboardingGate.razor.cs | OnboardingGateUserNotResolved |
 1244 | AdminNavMenu.razor.cs | UnseenExportJobCountFailed |
+1245 | GardenVolumeDiscountTable.razor.cs | VolumeDiscountTiersLoadFailed |
+1246 | PricingMatrixTable.razor.cs | PricingTiersLoadFailed |

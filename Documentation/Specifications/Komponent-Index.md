@@ -27,12 +27,12 @@
 | CopyButton | Components\Account\Shared\CopyButton.razor | CopyButton.md | Afsluttet |
 | ExternalLoginPicker | Components\Account\Shared\ExternalLoginPicker.razor | ExternalLoginPicker.md | Afsluttet |
 | PasskeySubmit | Components\Account\Shared\PasskeySubmit.razor | PasskeySubmit.md | Afsluttet |
-| HeroBanner | Components\Domain\Marketing\HeroBanner.razor | HeroBanner.md | .md oprettet |
-| FeatureCard | Components\Domain\Marketing\FeatureCard.razor | FeatureCard.md | .md oprettet |
-| PricingCard | Components\Domain\Subscriptions\PricingCard.razor | PricingCard.md | .md oprettet |
-| SubscriptionAddOnCard | Components\Domain\Subscriptions\SubscriptionAddOnCard.razor | SubscriptionAddOnCard.md | .md oprettet |
-| GardenVolumeDiscountTable | Components\Domain\Subscriptions\GardenVolumeDiscountTable.razor | GardenVolumeDiscountTable.md | .md oprettet |
-| PricingMatrixTable | Components\Domain\Subscriptions\PricingMatrixTable.razor | PricingMatrixTable.md | .md oprettet |
+| HeroBanner | Components\Domain\Marketing\HeroBanner.razor | HeroBanner.md | Afsluttet |
+| FeatureCard | Components\Domain\Marketing\FeatureCard.razor | FeatureCard.md | Afsluttet |
+| PricingCard | Components\Domain\Subscriptions\PricingCard.razor | PricingCard.md | Afsluttet |
+| SubscriptionAddOnCard | Components\Domain\Subscriptions\SubscriptionAddOnCard.razor | SubscriptionAddOnCard.md | Afsluttet |
+| GardenVolumeDiscountTable | Components\Domain\Subscriptions\GardenVolumeDiscountTable.razor | GardenVolumeDiscountTable.md | Afsluttet |
+| PricingMatrixTable | Components\Domain\Subscriptions\PricingMatrixTable.razor | PricingMatrixTable.md | Afsluttet |
 | PricingCalculator | Components\Domain\Subscriptions\PricingCalculator.razor | PricingCalculator.md | Ikke startet |
 | PaymentMockPage | Components\Domain\Subscriptions\PaymentMockPage.razor | PaymentMockPage.md | Ikke startet |
 | RestoreGardenChoice | Components\Domain\Subscriptions\RestoreGardenChoice.razor | RestoreGardenChoice.md | Ikke startet |

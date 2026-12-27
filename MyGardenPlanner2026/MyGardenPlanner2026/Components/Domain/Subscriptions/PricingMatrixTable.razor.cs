@@ -10,7 +10,7 @@ using System.Globalization;
 /// Viser basisprisen pr. adgangskategori, grupperet pr. abonnementslag,
 /// med valg af betalingscyklus.
 /// </summary>
-public partial class PricingMatrixTable
+public partial class PricingMatrixTable : IDisposable
 {
     private static readonly CultureInfo DanishCulture = new("da-DK");
     private static readonly BillingCycle[] cycleOptions =
@@ -19,31 +19,65 @@ public partial class PricingMatrixTable
     [Inject]
     private ISubscriptionPricingService PricingService { get; set; } = default!;
 
+    [Inject]
+    private ILogger<PricingMatrixTable> Logger { get; set; } = default!;
+
     private BillingCycle selectedCycle = BillingCycle.Annual;
     private IReadOnlyList<SubscriptionTierDto>? tiers;
+    private bool loadFailed;
+    private CancellationTokenSource? loadCts;
 
     /// <summary>
     /// Henter priserne for den forvalgte betalingscyklus, når komponenten initialiseres.
     /// </summary>
-    /// <returns>En opgave, der afsluttes, når priserne er hentet.</returns>
-    /// <exception cref="System.Data.Common.DbException">Databasen kan ikke nås, eller forespørgslen fejler.</exception>
+    /// <returns>En opgave, der afsluttes, når indlæsningen er færdig.</returns>
     protected override Task OnInitializedAsync() => LoadTiersAsync();
 
     /// <summary>
-    /// Henter alle abonnementsniveauer for den valgte betalingscyklus og gemmer dem til visning.
+    /// Henter priserne for den valgte betalingscyklus og annullerer en igangværende indlæsning.
+    /// Fejl logges og vises som fejltilstand.
     /// </summary>
-    /// <returns>En opgave, der afsluttes, når priserne er hentet.</returns>
-    /// <exception cref="System.Data.Common.DbException">Databasen kan ikke nås, eller forespørgslen fejler.</exception>
-    private async Task LoadTiersAsync() =>
-            tiers = await PricingService.GetAllTiersAsync(selectedCycle);
+    /// <returns>En opgave, der afsluttes, når indlæsningen er færdig.</returns>
+    private async Task LoadTiersAsync()
+    {
+        var previous = loadCts;
+        var current = new CancellationTokenSource();
+        var token = current.Token;
+        var cycle = selectedCycle;
+        loadCts = current;
+        loadFailed = false;
+
+        if (previous is not null)
+        {
+            await previous.CancelAsync();
+            previous.Dispose();
+        }
+
+        try
+        {
+            var result = await PricingService.GetAllTiersAsync(cycle, token);
+            if (!token.IsCancellationRequested)
+            {
+                tiers = result;
+            }
+        }
+        catch (Exception) when (token.IsCancellationRequested)
+        {
+            // Indlæsningen er afløst eller komponenten lukket.
+        }
+        catch (Exception ex)
+        {
+            loadFailed = true;
+            PricingTiersLoadFailed(Logger, cycle, ex);
+        }
+    }
 
     /// <summary>
     /// Skifter betalingscyklus, viser indlæsningstilstanden og henter priserne igen.
     /// Gør intet, hvis cyklussen allerede er valgt.
     /// </summary>
     /// <param name="cycle">Den valgte betalingscyklus.</param>
-    /// <returns>En opgave, der afsluttes, når priserne er hentet.</returns>
-    /// <exception cref="System.Data.Common.DbException">Databasen kan ikke nås, eller forespørgslen fejler.</exception>
+    /// <returns>En opgave, der afsluttes, når indlæsningen er færdig.</returns>
     private Task SelectCycleAsync(BillingCycle cycle)
     {
         if (selectedCycle == cycle)
@@ -58,10 +92,10 @@ public partial class PricingMatrixTable
 
     /// <summary>
     /// De hentede abonnementsniveauer grupperet pr. lag og sorteret efter lag.
-    /// Er tom, mens priserne indlæses.
+    /// Er tom, når der ingen priser er indlæst.
     /// </summary>
     private IEnumerable<IGrouping<GardenAccessLevel, SubscriptionTierDto>> GroupedTiers =>
-            tiers?.GroupBy(t => t.Level).OrderBy(g => g.Key) ?? Enumerable.Empty<IGrouping<GardenAccessLevel, SubscriptionTierDto>>();
+        tiers?.GroupBy(t => t.Level).OrderBy(g => g.Key) ?? Enumerable.Empty<IGrouping<GardenAccessLevel, SubscriptionTierDto>>();
 
     /// <summary>
     /// Oversætter en betalingscyklus til den danske knaptekst.
@@ -88,4 +122,25 @@ public partial class PricingMatrixTable
         BillingCycle.Perpetual => "(engang)",
         _ => string.Empty
     };
+
+    /// <summary>
+    /// Annullerer en igangværende indlæsning, når komponenten lukkes.
+    /// </summary>
+    public void Dispose()
+    {
+        loadCts?.Cancel();
+        loadCts?.Dispose();
+        loadCts = null;
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Logger, at priserne ikke kunne hentes.
+    /// </summary>
+    /// <param name="logger">Komponentens logger.</param>
+    /// <param name="cycle">Den betalingscyklus, der blev hentet priser for.</param>
+    /// <param name="exception">Fejlen fra hentningen.</param>
+    [LoggerMessage(EventId = 1246, Level = LogLevel.Error,
+        Message = "Failed to load pricing tiers for billing cycle {Cycle}.")]
+    static partial void PricingTiersLoadFailed(ILogger logger, BillingCycle cycle, Exception exception);
 }

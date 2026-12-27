@@ -21,6 +21,9 @@ public partial class PricingCalculator
     [Inject]
     private IPricingCalculatorService CalculatorService { get; set; } = default!;
 
+    [Inject]
+    private ILogger<PricingCalculator> Logger { get; set; } = default!;
+
     /// <summary>Låser og skjuler "Aktive haver"-feltet til denne værdi (fx 1 for en ny, endnu ikke-provisioneret have). Null = brugeren indtaster selv.</summary>
     [Parameter] public int? FixedActiveGardens { get; set; }
 
@@ -127,6 +130,7 @@ public partial class PricingCalculator
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException)
         {
+            PriceCalculationFailed(Logger, ex, selectedLevel, selectedCategory, selectedCycle);
             errorMessage = ex.Message;
         }
     }
@@ -146,4 +150,13 @@ public partial class PricingCalculator
                 new Dictionary<Guid, int>(addOnQuantities), result));
         }
     }
+
+    [LoggerMessage(EventId = 1247, Level = LogLevel.Warning,
+    Message = "Prisberegning afvist for {Level} / {AccessCategory} / {BillingCycle}.")]
+    private static partial void PriceCalculationFailed(
+    ILogger logger,
+    Exception exception,
+    GardenAccessLevel level,
+    AccessCategory accessCategory,
+    BillingCycle billingCycle);
 }

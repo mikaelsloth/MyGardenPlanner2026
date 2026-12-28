@@ -24,6 +24,11 @@
     {
         <p class="help">Linket er kopieret.</p>
     }
+    @if (copyFailed)
+    {
+        <p class="field-message" role="alert">Linket kunne ikke kopieres. Markér og kopiér det manuelt.</p>
+    }
+
 </div>
 
 <div class="print-only invitation-print-block">

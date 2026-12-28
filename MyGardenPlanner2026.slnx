@@ -38,6 +38,7 @@
     <File Path="Documentation/Specifications/Components/ExternalLoginPicker.md" />
     <File Path="Documentation/Specifications/Components/FeatureCard.md" />
     <File Path="Documentation/Specifications/Components/FormSection.md" />
+    <File Path="Documentation/Specifications/Components/GardenInvitationForm.md" />
     <File Path="Documentation/Specifications/Components/GardenMemberList.md" />
     <File Path="Documentation/Specifications/Components/GardenVolumeDiscountTable.md" />
     <File Path="Documentation/Specifications/Components/HeroBanner.md" />

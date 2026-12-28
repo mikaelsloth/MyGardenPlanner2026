@@ -81,7 +81,7 @@ Ingen `[CascadingParameter]`.
 
 | EventId | Navn / metode | Niveau | Status |
 | ---- | ---- | ---- | ---- |
-| 1252 (forslag) | `InvitationSubmitFailed` (uventet fejl i `SubmitAsync`) | Error | mangler |
+| 1252 | InvitationSubmitFailed | Error | findes |
 
 Afvisninger logges allerede af `OnboardingService` (1102, 1103). Der er ingen dubletter.
 
@@ -105,7 +105,6 @@ Afvisninger logges allerede af `OnboardingService` (1102, 1103). Der er ingen du
 
 ## Åbne punkter
 * **Mulig fejl:** `OnParametersSet` nulstiller niveau og kategori, hver gang forælderen gentegner, fx efter tilbagekaldelse af en invitation. Brugerens valg går tabt. Forslag: nulstil kun, når `RequesterMembership` ændres.
-* `OnInvitationCreated` kaldes inde i `try`. En `InvalidOperationException` fra forælderens genindlæsning vises som formularfejl, selv om invitationen er oprettet.
 * `ex.Message` vises direkte og kan indeholde tekniske tekster.
 * E-mailformatet valideres hverken i komponenten eller i `CreateInvitationAsync`.
 * `MaxAllowedLayer`/`MaxAllowedCategory` i requesten bruges ikke af servicen, som selv beregner dem.

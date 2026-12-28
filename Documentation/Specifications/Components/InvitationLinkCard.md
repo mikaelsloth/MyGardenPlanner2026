@@ -78,8 +78,8 @@ Ingen `[CascadingParameter]`.
 
 | EventId | Navn / metode | Niveau | Status |
 | ---- | ---- | ---- | ---- |
-| 1250 (forslag) | `InvitationLinkCopyFailed` / `CopyLinkAsync` | Error | mangler |
-| 1251 (forslag) | `InvitationQrRenderFailed` / `OnAfterRenderAsync` | Error | mangler |
+| 1250 (forslag) | `InvitationLinkCopyFailed` / `CopyLinkAsync` | Error | findes |
+| 1251 (forslag) | `InvitationQrRenderFailed` / `OnAfterRenderAsync` | Error | findes |
 
 Ingen dubletter fundet. `RawToken` og `InviteUrl` må aldrig logges; brug `Result.InvitationId`.
 

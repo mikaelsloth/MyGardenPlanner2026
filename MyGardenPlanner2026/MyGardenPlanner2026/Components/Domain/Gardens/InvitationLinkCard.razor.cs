@@ -15,6 +15,13 @@ public partial class InvitationLinkCard : IAsyncDisposable
 
     [Inject] private IJSRuntime JS { get; set; } = default!;
     [Inject] private NavigationManager NavigationManager { get; set; } = default!;
+    [Inject] private ILogger<InvitationLinkCard> Logger { get; set; } = default!;
+
+    [LoggerMessage(EventId = 1250, Level = LogLevel.Error, Message = "Kopiering af invitationslink fejlede for invitation '{InvitationId}'.")]
+    private static partial void InvitationLinkCopyFailed(ILogger logger, Guid invitationId, Exception exception);
+
+    [LoggerMessage(EventId = 1251, Level = LogLevel.Error, Message = "QR-kode kunne ikke dannes for invitation '{InvitationId}'.")]
+    private static partial void InvitationQrRenderFailed(ILogger logger, Guid invitationId, Exception exception);
 
     /// <summary>
     /// Resultatet af den netop oprettede invitation. <c>RawToken</c> indgår i invitationslinket.
@@ -30,6 +37,8 @@ public partial class InvitationLinkCard : IAsyncDisposable
     private ElementReference qrCanvasElement;
     private IJSObjectReference? module;
     private bool copied;
+    private bool copyFailed;
+    private Guid? qrFailureLoggedFor;
 
     /// <summary>
     /// Absolut invitationslink (<c>/invite?token={RawToken}</c>) ud fra applikationens værtsadresse.
@@ -45,21 +54,33 @@ public partial class InvitationLinkCard : IAsyncDisposable
     /// </summary>
     /// <param name="firstRender"><see langword="true"/> ved komponentens første rendering.</param>
     /// <returns>En <see cref="Task"/>, der fuldføres, når JS-kaldene er afsluttet.</returns>
-    /// <exception cref="JSException">Implicit: modulet kan ikke importeres, eller <c>renderQrCode</c> fejler.</exception>
-    /// <exception cref="JSDisconnectedException">Implicit: circuit'et er afbrudt.</exception>
-    /// <exception cref="TaskCanceledException">Implicit: JS-kaldet overskrider timeout.</exception>
     /// <exception cref="NullReferenceException">Implicit: hvis <see cref="Result"/> er <see langword="null"/>.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "BL0016:Unguarded JS interop call", Justification = "<Pending>")]
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
+        try
         {
-            module = await JS.InvokeAsync<IJSObjectReference>("import", ModulePath);
-        }
+            if (firstRender)
+            {
+                module = await JS.InvokeAsync<IJSObjectReference>("import", ModulePath);
+            }
 
-        if (module is not null)
+            if (module is not null)
+            {
+                await module.InvokeVoidAsync("renderQrCode", qrCanvasElement, InviteUrl);
+            }
+        }
+        catch (JSDisconnectedException)
         {
-            await module.InvokeVoidAsync("renderQrCode", qrCanvasElement, InviteUrl);
+            // Circuit allerede afbrudt.
+        }
+        catch (Exception ex) when (ex is JSException or TaskCanceledException)
+        {
+            if (qrFailureLoggedFor != Result.InvitationId)
+            {
+                qrFailureLoggedFor = Result.InvitationId;
+                InvitationQrRenderFailed(Logger, Result.InvitationId, ex);
+            }
         }
     }
 
@@ -68,15 +89,23 @@ public partial class InvitationLinkCard : IAsyncDisposable
     /// Metoden har ingen parametre.
     /// </summary>
     /// <returns>En <see cref="Task"/>, der fuldføres, når linket er kopieret.</returns>
-    /// <exception cref="JSException">Implicit: udklipsholderen er ikke tilgængelig, eller adgangen afvises.</exception>
     /// <exception cref="JSDisconnectedException">Implicit: circuit'et er afbrudt.</exception>
-    /// <exception cref="TaskCanceledException">Implicit: JS-kaldet overskrider timeout.</exception>
     /// <exception cref="NullReferenceException">Implicit: hvis <see cref="Result"/> er <see langword="null"/>.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "BL0016:Unguarded JS interop call", Justification = "<Pending>")]
     private async Task CopyLinkAsync()
     {
-        await JS.InvokeVoidAsync("navigator.clipboard.writeText", InviteUrl);
-        copied = true;
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", InviteUrl);
+            copied = true;
+            copyFailed = false;
+        }
+        catch (Exception ex) when (ex is JSException or TaskCanceledException)
+        {
+            copied = false;
+            copyFailed = true;
+            InvitationLinkCopyFailed(Logger, Result.InvitationId, ex);
+        }
     }
 
     /// <summary>

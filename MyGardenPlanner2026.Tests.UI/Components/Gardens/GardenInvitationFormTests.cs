@@ -2,7 +2,9 @@
 
 using Bunit;
 using FluentAssertions;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using MyGardenPlanner2026.Components.Domain.Gardens;
 using MyGardenPlanner2026.Core.Contracts.Onboarding;
 using MyGardenPlanner2026.Core.Entities.Common;
@@ -14,8 +16,13 @@ public sealed class GardenInvitationFormTests : BunitContext
 {
     private readonly IOnboardingService onboardingService = Substitute.For<IOnboardingService>();
 
-    public GardenInvitationFormTests() => Services.AddSingleton(onboardingService);
+    private readonly RecordingLogger logger = new();
 
+    public GardenInvitationFormTests()
+    {
+        Services.AddSingleton(onboardingService);
+        Services.AddSingleton<ILogger<GardenInvitationForm>>(logger);
+    }
     private static GardenMembershipDto CreateRequester(
         GardenAccessLevel layer = GardenAccessLevel.BedDesigner,
         AccessCategory category = AccessCategory.Editor) =>
@@ -128,5 +135,103 @@ public sealed class GardenInvitationFormTests : BunitContext
             .Add(f => f.FreeQuota, new FreeInvitationQuotaDto(1, 1, 0)));
 
         cut.FindAll("#invite-free-slot").Should().BeEmpty();
+    }
+
+    private async Task<IRenderedComponent<GardenInvitationForm>> RenderWithEmailAsync(
+    Func<(CreateInvitationResultDto Result, string Email), Task>? onCreated = null)
+    {
+        var cut = Render<GardenInvitationForm>(p =>
+        {
+            p.Add(f => f.GardenId, Guid.NewGuid())
+             .Add(f => f.RequesterMembership, CreateRequester())
+             .Add(f => f.FreeQuota, new FreeInvitationQuotaDto(0, 0, 0));
+
+            if (onCreated is not null)
+            {
+                p.Add(f => f.OnInvitationCreated, onCreated);
+            }
+        });
+
+        await cut.Find("#invite-email").ChangeAsync(new ChangeEventArgs { Value = "invited@example.com" });
+        return cut;
+    }
+
+    private void ServiceThrows(Exception exception) =>
+        onboardingService.CreateInvitationAsync(Arg.Any<CreateInvitationRequestDto>(), Arg.Any<CancellationToken>())
+            .ThrowsAsync(exception);
+
+    [Fact]
+    public async Task UnexpectedError_ShowsGenericMessage_KeepsEmail_AndLogs1252()
+    {
+        var exception = new TimeoutException("intern detalje");
+        ServiceThrows(exception);
+        var callbackInvoked = false;
+        var cut = await RenderWithEmailAsync(_ =>
+        {
+            callbackInvoked = true;
+            return Task.CompletedTask;
+        });
+
+        await cut.Find(".form-actions .btn-primary").ClickAsync();
+
+        cut.Find(".status-message.status-danger").TextContent.Should().Contain("Invitationen kunne ikke oprettes");
+        cut.Markup.Should().NotContain("intern detalje");
+        cut.Find("#invite-email").GetAttribute("value").Should().Be("invited@example.com");
+        cut.Find(".form-actions .btn-primary").HasAttribute("disabled").Should().BeFalse();
+        callbackInvoked.Should().BeFalse();
+        logger.Entries.Should().ContainSingle()
+            .Which.Should().Be((LogLevel.Error, 1252, (Exception?)exception));
+    }
+
+    [Fact]
+    public async Task ExpectedRejection_DoesNotLog()
+    {
+        ServiceThrows(new InvalidOperationException("Afvist."));
+        var cut = await RenderWithEmailAsync();
+
+        await cut.Find(".form-actions .btn-primary").ClickAsync();
+
+        cut.Find(".status-message.status-danger").TextContent.Should().Contain("Afvist.");
+        logger.Entries.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task CanceledCall_ShowsNoError_AndDoesNotLog()
+    {
+        ServiceThrows(new OperationCanceledException());
+        var cut = await RenderWithEmailAsync();
+
+        await cut.Find(".form-actions .btn-primary").ClickAsync();
+
+        cut.FindAll(".status-message.status-danger").Should().BeEmpty();
+        logger.Entries.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task CallbackError_IsNotReportedAsSubmitFailure()
+    {
+        onboardingService.CreateInvitationAsync(Arg.Any<CreateInvitationRequestDto>(), Arg.Any<CancellationToken>())
+            .Returns(new CreateInvitationResultDto(Guid.NewGuid(), "raw-token", DateTimeOffset.UtcNow.AddDays(7), false));
+        var cut = await RenderWithEmailAsync(_ => Task.FromException(new InvalidOperationException("reload")));
+
+        var act = () => cut.Find(".form-actions .btn-primary").ClickAsync();
+
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("reload");
+        cut.FindAll(".status-message.status-danger").Should().BeEmpty();
+        logger.Entries.Should().BeEmpty();
+    }
+
+    private sealed class RecordingLogger : ILogger<GardenInvitationForm>
+    {
+        public List<(LogLevel Level, int EventId, Exception? Exception)> Entries { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter) =>
+            Entries.Add((logLevel, eventId.Id, exception));
     }
 }

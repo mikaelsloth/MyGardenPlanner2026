@@ -41,7 +41,7 @@
 | GardenMemberList | Components\Domain\Gardens\GardenMemberList.razor | GardenMemberList.md | .md oprettet |
 | InvitationLinkCard | Components\Domain\Gardens\InvitationLinkCard.razor | InvitationLinkCard.md | .md oprettet |
 | GardenInvitationForm | Components\Domain\Gardens\GardenInvitationForm.razor | GardenInvitationForm.md | .md oprettet |
-| InvitationStatusCard | Components\Domain\Gardens\InvitationStatusCard.razor | InvitationStatusCard.md | Ikke startet |
+| InvitationStatusCard | Components\Domain\Gardens\InvitationStatusCard.razor | InvitationStatusCard.md | .md oprettet |
 | ConfirmDialog | Components\Interaction\ConfirmDialog.razor | ConfirmDialog.md | Ikke startet |
 | GardenInvitationList | Components\Domain\Gardens\GardenInvitationList.razor | GardenInvitationList.md | Ikke startet |
 | StepUpReAuthModal | Components\Account\Shared\StepUpReAuthModal.razor | StepUpReAuthModal.md | Ikke startet |

@@ -43,6 +43,7 @@
     <File Path="Documentation/Specifications/Components/GardenVolumeDiscountTable.md" />
     <File Path="Documentation/Specifications/Components/HeroBanner.md" />
     <File Path="Documentation/Specifications/Components/InvitationLinkCard.md" />
+    <File Path="Documentation/Specifications/Components/InvitationStatusCard.md" />
     <File Path="Documentation/Specifications/Components/MainLayout.md" />
     <File Path="Documentation/Specifications/Components/ManageLayout.md" />
     <File Path="Documentation/Specifications/Components/ManageNavMenu.md" />

@@ -39,7 +39,7 @@
 | RestoreFromBackupChoice | Components\Domain\Subscriptions\RestoreFromBackupChoice.razor | RestoreFromBackupChoice.md | Afsluttet |
 | RoleBadge | Components\Domain\Gardens\RoleBadge.razor | RoleBadge.md | .md oprettet |
 | GardenMemberList | Components\Domain\Gardens\GardenMemberList.razor | GardenMemberList.md | .md oprettet |
-| InvitationLinkCard | Components\Domain\Gardens\InvitationLinkCard.razor | InvitationLinkCard.md | Ikke startet |
+| InvitationLinkCard | Components\Domain\Gardens\InvitationLinkCard.razor | InvitationLinkCard.md | .md oprettet |
 | GardenInvitationForm | Components\Domain\Gardens\GardenInvitationForm.razor | GardenInvitationForm.md | Ikke startet |
 | InvitationStatusCard | Components\Domain\Gardens\InvitationStatusCard.razor | InvitationStatusCard.md | Ikke startet |
 | ConfirmDialog | Components\Interaction\ConfirmDialog.razor | ConfirmDialog.md | Ikke startet |

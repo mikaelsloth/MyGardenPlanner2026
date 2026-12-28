@@ -14,9 +14,22 @@ public partial class GardenInvitationForm
 {
     [Inject] private IOnboardingService OnboardingService { get; set; } = default!;
 
+    /// <summary>Id på den have, der inviteres til.</summary>
     [Parameter, EditorRequired] public Guid GardenId { get; set; }
+
+    /// <summary>
+    /// Afsenderens medlemskab af haven. Bestemmer loftet for valg af niveau og adgangskategori
+    /// samt forvalget.
+    /// </summary>
     [Parameter, EditorRequired] public GardenMembershipDto RequesterMembership { get; set; } = default!;
+
+    /// <summary>Afsenderens kvote af gratis invitationer for haven.</summary>
     [Parameter, EditorRequired] public FreeInvitationQuotaDto FreeQuota { get; set; } = default!;
+
+    /// <summary>
+    /// Udløses, når en invitation er oprettet, med resultatet (<c>Result</c>) og den inviterede
+    /// e-mail (<c>Email</c>).
+    /// </summary>
     [Parameter] public EventCallback<(CreateInvitationResultDto Result, string Email)> OnInvitationCreated { get; set; }
 
     private string email = string.Empty;
@@ -27,23 +40,54 @@ public partial class GardenInvitationForm
     private bool isSubmitting;
     private string? errorMessage;
 
+    /// <summary>
+    /// Forvælger niveau og adgangskategori til afsenderens egne. Kører, hver gang parametrene sættes,
+    /// og overskriver derfor et eventuelt brugervalg.
+    /// </summary>
+    /// <exception cref="NullReferenceException">Implicit: hvis <see cref="RequesterMembership"/> er <c>null</c>.</exception>
     protected override void OnParametersSet()
     {
         selectedLayer = RequesterMembership.Layer;
         selectedCategory = RequesterMembership.Category;
     }
 
+    /// <summary>De niveauer, afsenderen må invitere til: eget niveau og lavere adgang (højere talværdi).</summary>
+    /// <returns>En doven sekvens af <see cref="GardenAccessLevel"/>.</returns>
+    /// <exception cref="NullReferenceException">Implicit: ved gennemløb, hvis <see cref="RequesterMembership"/> er <c>null</c>.</exception>
     private IEnumerable<GardenAccessLevel> AllowedLayers =>
         Enum.GetValues<GardenAccessLevel>().Where(l => (int)l >= (int)RequesterMembership.Layer);
 
+    /// <summary>De adgangskategorier, afsenderen må invitere til: egen kategori og lavere.</summary>
+    /// <returns>En doven sekvens af <see cref="AccessCategory"/>.</returns>
+    /// <exception cref="NullReferenceException">Implicit: ved gennemløb, hvis <see cref="RequesterMembership"/> er <c>null</c>.</exception>
     private IEnumerable<AccessCategory> AllowedCategories =>
         Enum.GetValues<AccessCategory>().Where(c => (int)c <= (int)RequesterMembership.Category);
 
+    /// <summary>Angiver, om en gratis invitation kan bruges med det aktuelle valg.</summary>
+    /// <returns>
+    /// <c>true</c>, hvis der er gratis invitationer tilbage, og valgt niveau og kategori svarer til
+    /// afsenderens egne; ellers <c>false</c>.
+    /// </returns>
+    /// <exception cref="NullReferenceException">
+    /// Implicit: hvis <see cref="FreeQuota"/> er <c>null</c>, eller hvis der er kvote tilbage, og
+    /// <see cref="RequesterMembership"/> er <c>null</c>.
+    /// </exception>
     private bool CanUseFreeSlot =>
         FreeQuota.RemainingFreeSlots > 0
         && selectedLayer == RequesterMembership.Layer
         && selectedCategory == RequesterMembership.Category;
 
+    /// <summary>
+    /// Validerer, at e-mail er udfyldt, opretter invitationen med 7 dages gyldighed, rydder formularen
+    /// og udløser <see cref="OnInvitationCreated"/>. Metoden har ingen parametre.
+    /// En <see cref="InvalidOperationException"/> fra servicen eller callbacken fanges og vises som fejlbesked.
+    /// </summary>
+    /// <returns>En <see cref="Task"/>, der fuldføres, når afsendelsen er behandlet.</returns>
+    /// <exception cref="ArgumentException">Implicit: fra servicen, hvis afsenderens bruger-id er null eller blankt.</exception>
+    /// <exception cref="System.Data.Common.DbException">Implicit: databasefejl i opslagene.</exception>
+    /// <exception cref="Exception">
+    /// Implicit: andre fejl fra servicen (fx <c>DbUpdateException</c>) eller callbacken sendes videre.
+    /// </exception>
     private async Task SubmitAsync()
     {
         errorMessage = null;

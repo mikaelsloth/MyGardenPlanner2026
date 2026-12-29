@@ -31,6 +31,7 @@ public partial class BasePriceMatrixEditor
     private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
     /// <summary>Udløses med en succesbesked, når en basispris er gemt og listen genindlæst.</summary>[Parameter]
+    [Parameter]
     public EventCallback<string> OnStatusMessage { get; set; }
 
     private IReadOnlyList<SubscriptionTierAdminDto> tiers = [];
@@ -44,6 +45,12 @@ public partial class BasePriceMatrixEditor
     [LoggerMessage(EventId = 1069, Level = LogLevel.Information, Message = "Opdatering af basispris for abonnement '{TierId}' afvist: {Reason}")]
     static partial void TierPriceUpdateFailed(ILogger logger, Guid TierId, string Reason);
 
+    [LoggerMessage(EventId = 1253, Level = LogLevel.Error, Message = "Uventet fejl ved opdatering af basispris for abonnement '{TierId}'.")]
+    static partial void TierPriceUpdateUnexpectedFailure(ILogger logger, Guid TierId, Exception exception);
+
+    [LoggerMessage(EventId = 1254, Level = LogLevel.Error, Message = "Basispriserne kunne ikke indlæses.")]
+    static partial void TierPriceLoadFailed(ILogger logger, Exception exception);
+
     /// <summary>Opretter <see cref="StepUpGuard"/> og <see cref="AdminActionGuard"/> og indlæser basispriserne.</summary>
     /// <returns>Opgaven fra <see cref="LoadAsync"/>.</returns>
     /// <exception cref="Exception">Implicit: fejl fra <see cref="LoadAsync"/> sendes videre.</exception>
@@ -56,13 +63,22 @@ public partial class BasePriceMatrixEditor
 
     /// <summary>
     /// Henter alle basisabonnementer og nulstiller redigeringsfelterne til de gemte priser.
-    /// Ikke-gemte ændringer går tabt.
+    /// Ved fejl logges den, en fejlbesked vises, og de hidtidige data beholdes.
     /// </summary>
-    /// <returns>En opgave, der afsluttes, når data er indlæst.</returns>
-    /// <exception cref="Exception">Implicit: databasefejl eller annullering fra <see cref="ISubscriptionTierAdminService.GetAllTiersAsync"/>.</exception>
+    /// <returns>En opgave, der afsluttes, når indlæsningen er behandlet.</returns>
+    /// <exception cref="OperationCanceledException">Indlæsningen annulleres.</exception>
     private async Task LoadAsync()
     {
-        tiers = await AdminService.GetAllTiersAsync();
+        try
+        {
+            tiers = await AdminService.GetAllTiersAsync();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            errorMessage = "Error: Kunne ikke indlæse basispriserne. Genindlæs siden.";
+            TierPriceLoadFailed(Logger, ex);
+            return;
+        }
 
         annualEdits.Clear();
         monthlyEdits.Clear();
@@ -93,13 +109,12 @@ public partial class BasePriceMatrixEditor
 
     /// <summary>
     /// Gemmer rækkens tre priser, genindlæser listen og sender en succesbesked.
-    /// <see cref="InvalidOperationException"/> fanges, vises i komponenten og logges.
+    /// Fejl ved gemning vises i komponenten og logges.
     /// </summary>
     /// <param name="tierId">Id på det abonnement, der skal gemmes.</param>
     /// <returns>En opgave, der afsluttes, når gemningen er behandlet.</returns>
-    /// <exception cref="KeyNotFoundException">Implicit: <paramref name="tierId"/> findes ikke blandt redigeringsfelterne.</exception>
-    /// <exception cref="Microsoft.EntityFrameworkCore.DbUpdateException">Implicit: databasen afviser opdateringen.</exception>
-    /// <exception cref="OperationCanceledException">Implicit: en underliggende opgave annulleres.</exception>
+    /// <exception cref="OperationCanceledException">En underliggende opgave annulleres.</exception>
+    /// <exception cref="Exception">Implicit: fejl fra forælderens <see cref="OnStatusMessage"/>-handler.</exception>
     private async Task SaveTierCoreAsync(Guid tierId)
     {
         errorMessage = null;
@@ -110,16 +125,23 @@ public partial class BasePriceMatrixEditor
                 tierId, annualEdits[tierId], monthlyEdits[tierId], perpetualEdits[tierId]);
 
             await AdminService.UpdateTierAsync(update);
-
-            var savedName = tiers.Single(t => t.Id == tierId).Name;
-            await LoadAsync();
-            await OnStatusMessage.InvokeAsync($"Basispris for '{savedName}' er opdateret.");
         }
         catch (InvalidOperationException ex)
         {
             errorMessage = ex.Message;
             TierPriceUpdateFailed(Logger, tierId, ex.Message);
+            return;
         }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            errorMessage = "Error: Kunne ikke gemme basisprisen. Prøv igen.";
+            TierPriceUpdateUnexpectedFailure(Logger, tierId, ex);
+            return;
+        }
+
+        var savedName = tiers.Single(t => t.Id == tierId).Name;
+        await LoadAsync();
+        await OnStatusMessage.InvokeAsync($"Basispris for '{savedName}' er opdateret.");
     }
 
     /// <summary>Konverterer en inputværdi til <see cref="decimal"/> med invariant kultur.</summary>

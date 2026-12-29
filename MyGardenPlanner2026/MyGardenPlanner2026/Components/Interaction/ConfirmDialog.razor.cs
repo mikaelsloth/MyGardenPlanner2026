@@ -28,6 +28,12 @@ public partial class ConfirmDialog : IAsyncDisposable
     [Parameter] public EventCallback OnConfirm { get; set; }
     [Parameter] public EventCallback OnCancel { get; set; }
 
+    /// <summary>
+    /// Udløser <see cref="OnConfirm"/>, medmindre <see cref="IsSubmitting"/> er sat.
+    /// Metoden har ingen parametre.
+    /// </summary>
+    /// <returns>En task, der afsluttes, når <see cref="OnConfirm"/> er behandlet.</returns>
+    /// <exception cref="Exception">Undtagelser fra forælderens <see cref="OnConfirm"/>-handler sendes videre.</exception>
     private async Task HandleConfirmAsync()
     {
         if (!IsSubmitting)
@@ -36,6 +42,12 @@ public partial class ConfirmDialog : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// Udløser <see cref="OnCancel"/>, medmindre <see cref="IsSubmitting"/> er sat.
+    /// Metoden har ingen parametre.
+    /// </summary>
+    /// <returns>En task, der afsluttes, når <see cref="OnCancel"/> er behandlet.</returns>
+    /// <exception cref="Exception">Undtagelser fra forælderens <see cref="OnCancel"/>-handler sendes videre.</exception>
     private async Task HandleCancelAsync()
     {
         if (!IsSubmitting)
@@ -44,6 +56,13 @@ public partial class ConfirmDialog : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// Håndterer klik på baggrunden. Udløser <see cref="OnCancel"/>, hvis
+    /// <see cref="CloseOnBackdropClick"/> er sat, og <see cref="IsSubmitting"/> ikke er.
+    /// Metoden har ingen parametre.
+    /// </summary>
+    /// <returns>En task, der afsluttes, når klikket er behandlet.</returns>
+    /// <exception cref="Exception">Undtagelser fra forælderens <see cref="OnCancel"/>-handler sendes videre.</exception>
     private async Task HandleBackdropClickAsync()
     {
         if (CloseOnBackdropClick && !IsSubmitting)
@@ -52,9 +71,25 @@ public partial class ConfirmDialog : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// Aktiverer eller frigiver fokus-trap'et efter render, så det matcher <see cref="IsOpen"/>.
+    /// </summary>
+    /// <param name="firstRender">Om det er første render. Bruges ikke.</param>
+    /// <returns>En task, der afsluttes, når fokus-trap'et er synkroniseret.</returns>
+    /// <exception cref="Microsoft.JSInterop.JSException">JavaScript-kaldet fejler.</exception>
+    /// <exception cref="Microsoft.JSInterop.JSDisconnectedException">Forbindelsen afbrydes under aktivering.</exception>
+    /// <exception cref="TaskCanceledException">JavaScript-kaldet får timeout.</exception>
+    /// <exception cref="ObjectDisposedException">Fokus-trap-servicen eller JS-modulet er disposed.</exception>
     protected override Task OnAfterRenderAsync(bool firstRender) =>
         FocusTrap.SyncAsync(IsOpen, dialogElement);
 
+    /// <summary>
+    /// Frigiver et eventuelt aktivt fokus-trap. Metoden har ingen parametre.
+    /// </summary>
+    /// <returns>En task, der afsluttes, når trap'et er frigivet.</returns>
+    /// <exception cref="Microsoft.JSInterop.JSException">JavaScript-kaldet fejler. Afbrudt forbindelse ignoreres.</exception>
+    /// <exception cref="TaskCanceledException">JavaScript-kaldet får timeout.</exception>
+    /// <exception cref="ObjectDisposedException">JS-modulet er allerede disposed.</exception>
     public async ValueTask DisposeAsync()
     {
         if (focusTrapScope is not null)
@@ -65,6 +100,12 @@ public partial class ConfirmDialog : IAsyncDisposable
         GC.SuppressFinalize(this);
     }
 
+    /// <summary>
+    /// Annullerer dialogen ved tasten Escape. Andre taster ignoreres.
+    /// </summary>
+    /// <param name="e">Tastaturhændelsen fra dialogen.</param>
+    /// <returns>En task, der afsluttes, når tasten er behandlet.</returns>
+    /// <exception cref="Exception">Undtagelser fra forælderens <see cref="OnCancel"/>-handler sendes videre.</exception>
     private async Task HandleKeyDownAsync(KeyboardEventArgs e)
     {
         if (e.Key == "Escape")

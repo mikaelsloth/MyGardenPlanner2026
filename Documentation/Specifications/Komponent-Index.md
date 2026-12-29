@@ -44,8 +44,8 @@
 | InvitationStatusCard | Components\Domain\Gardens\InvitationStatusCard.razor | InvitationStatusCard.md | Afsluttet |
 | ConfirmDialog | Components\Interaction\ConfirmDialog.razor | ConfirmDialog.md | Afsluttet |
 | GardenInvitationList | Components\Domain\Gardens\GardenInvitationList.razor | GardenInvitationList.md | Afsluttet |
-| StepUpReAuthModal | Components\Account\Shared\StepUpReAuthModal.razor | StepUpReAuthModal.md | Ikke startet |
-| BasePriceMatrixEditor | Components\Domain\Admin\BasePriceMatrixEditor.razor | BasePriceMatrixEditor.md | Ikke startet |
+| StepUpReAuthModal | Components\Account\Shared\StepUpReAuthModal.razor | StepUpReAuthModal.md | .md oprettet |
+| BasePriceMatrixEditor | Components\Domain\Admin\BasePriceMatrixEditor.razor | BasePriceMatrixEditor.md | .md oprettet |
 | VolumeDiscountEditor | Components\Domain\Admin\VolumeDiscountEditor.razor | VolumeDiscountEditor.md | Ikke startet |
 | AddOnEditor | Components\Domain\Admin\AddOnEditor.razor | AddOnEditor.md | Ikke startet |
 | JitElevationPolicyEditor | Components\Domain\Admin\JitElevationPolicyEditor.razor | JitElevationPolicyEditor.md | Ikke startet |

@@ -30,7 +30,7 @@ public partial class BasePriceMatrixEditor
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
-    [Parameter]
+    /// <summary>Udløses med en succesbesked, når en basispris er gemt og listen genindlæst.</summary>[Parameter]
     public EventCallback<string> OnStatusMessage { get; set; }
 
     private IReadOnlyList<SubscriptionTierAdminDto> tiers = [];
@@ -44,6 +44,9 @@ public partial class BasePriceMatrixEditor
     [LoggerMessage(EventId = 1069, Level = LogLevel.Information, Message = "Opdatering af basispris for abonnement '{TierId}' afvist: {Reason}")]
     static partial void TierPriceUpdateFailed(ILogger logger, Guid TierId, string Reason);
 
+    /// <summary>Opretter <see cref="StepUpGuard"/> og <see cref="AdminActionGuard"/> og indlæser basispriserne.</summary>
+    /// <returns>Opgaven fra <see cref="LoadAsync"/>.</returns>
+    /// <exception cref="Exception">Implicit: fejl fra <see cref="LoadAsync"/> sendes videre.</exception>
     protected override Task OnInitializedAsync()
     {
         stepUpGuard = new StepUpGuard(AuthorizationService, AuthorizationServicesExtensions.RequireRecentAuthenticationPolicy);
@@ -51,6 +54,12 @@ public partial class BasePriceMatrixEditor
         return LoadAsync();
     }
 
+    /// <summary>
+    /// Henter alle basisabonnementer og nulstiller redigeringsfelterne til de gemte priser.
+    /// Ikke-gemte ændringer går tabt.
+    /// </summary>
+    /// <returns>En opgave, der afsluttes, når data er indlæst.</returns>
+    /// <exception cref="Exception">Implicit: databasefejl eller annullering fra <see cref="ISubscriptionTierAdminService.GetAllTiersAsync"/>.</exception>
     private async Task LoadAsync()
     {
         tiers = await AdminService.GetAllTiersAsync();
@@ -67,11 +76,30 @@ public partial class BasePriceMatrixEditor
         }
     }
 
+    /// <summary>
+    /// Gemmer en række bag step-up re-autentificering og derefter rate limiting.
+    /// Kræves step-up, udføres handlingen først efter godkendelse i modalen.
+    /// </summary>
+    /// <param name="tierId">Id på det abonnement, der skal gemmes.</param>
+    /// <returns>En opgave, der afsluttes, når handlingen er udført, afvist eller sat på vent.</returns>
+    /// <exception cref="InvalidOperationException">Implicit: fx hvis autorisationspolicyen ikke er registreret.</exception>
+    /// <exception cref="ArgumentException">Implicit: brugerens id-claim er tomt.</exception>
+    /// <exception cref="OperationCanceledException">Implicit: en underliggende opgave annulleres.</exception>
+    /// <exception cref="Exception">Implicit: øvrige fejl fra <see cref="SaveTierCoreAsync"/>.</exception>
     private Task SaveTierAsync(Guid tierId) =>
         stepUpGuard.RunAsync(AuthenticationStateTask, () =>
             adminActionGuard.RunAsync(
                 AuthenticationStateTask, () => SaveTierCoreAsync(tierId), message => errorMessage = message));
 
+    /// <summary>
+    /// Gemmer rækkens tre priser, genindlæser listen og sender en succesbesked.
+    /// <see cref="InvalidOperationException"/> fanges, vises i komponenten og logges.
+    /// </summary>
+    /// <param name="tierId">Id på det abonnement, der skal gemmes.</param>
+    /// <returns>En opgave, der afsluttes, når gemningen er behandlet.</returns>
+    /// <exception cref="KeyNotFoundException">Implicit: <paramref name="tierId"/> findes ikke blandt redigeringsfelterne.</exception>
+    /// <exception cref="Microsoft.EntityFrameworkCore.DbUpdateException">Implicit: databasen afviser opdateringen.</exception>
+    /// <exception cref="OperationCanceledException">Implicit: en underliggende opgave annulleres.</exception>
     private async Task SaveTierCoreAsync(Guid tierId)
     {
         errorMessage = null;
@@ -94,6 +122,10 @@ public partial class BasePriceMatrixEditor
         }
     }
 
+    /// <summary>Konverterer en inputværdi til <see cref="decimal"/> med invariant kultur.</summary>
+    /// <param name="value">Værdien fra inputfeltet. Komma tolkes som tusindtalsseparator.</param>
+    /// <returns>Det tolkede tal, eller <c>0</c> hvis værdien er tom eller ugyldig.</returns>
+    /// <exception cref="Exception">Ingen forventede.</exception>
     private static decimal ParseDecimal(object? value) =>
         decimal.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), NumberStyles.Number, CultureInfo.InvariantCulture, out var result)
             ? result

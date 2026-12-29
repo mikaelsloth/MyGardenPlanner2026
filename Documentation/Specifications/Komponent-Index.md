@@ -37,13 +37,13 @@
 | PaymentMockPage | Components\Domain\Subscriptions\PaymentMockPage.razor | PaymentMockPage.md | Afsluttet |
 | RestoreGardenChoice | Components\Domain\Subscriptions\RestoreGardenChoice.razor | RestoreGardenChoice.md | Afsluttet |
 | RestoreFromBackupChoice | Components\Domain\Subscriptions\RestoreFromBackupChoice.razor | RestoreFromBackupChoice.md | Afsluttet |
-| RoleBadge | Components\Domain\Gardens\RoleBadge.razor | RoleBadge.md | Ikke startet |
-| GardenMemberList | Components\Domain\Gardens\GardenMemberList.razor | GardenMemberList.md | Ikke startet |
-| InvitationLinkCard | Components\Domain\Gardens\InvitationLinkCard.razor | InvitationLinkCard.md | Ikke startet |
-| GardenInvitationForm | Components\Domain\Gardens\GardenInvitationForm.razor | GardenInvitationForm.md | Ikke startet |
-| InvitationStatusCard | Components\Domain\Gardens\InvitationStatusCard.razor | InvitationStatusCard.md | Ikke startet |
-| ConfirmDialog | Components\Interaction\ConfirmDialog.razor | ConfirmDialog.md | Ikke startet |
-| GardenInvitationList | Components\Domain\Gardens\GardenInvitationList.razor | GardenInvitationList.md | Ikke startet |
+| RoleBadge | Components\Domain\Gardens\RoleBadge.razor | RoleBadge.md | Afsluttet |
+| GardenMemberList | Components\Domain\Gardens\GardenMemberList.razor | GardenMemberList.md | Afsluttet |
+| InvitationLinkCard | Components\Domain\Gardens\InvitationLinkCard.razor | InvitationLinkCard.md | Afsluttet |
+| GardenInvitationForm | Components\Domain\Gardens\GardenInvitationForm.razor | GardenInvitationForm.md | Afsluttet |
+| InvitationStatusCard | Components\Domain\Gardens\InvitationStatusCard.razor | InvitationStatusCard.md | Afsluttet |
+| ConfirmDialog | Components\Interaction\ConfirmDialog.razor | ConfirmDialog.md | Afsluttet |
+| GardenInvitationList | Components\Domain\Gardens\GardenInvitationList.razor | GardenInvitationList.md | Afsluttet |
 | StepUpReAuthModal | Components\Account\Shared\StepUpReAuthModal.razor | StepUpReAuthModal.md | Ikke startet |
 | BasePriceMatrixEditor | Components\Domain\Admin\BasePriceMatrixEditor.razor | BasePriceMatrixEditor.md | Ikke startet |
 | VolumeDiscountEditor | Components\Domain\Admin\VolumeDiscountEditor.razor | VolumeDiscountEditor.md | Ikke startet |

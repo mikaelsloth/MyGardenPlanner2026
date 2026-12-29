@@ -209,3 +209,6 @@ EventId | Fil | Metode |
 1247 | PricingCalculator.razor.cs | PriceCalculationFailed |
 1248 | RestoreFromBackupChoice.razor.cs | BackupFileReadFailed |
 1249 | RestoreFromBackupChoice.razor.cs | BackupFileTooLarge |
+1250 | InvitationLinkCard.razor.cs | InvitationLinkCopyFailed |
+1251 | InvitationLinkCard.razor.cs | InvitationQrRenderFailed |
+1252 | GardenInvitationForm.razor.cs | InvitationSubmitFailed |

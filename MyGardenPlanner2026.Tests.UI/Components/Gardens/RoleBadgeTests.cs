@@ -31,4 +31,21 @@ public sealed class RoleBadgeTests : BunitContext
 
         cut.Markup.Should().Contain(expectedLabel);
     }
+
+    [Theory]
+    [InlineData(true, AccessCategory.Viewer, "badge-primary")]
+    [InlineData(false, AccessCategory.Administrator, "badge-primary")]
+    [InlineData(false, AccessCategory.Editor, "badge-accent")]
+    [InlineData(false, AccessCategory.ViewerPlus, null)]
+    [InlineData(false, AccessCategory.Viewer, null)]
+    public void RendersExpectedCssClasses(bool isOwner, AccessCategory category, string? variantClass)
+    {
+        var cut = Render<RoleBadge>(p => p
+            .Add(b => b.IsOwner, isOwner)
+            .Add(b => b.Category, category));
+
+        string[] expected = variantClass is null ? ["badge-role"] : ["badge-role", variantClass];
+
+        cut.Find("span").ClassList.Should().BeEquivalentTo(expected);
+    }
 }

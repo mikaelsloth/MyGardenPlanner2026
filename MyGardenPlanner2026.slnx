@@ -68,6 +68,7 @@
     <File Path="Documentation/Specifications/Components/ShowRecoveryCodes.md" />
     <File Path="Documentation/Specifications/Components/StatusBanner.md" />
     <File Path="Documentation/Specifications/Components/StatusMessage.md" />
+    <File Path="Documentation/Specifications/Components/StepUpReAuthModal.md" />
     <File Path="Documentation/Specifications/Components/SubscriptionAddOnCard.md" />
   </Folder>
   <Folder Name="/Documentation/Specifications/Pages/">

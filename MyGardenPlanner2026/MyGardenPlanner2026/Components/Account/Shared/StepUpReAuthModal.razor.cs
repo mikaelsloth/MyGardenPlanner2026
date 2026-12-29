@@ -39,14 +39,14 @@ public partial class StepUpReAuthModal : IAsyncDisposable
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
-    [Parameter]
-    public bool IsOpen { get; set; }
+    /// <summary>Om modalen vises. Standard er <c>false</c>.</summary>
+    [Parameter] public bool IsOpen { get; set; }
 
-    [Parameter]
-    public EventCallback OnCancel { get; set; }
+    /// <summary>Udløses, når brugeren annullerer med knappen eller Esc.</summary>
+    [Parameter] public EventCallback OnCancel { get; set; }
 
-    [Parameter]
-    public EventCallback OnReAuthenticated { get; set; }
+    /// <summary>Udløses, når brugeren har gennemført re-autentificeringen.</summary>
+    [Parameter] public EventCallback OnReAuthenticated { get; set; }
 
     [LoggerMessage(EventId = 1035, Level = LogLevel.Warning, Message = "Forkert adgangskode angivet under step-up re-autentificering for bruger '{UserId}'.")]
     static partial void WrongPasswordAttempt(ILogger logger, string UserId);
@@ -71,6 +71,11 @@ public partial class StepUpReAuthModal : IAsyncDisposable
 
     private FocusTrapScope FocusTrap => focusTrapScope ??= new FocusTrapScope(FocusTrapService);
 
+    /// <summary>Indlæser brugerens 2FA-status, når modalen åbnes, og nulstiller formularen, når den lukkes. Ingen parametre.</summary>
+    /// <returns>En task, der afsluttes, når tilstanden er opdateret.</returns>
+    /// <exception cref="NotSupportedException">User store understøtter ikke 2FA.</exception>
+    /// <exception cref="ObjectDisposedException">UserManager er disposed.</exception>
+    /// <exception cref="Exception">Fejl fra authentication state eller datalageret sendes videre.</exception>
     protected override async Task OnParametersSetAsync()
     {
         if (IsOpen && !wasOpen)
@@ -85,6 +90,11 @@ public partial class StepUpReAuthModal : IAsyncDisposable
         wasOpen = IsOpen;
     }
 
+    /// <summary>Finder den aktuelle bruger og om brugeren kræver 2FA. Ingen parametre.</summary>
+    /// <returns>En task, der afsluttes, når brugerens tilstand er indlæst.</returns>
+    /// <exception cref="NotSupportedException">User store understøtter ikke 2FA.</exception>
+    /// <exception cref="ObjectDisposedException">UserManager er disposed.</exception>
+    /// <exception cref="Exception">Fejl fra authentication state eller datalageret sendes videre.</exception>
     private async Task LoadCurrentUserStateAsync()
     {
         requiresTwoFactor = false;
@@ -104,6 +114,15 @@ public partial class StepUpReAuthModal : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// Verificerer adgangskode og evt. TOTP-kode. Ved succes markeres re-auth, fejltælleren ryddes,
+    /// og <see cref="OnReAuthenticated"/> udløses. Ingen parametre.
+    /// </summary>
+    /// <returns>En task, der afsluttes, når verifikationen er behandlet.</returns>
+    /// <exception cref="NotSupportedException">User store understøtter ikke adgangskode eller 2FA.</exception>
+    /// <exception cref="Microsoft.EntityFrameworkCore.DbUpdateException">Fejlede forsøg kan ikke gemmes eller ryddes.</exception>
+    /// <exception cref="OperationCanceledException">Et datakald annulleres.</exception>
+    /// <exception cref="Exception">Fejl fra sikkerhedsalarmen eller <see cref="OnReAuthenticated"/> sendes videre.</exception>
     private async Task VerifyAsync()
     {
         errorMessage = null;
@@ -159,6 +178,11 @@ public partial class StepUpReAuthModal : IAsyncDisposable
         }
     }
 
+    /// <summary>Registrerer et fejlet forsøg med brugerens IP-adresse. Gør intet uden en bruger. Ingen parametre.</summary>
+    /// <returns>En task, der afsluttes, når forsøget er registreret.</returns>
+    /// <exception cref="Microsoft.EntityFrameworkCore.DbUpdateException">Forsøget kan ikke gemmes.</exception>
+    /// <exception cref="OperationCanceledException">Et datakald annulleres.</exception>
+    /// <exception cref="Exception">Fejl fra sikkerhedsalarmen sendes videre.</exception>
     private async Task RecordFailureAsync()
     {
         if (currentUser is null)
@@ -170,21 +194,37 @@ public partial class StepUpReAuthModal : IAsyncDisposable
         await ReAuthFailureTracker.RecordFailureAsync(currentUser.Id, ip);
     }
 
+    /// <summary>Nulstiller formularen og udløser <see cref="OnCancel"/>. Ingen parametre.</summary>
+    /// <returns>En task, der afsluttes, når <see cref="OnCancel"/> er behandlet.</returns>
+    /// <exception cref="Exception">Undtagelser fra forælderens <see cref="OnCancel"/>-handler sendes videre.</exception>
     private Task CancelAsync()
     {
         ResetForm();
         return OnCancel.InvokeAsync();
     }
 
+    /// <summary>Rydder indtastede værdier og fejlbesked. Ingen parametre, returværdi eller exceptions.</summary>
     private void ResetForm()
     {
         Input = new InputModel();
         errorMessage = null;
     }
 
+    /// <summary>Aktiverer eller frigiver fokus-trap'et, så det følger <see cref="IsOpen"/>.</summary>
+    /// <param name="firstRender">Om det er første render. Bruges ikke.</param>
+    /// <returns>En task, der afsluttes, når fokus-trap'et er synkroniseret.</returns>
+    /// <exception cref="Microsoft.JSInterop.JSException">JavaScript-kaldet fejler.</exception>
+    /// <exception cref="Microsoft.JSInterop.JSDisconnectedException">Forbindelsen afbrydes under aktivering.</exception>
+    /// <exception cref="TaskCanceledException">JavaScript-kaldet får timeout.</exception>
+    /// <exception cref="ObjectDisposedException">Fokus-trap-servicen er disposed.</exception>
     protected override Task OnAfterRenderAsync(bool firstRender) =>
-        FocusTrap.SyncAsync(IsOpen, dialogElement);
+            FocusTrap.SyncAsync(IsOpen, dialogElement);
 
+    /// <summary>Frigiver et eventuelt aktivt fokus-trap. Ingen parametre.</summary>
+    /// <returns>En task, der afsluttes, når ressourcerne er frigivet.</returns>
+    /// <exception cref="Microsoft.JSInterop.JSException">JavaScript-kaldet fejler.</exception>
+    /// <exception cref="TaskCanceledException">JavaScript-kaldet får timeout.</exception>
+    /// <exception cref="ObjectDisposedException">JS-modulet er allerede disposed.</exception>
     public async ValueTask DisposeAsync()
     {
         if (focusTrapScope is not null)
@@ -195,6 +235,10 @@ public partial class StepUpReAuthModal : IAsyncDisposable
         GC.SuppressFinalize(this);
     }
 
+    /// <summary>Annullerer ved Esc, medmindre en verifikation er i gang.</summary>
+    /// <param name="e">Tastaturhændelsen.</param>
+    /// <returns>En task, der afsluttes, når tasten er behandlet.</returns>
+    /// <exception cref="Exception">Undtagelser fra forælderens <see cref="OnCancel"/>-handler sendes videre.</exception>
     private async Task HandleKeyDownAsync(KeyboardEventArgs e)
     {
         if (e.Key == "Escape" && !isVerifying)
@@ -203,11 +247,14 @@ public partial class StepUpReAuthModal : IAsyncDisposable
         }
     }
 
+    /// <summary>Formularmodel for re-autentificeringen.</summary>
     private sealed class InputModel
     {
+        /// <summary>Brugerens adgangskode. Påkrævet.</summary>
         [Required(ErrorMessage = "Adgangskode er påkrævet.")]
         public string Password { get; set; } = "";
 
+        /// <summary>Kode fra godkender-appen. Bruges kun ved 2FA; mellemrum og bindestreger fjernes.</summary>
         public string? TwoFactorCode { get; set; }
     }
 }

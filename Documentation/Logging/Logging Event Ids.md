@@ -212,3 +212,5 @@ EventId | Fil | Metode |
 1250 | InvitationLinkCard.razor.cs | InvitationLinkCopyFailed |
 1251 | InvitationLinkCard.razor.cs | InvitationQrRenderFailed |
 1252 | GardenInvitationForm.razor.cs | InvitationSubmitFailed |
+1253 | BasePriceMatrixEditor.razor.cs | TierPriceUpdateUnexpectedFailure |
+1254 | BasePriceMatrixEditor.razor.cs | TierPriceLoadFailed |

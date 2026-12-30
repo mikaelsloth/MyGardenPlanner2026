@@ -84,7 +84,7 @@ AddOnEditor.razor / .razor.cs / .razor.css
 | 1066 | `AddOnUpdateFailed` | Information | findes |
 | 1067 | `AddOnCreateFailed` | Information | findes |
 | 1068 | `AddOnDeleteFailed` | Information | findes |
-| 1257 | `AddOnOperationFailed` (uventet fejl ved gem, opret, slet, nulstil) | Error | mangler (forslag) |
+| 1257 | `AddOnOperationFailed` (uventet fejl ved gem, opret, slet, nulstil) | Error | findes |
 
 Servicen logger selv 1060-1064. Dublet typenavn og manglende tilkøb logges derfor både i service (1061/1062) og komponent (1066-1068). EventIds er ikke dubletter.
 

@@ -44,10 +44,10 @@
 | InvitationStatusCard | Components\Domain\Gardens\InvitationStatusCard.razor | InvitationStatusCard.md | Afsluttet |
 | ConfirmDialog | Components\Interaction\ConfirmDialog.razor | ConfirmDialog.md | Afsluttet |
 | GardenInvitationList | Components\Domain\Gardens\GardenInvitationList.razor | GardenInvitationList.md | Afsluttet |
-| StepUpReAuthModal | Components\Account\Shared\StepUpReAuthModal.razor | StepUpReAuthModal.md | .md oprettet |
-| BasePriceMatrixEditor | Components\Domain\Admin\BasePriceMatrixEditor.razor | BasePriceMatrixEditor.md | .md oprettet |
-| VolumeDiscountEditor | Components\Domain\Admin\VolumeDiscountEditor.razor | VolumeDiscountEditor.md | .md oprettet |
-| AddOnEditor | Components\Domain\Admin\AddOnEditor.razor | AddOnEditor.md | .md oprettet |
+| StepUpReAuthModal | Components\Account\Shared\StepUpReAuthModal.razor | StepUpReAuthModal.md | Afsluttet |
+| BasePriceMatrixEditor | Components\Domain\Admin\BasePriceMatrixEditor.razor | BasePriceMatrixEditor.md | Afsluttet |
+| VolumeDiscountEditor | Components\Domain\Admin\VolumeDiscountEditor.razor | VolumeDiscountEditor.md | Afsluttet |
+| AddOnEditor | Components\Domain\Admin\AddOnEditor.razor | AddOnEditor.md | Afsluttet |
 | JitElevationPolicyEditor | Components\Domain\Admin\JitElevationPolicyEditor.razor | JitElevationPolicyEditor.md | Ikke startet |
 | ReAuthenticationPolicyEditor | Components\Domain\Admin\ReAuthenticationPolicyEditor.razor | ReAuthenticationPolicyEditor.md | Ikke startet |
 | ReAuthFailureTrackerEditor | Components\Domain\Admin\ReAuthFailureTrackerEditor.razor | ReAuthFailureTrackerEditor.md | Ikke startet |

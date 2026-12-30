@@ -47,7 +47,7 @@
 | StepUpReAuthModal | Components\Account\Shared\StepUpReAuthModal.razor | StepUpReAuthModal.md | .md oprettet |
 | BasePriceMatrixEditor | Components\Domain\Admin\BasePriceMatrixEditor.razor | BasePriceMatrixEditor.md | .md oprettet |
 | VolumeDiscountEditor | Components\Domain\Admin\VolumeDiscountEditor.razor | VolumeDiscountEditor.md | .md oprettet |
-| AddOnEditor | Components\Domain\Admin\AddOnEditor.razor | AddOnEditor.md | Ikke startet |
+| AddOnEditor | Components\Domain\Admin\AddOnEditor.razor | AddOnEditor.md | .md oprettet |
 | JitElevationPolicyEditor | Components\Domain\Admin\JitElevationPolicyEditor.razor | JitElevationPolicyEditor.md | Ikke startet |
 | ReAuthenticationPolicyEditor | Components\Domain\Admin\ReAuthenticationPolicyEditor.razor | ReAuthenticationPolicyEditor.md | Ikke startet |
 | ReAuthFailureTrackerEditor | Components\Domain\Admin\ReAuthFailureTrackerEditor.razor | ReAuthFailureTrackerEditor.md | Ikke startet |

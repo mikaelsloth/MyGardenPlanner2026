@@ -57,6 +57,12 @@ public partial class VolumeDiscountEditor
     [LoggerMessage(EventId = 1072, Level = LogLevel.Information, Message = "Sletning af volumenrabat-trappe '{TierId}' afvist: {Reason}")]
     static partial void VolumeDiscountDeleteFailed(ILogger logger, Guid TierId, string Reason);
 
+    [LoggerMessage(EventId = 1255, Level = LogLevel.Error, Message = "Volumenrabat-trapperne kunne ikke indlæses.")]
+    static partial void VolumeDiscountLoadFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(EventId = 1256, Level = LogLevel.Error, Message = "Volumenrabat-trapperne kunne ikke nulstilles.")]
+    static partial void VolumeDiscountResetFailed(ILogger logger, Exception exception);
+
     /// <summary>Opretter step-up- og rate limit-guards og indlæser trapperne.</summary>
     /// <returns>En opgave, der afsluttes, når trapperne er indlæst.</returns>
     /// <exception cref="Exception">Fejl fra <see cref="LoadAsync"/> sendes videre.</exception>
@@ -69,13 +75,22 @@ public partial class VolumeDiscountEditor
 
     /// <summary>
     /// Henter alle trapper og nulstiller redigeringsværdierne. Ikke-gemte ændringer går tabt.
+    /// Fejl vises i <c>errorMessage</c> og logges (EventId 1255); de hidtidige data bevares.
     /// </summary>
-    /// <returns>En opgave, der afsluttes, når data er indlæst.</returns>
+    /// <returns>En opgave, der afsluttes, når data er indlæst, eller fejlen er håndteret.</returns>
     /// <exception cref="OperationCanceledException">Kaldet til servicen blev annulleret.</exception>
-    /// <exception cref="Exception">Database- og servicefejl sendes videre.</exception>
     private async Task LoadAsync()
     {
-        tiers = await AdminService.GetAllAsync();
+        try
+        {
+            tiers = await AdminService.GetAllAsync();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            errorMessage = "Volumenrabat-trapperne kunne ikke indlæses.";
+            VolumeDiscountLoadFailed(Logger, ex);
+            return;
+        }
 
         minEdits.Clear();
         maxEdits.Clear();
@@ -213,12 +228,27 @@ public partial class VolumeDiscountEditor
     /// <summary>Skjuler bekræftelsen uden at nulstille.</summary>
     private void CancelReset() => showResetConfirm = false;
 
-    /// <summary>Nulstiller til standardkataloget, genindlæser og sender en statusbesked.</summary>
-    /// <returns>En opgave, der afsluttes, når trapperne er nulstillet og genindlæst.</returns>
-    /// <exception cref="Exception">Database- og servicefejl sendes videre uden håndtering.</exception>
+    /// <summary>
+    /// Nulstiller til standardkataloget, genindlæser og sender en statusbesked.
+    /// Fejler nulstillingen, vises en fejl, fejlen logges (EventId 1256), og trapperne genindlæses.
+    /// </summary>
+    /// <returns>En opgave, der afsluttes, når nulstillingen er udført eller fejlen håndteret.</returns>
+    /// <exception cref="OperationCanceledException">Kaldet til servicen blev annulleret.</exception>
     private async Task ConfirmResetCoreAsync()
     {
-        await AdminService.ResetToDefaultAsync();
+        errorMessage = null;
+        try
+        {
+            await AdminService.ResetToDefaultAsync();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            errorMessage = "Volumenrabat-trapperne kunne ikke nulstilles.";
+            VolumeDiscountResetFailed(Logger, ex);
+            await LoadAsync();
+            return;
+        }
+
         await LoadAsync();
         await OnStatusMessage.InvokeAsync("Volumenrabat-trapperne er nulstillet til standardkataloget.");
     }

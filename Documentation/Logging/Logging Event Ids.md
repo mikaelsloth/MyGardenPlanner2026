@@ -214,3 +214,5 @@ EventId | Fil | Metode |
 1252 | GardenInvitationForm.razor.cs | InvitationSubmitFailed |
 1253 | BasePriceMatrixEditor.razor.cs | TierPriceUpdateUnexpectedFailure |
 1254 | BasePriceMatrixEditor.razor.cs | TierPriceLoadFailed |
+1255 | VolumeDiscountEditor.razor.cs | VolumeDiscountLoadFailed |
+1256 | VolumeDiscountEditor.razor.cs | VolumeDiscountResetFailed |

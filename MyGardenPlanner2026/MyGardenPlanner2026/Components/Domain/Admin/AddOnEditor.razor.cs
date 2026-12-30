@@ -11,9 +11,12 @@ using MyGardenPlanner2026.Core.Entities.Common;
 using System.Globalization;
 
 /// <summary>
-/// Alle mutationer (Gem/Tilføj/Slet/Nulstil) er følsomme "core policy"-handlinger (§3.2)
-/// og kræver derfor step-up re-autentificering — håndhævet via StepUpGuard (PR5).
+/// Redigerer, opretter, sletter og nulstiller tilkøbsmoduler og deres priser.
 /// </summary>
+/// <remarks>
+/// Alle mutationer er følsomme "core policy"-handlinger (§3.2) og kræver step-up
+/// re-autentificering (<c>StepUpGuard</c>) og ledig kvote (<c>AdminActionGuard</c>).
+/// </remarks>
 public partial class AddOnEditor
 {
     [Inject]
@@ -31,6 +34,7 @@ public partial class AddOnEditor
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
+    /// <summary>Udløses med en succesbesked efter opdatering, oprettelse, sletning eller nulstilling.</summary>
     [Parameter]
     public EventCallback<string> OnStatusMessage { get; set; }
 
@@ -61,6 +65,16 @@ public partial class AddOnEditor
     [LoggerMessage(EventId = 1068, Level = LogLevel.Information, Message = "Sletning af tilkøb '{AddOnId}' afvist: {Reason}")]
     static partial void AddOnDeleteFailed(ILogger logger, Guid AddOnId, string Reason);
 
+    [LoggerMessage(EventId = 1257, Level = LogLevel.Error, Message = "Uventet fejl i tilkøbseditoren under {Operation}.")]
+    static partial void AddOnOperationFailed(ILogger logger, Exception exception, string Operation);
+
+    private const string UnexpectedErrorMessage =
+        "Error: Der opstod en uventet fejl. Genindlæs siden, og kontrollér resultatet.";
+
+    /// <summary>Opretter step-up- og rate limit-guards og indlæser tilkøbene. Ingen parametre.</summary>
+    /// <returns>En task, der afsluttes, når tilkøbene er indlæst.</returns>
+    /// <exception cref="System.Data.Common.DbException">Implicit: databasen kan ikke læses.</exception>
+    /// <exception cref="OperationCanceledException">Implicit: databasekaldet annulleres.</exception>
     protected override Task OnInitializedAsync()
     {
         stepUpGuard = new StepUpGuard(AuthorizationService, AuthorizationServicesExtensions.RequireRecentAuthenticationPolicy);
@@ -68,6 +82,12 @@ public partial class AddOnEditor
         return LoadAsync();
     }
 
+    /// <summary>
+    /// Henter tilkøbene og genopbygger redigeringsfelterne. Ikke-gemte ændringer overskrives. Ingen parametre.
+    /// </summary>
+    /// <returns>En task, der afsluttes, når listen og felterne er opdateret.</returns>
+    /// <exception cref="System.Data.Common.DbException">Implicit: databasen kan ikke læses.</exception>
+    /// <exception cref="OperationCanceledException">Implicit: databasekaldet annulleres.</exception>
     private async Task LoadAsync()
     {
         addOns = await AdminService.GetAllAsync();
@@ -88,20 +108,38 @@ public partial class AddOnEditor
         }
     }
 
+    /// <summary>Gemmer en række efter step-up og rate limit-tjek.</summary>
+    /// <param name="addOnId">Id på tilkøbet.</param>
+    /// <returns>En task, der afsluttes, når handlingen er udført, afvist eller sat på pause til step-up.</returns>
+    /// <exception cref="OperationCanceledException">Implicit: authentication state eller et kald annulleres.</exception>
+    /// <exception cref="Exception">Ufangede fejl fra <see cref="SaveExistingCoreAsync"/> sendes videre.</exception>
     private Task SaveExistingAsync(Guid addOnId) =>
         stepUpGuard.RunAsync(AuthenticationStateTask, () =>
             adminActionGuard.RunAsync(
                 AuthenticationStateTask, () => SaveExistingCoreAsync(addOnId), message => errorMessage = message));
 
+    /// <summary>Opretter et nyt tilkøb efter step-up og rate limit-tjek. Ingen parametre.</summary>
+    /// <returns>En task, der afsluttes, når handlingen er udført, afvist eller sat på pause til step-up.</returns>
+    /// <exception cref="OperationCanceledException">Implicit: authentication state eller et kald annulleres.</exception>
+    /// <exception cref="Exception">Ufangede fejl fra <see cref="AddNewCoreAsync"/> sendes videre.</exception>
     private Task AddNewAsync() =>
         stepUpGuard.RunAsync(AuthenticationStateTask, () =>
             adminActionGuard.RunAsync(AuthenticationStateTask, AddNewCoreAsync, message => errorMessage = message));
 
+    /// <summary>Sletter et tilkøb efter step-up og rate limit-tjek.</summary>
+    /// <param name="id">Id på tilkøbet.</param>
+    /// <returns>En task, der afsluttes, når handlingen er udført, afvist eller sat på pause til step-up.</returns>
+    /// <exception cref="OperationCanceledException">Implicit: authentication state eller et kald annulleres.</exception>
+    /// <exception cref="Exception">Ufangede fejl fra <see cref="DeleteCoreAsync"/> sendes videre.</exception>
     private Task DeleteAsync(Guid id) =>
         stepUpGuard.RunAsync(AuthenticationStateTask, () =>
             adminActionGuard.RunAsync(
                 AuthenticationStateTask, () => DeleteCoreAsync(id), message => errorMessage = message));
 
+    /// <summary>Lukker bekræftelsen og nulstiller kataloget efter step-up og rate limit-tjek. Ingen parametre.</summary>
+    /// <returns>En task, der afsluttes, når handlingen er udført, afvist eller sat på pause til step-up.</returns>
+    /// <exception cref="OperationCanceledException">Implicit: authentication state eller et kald annulleres.</exception>
+    /// <exception cref="Exception">Fejl fra <see cref="ConfirmResetCoreAsync"/> sendes videre.</exception>
     private Task ConfirmResetAsync()
     {
         showResetConfirm = false;
@@ -110,6 +148,14 @@ public partial class AddOnEditor
             adminActionGuard.RunAsync(AuthenticationStateTask, ConfirmResetCoreAsync, message => errorMessage = message));
     }
 
+    /// <summary>
+    /// Gemmer rækkens værdier, genindlæser listen og melder succes.
+    /// <see cref="InvalidOperationException"/> fanges, vises og logges.
+    /// </summary>
+    /// <param name="addOnId">Id på tilkøbet.</param>
+    /// <returns>En task, der afsluttes, når gemningen er behandlet.</returns>
+    /// <exception cref="OperationCanceledException">Implicit: et kald annulleres.</exception>
+    /// <remarks>Uventede fejl fanges, vises i komponenten og logges (EventId 1257).</remarks>
     private async Task SaveExistingCoreAsync(Guid addOnId)
     {
         errorMessage = null;
@@ -135,8 +181,20 @@ public partial class AddOnEditor
             errorMessage = ex.Message;
             AddOnUpdateFailed(Logger, addOnId, ex.Message);
         }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            errorMessage = UnexpectedErrorMessage;
+            AddOnOperationFailed(Logger, ex, "opdatering");
+        }
     }
 
+    /// <summary>
+    /// Opretter tilkøbet, genindlæser listen, melder succes og rydder felterne (ikke typen).
+    /// <see cref="InvalidOperationException"/> fanges, vises og logges. Ingen parametre.
+    /// </summary>
+    /// <returns>En task, der afsluttes, når oprettelsen er behandlet.</returns>
+    /// <exception cref="OperationCanceledException">Implicit: et kald annulleres.</exception>
+    /// <remarks>Uventede fejl fanges, vises i komponenten og logges (EventId 1257).</remarks>
     private async Task AddNewCoreAsync()
     {
         errorMessage = null;
@@ -160,8 +218,21 @@ public partial class AddOnEditor
             errorMessage = ex.Message;
             AddOnCreateFailed(Logger, ex.Message);
         }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            errorMessage = UnexpectedErrorMessage;
+            AddOnOperationFailed(Logger, ex, "oprettelse");
+        }
     }
 
+    /// <summary>
+    /// Sletter tilkøbet, genindlæser listen og melder succes.
+    /// <see cref="InvalidOperationException"/> fanges, vises og logges.
+    /// </summary>
+    /// <param name="id">Id på tilkøbet.</param>
+    /// <returns>En task, der afsluttes, når sletningen er behandlet.</returns>
+    /// <exception cref="OperationCanceledException">Implicit: et kald annulleres.</exception>
+    /// <remarks>Uventede fejl fanges, vises i komponenten og logges (EventId 1257).</remarks>
     private async Task DeleteCoreAsync(Guid id)
     {
         errorMessage = null;
@@ -176,18 +247,43 @@ public partial class AddOnEditor
             errorMessage = ex.Message;
             AddOnDeleteFailed(Logger, id, ex.Message);
         }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            errorMessage = UnexpectedErrorMessage;
+            AddOnOperationFailed(Logger, ex, "sletning");
+        }
     }
 
+    /// <summary>Viser bekræftelsen for nulstilling. Ingen parametre, returværdi eller undtagelser.</summary>
     private void RequestReset() => showResetConfirm = true;
+
+    /// <summary>Skjuler bekræftelsen for nulstilling. Ingen parametre, returværdi eller undtagelser.</summary>
     private void CancelReset() => showResetConfirm = false;
 
+    /// <summary>Nulstiller til standardkataloget, genindlæser listen og melder succes. Ingen parametre.</summary>
+    /// <returns>En task, der afsluttes, når nulstillingen er behandlet.</returns>
+    /// <exception cref="OperationCanceledException">Implicit: et kald annulleres.</exception>
+    /// <remarks>Uventede fejl fanges, vises i komponenten og logges (EventId 1257).</remarks>
     private async Task ConfirmResetCoreAsync()
     {
-        await AdminService.ResetToDefaultAsync();
-        await LoadAsync();
-        await OnStatusMessage.InvokeAsync("Tilkøbsmodulerne er nulstillet til standardkataloget.");
+        errorMessage = null;
+        try
+        {
+            await AdminService.ResetToDefaultAsync();
+            await LoadAsync();
+            await OnStatusMessage.InvokeAsync("Tilkøbsmodulerne er nulstillet til standardkataloget.");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            errorMessage = UnexpectedErrorMessage;
+            AddOnOperationFailed(Logger, ex, "nulstilling");
+        }
     }
 
+    /// <summary>Tolker en inputværdi som decimaltal med invariant kultur.</summary>
+    /// <param name="value">Værdien fra change-hændelsen.</param>
+    /// <returns>Det tolkede tal, eller <c>0</c> hvis værdien er tom eller ugyldig.</returns>
+    /// <exception cref="Exception">Ingen for strengværdier.</exception>
     private static decimal ParseDecimal(object? value) =>
         decimal.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), NumberStyles.Number, CultureInfo.InvariantCulture, out var result)
             ? result

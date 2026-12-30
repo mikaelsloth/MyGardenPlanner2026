@@ -116,7 +116,7 @@ Observationer i koden. Ikke ændret og ikke testet.
 * **Manglende validering:** `min="0"` håndhæves ikke i C# eller i servicen, så negative priser og tomt navn kan gemmes. Inputs har ingen `maxlength` (databasen: 150/200).
 * **Tab af ændringer:** `LoadAsync` efter en handling overskriver ikke-gemte ændringer i andre rækker.
 * **Nulstilling er ikke atomar:** `ResetToDefaultAsync` kalder `SaveChangesAsync` to gange. Fejler nummer to, står kataloget tomt. Ret i servicen (én transaktion).
-* **Ufangede fejl:** Kun `InvalidOperationException` fanges (slet ikke i nulstilling). Andre fejl rammer circuit'en.
+* **Ufangede fejl:** Fejl under indlæsning i `OnInitializedAsync` fanges ikke og rammer circuit'en.* 
 * **Typevalg:** `newType` nulstilles ikke efter oprettelse, og standardvalget kan allerede være i brug.
 * **Testdækning:** `AddOnEditorTests` dækker visning, gem, opret, step-up og rate limit. Vellykket sletning/nulstilling, `OnStatusMessage` og servicefejl er ikke dækket.
 * `Logging Event Ids.md` (vedhæftet) slutter ved 1252. 1253-1256 er antaget brugt i umergede branches.

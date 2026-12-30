@@ -216,3 +216,4 @@ EventId | Fil | Metode |
 1254 | BasePriceMatrixEditor.razor.cs | TierPriceLoadFailed |
 1255 | VolumeDiscountEditor.razor.cs | VolumeDiscountLoadFailed |
 1256 | VolumeDiscountEditor.razor.cs | VolumeDiscountResetFailed |
+1257 | AddOnEditor.razor.cs | AddOnOperationFailed |

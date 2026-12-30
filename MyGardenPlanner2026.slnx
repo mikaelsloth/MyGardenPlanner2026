@@ -71,6 +71,7 @@
     <File Path="Documentation/Specifications/Components/StatusMessage.md" />
     <File Path="Documentation/Specifications/Components/StepUpReAuthModal.md" />
     <File Path="Documentation/Specifications/Components/SubscriptionAddOnCard.md" />
+    <File Path="Documentation/Specifications/Components/VolumeDiscountEditor.md" />
   </Folder>
   <Folder Name="/Documentation/Specifications/Pages/">
     <File Path="Documentation/Specifications/Pages/about.md" />

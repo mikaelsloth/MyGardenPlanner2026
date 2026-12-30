@@ -10,8 +10,9 @@ using MyGardenPlanner2026.Core.Contracts.Layer1;
 using System.Globalization;
 
 /// <summary>
-/// Alle mutationer (Gem/Tilføj/Slet/Nulstil) er følsomme "core policy"-handlinger (§3.2)
-/// og kræver derfor step-up re-autentificering — håndhævet via StepUpGuard (PR5).
+/// Editor til volumenrabat-trapper. Alle mutationer (gem, tilføj, slet, nulstil) er følsomme
+/// "core policy"-handlinger (§3.2) og kræver step-up re-autentificering via <see cref="StepUpGuard"/>
+/// samt rate limit-kvote via <see cref="AdminActionGuard"/>.
 /// </summary>
 public partial class VolumeDiscountEditor
 {
@@ -30,6 +31,7 @@ public partial class VolumeDiscountEditor
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
+    /// <summary>Udløses med en succesbesked efter gennemført gem, tilføj, slet eller nulstil.</summary>
     [Parameter]
     public EventCallback<string> OnStatusMessage { get; set; }
 
@@ -55,6 +57,9 @@ public partial class VolumeDiscountEditor
     [LoggerMessage(EventId = 1072, Level = LogLevel.Information, Message = "Sletning af volumenrabat-trappe '{TierId}' afvist: {Reason}")]
     static partial void VolumeDiscountDeleteFailed(ILogger logger, Guid TierId, string Reason);
 
+    /// <summary>Opretter step-up- og rate limit-guards og indlæser trapperne.</summary>
+    /// <returns>En opgave, der afsluttes, når trapperne er indlæst.</returns>
+    /// <exception cref="Exception">Fejl fra <see cref="LoadAsync"/> sendes videre.</exception>
     protected override Task OnInitializedAsync()
     {
         stepUpGuard = new StepUpGuard(AuthorizationService, AuthorizationServicesExtensions.RequireRecentAuthenticationPolicy);
@@ -62,6 +67,12 @@ public partial class VolumeDiscountEditor
         return LoadAsync();
     }
 
+    /// <summary>
+    /// Henter alle trapper og nulstiller redigeringsværdierne. Ikke-gemte ændringer går tabt.
+    /// </summary>
+    /// <returns>En opgave, der afsluttes, når data er indlæst.</returns>
+    /// <exception cref="OperationCanceledException">Kaldet til servicen blev annulleret.</exception>
+    /// <exception cref="Exception">Database- og servicefejl sendes videre.</exception>
     private async Task LoadAsync()
     {
         tiers = await AdminService.GetAllAsync();
@@ -78,20 +89,37 @@ public partial class VolumeDiscountEditor
         }
     }
 
+    /// <summary>
+    /// Gemmer et eksisterende trin efter step-up og rate limit-kontrol. Kræves step-up,
+    /// gemmes handlingen til efter re-autentificeringen.
+    /// </summary>
+    /// <param name="tierId">Id på trinnet.</param>
+    /// <returns>En opgave, der afsluttes, når handlingen er udført, afvist eller sat på vent.</returns>
+    /// <exception cref="Exception">Fejl fra guards eller <see cref="SaveExistingCoreAsync"/> sendes videre.</exception>
     private Task SaveExistingAsync(Guid tierId) =>
         stepUpGuard.RunAsync(AuthenticationStateTask, () =>
             adminActionGuard.RunAsync(
                 AuthenticationStateTask, () => SaveExistingCoreAsync(tierId), message => errorMessage = message));
 
+    /// <summary>Opretter et nyt trin efter step-up og rate limit-kontrol.</summary>
+    /// <returns>En opgave, der afsluttes, når handlingen er udført, afvist eller sat på vent.</returns>
+    /// <exception cref="Exception">Fejl fra guards eller <see cref="AddNewCoreAsync"/> sendes videre.</exception>
     private Task AddNewAsync() =>
         stepUpGuard.RunAsync(AuthenticationStateTask, () =>
             adminActionGuard.RunAsync(AuthenticationStateTask, AddNewCoreAsync, message => errorMessage = message));
 
+    /// <summary>Sletter et trin efter step-up og rate limit-kontrol.</summary>
+    /// <param name="id">Id på trinnet.</param>
+    /// <returns>En opgave, der afsluttes, når handlingen er udført, afvist eller sat på vent.</returns>
+    /// <exception cref="Exception">Fejl fra guards eller <see cref="DeleteCoreAsync"/> sendes videre.</exception>
     private Task DeleteAsync(Guid id) =>
         stepUpGuard.RunAsync(AuthenticationStateTask, () =>
             adminActionGuard.RunAsync(
                 AuthenticationStateTask, () => DeleteCoreAsync(id), message => errorMessage = message));
 
+    /// <summary>Lukker bekræftelsen og nulstiller trapperne efter step-up og rate limit-kontrol.</summary>
+    /// <returns>En opgave, der afsluttes, når handlingen er udført, afvist eller sat på vent.</returns>
+    /// <exception cref="Exception">Fejl fra guards eller <see cref="ConfirmResetCoreAsync"/> sendes videre.</exception>
     private Task ConfirmResetAsync()
     {
         showResetConfirm = false;
@@ -100,6 +128,14 @@ public partial class VolumeDiscountEditor
             adminActionGuard.RunAsync(AuthenticationStateTask, ConfirmResetCoreAsync, message => errorMessage = message));
     }
 
+    /// <summary>
+    /// Gemmer trinnets redigeringsværdier, genindlæser og sender en statusbesked.
+    /// <see cref="InvalidOperationException"/> vises i <c>errorMessage</c> og logges (EventId 1070).
+    /// </summary>
+    /// <param name="tierId">Id på trinnet.</param>
+    /// <returns>En opgave, der afsluttes, når trinnet er gemt eller afvist.</returns>
+    /// <exception cref="KeyNotFoundException"><paramref name="tierId"/> findes ikke blandt de indlæste trin.</exception>
+    /// <exception cref="Exception">Andre fejl, fx databasefejl, sendes videre.</exception>
     private async Task SaveExistingCoreAsync(Guid tierId)
     {
         errorMessage = null;
@@ -119,6 +155,12 @@ public partial class VolumeDiscountEditor
         }
     }
 
+    /// <summary>
+    /// Opretter et trin ud fra tilføj-felterne, genindlæser, sender en statusbesked og nulstiller felterne.
+    /// <see cref="InvalidOperationException"/> vises i <c>errorMessage</c> og logges (EventId 1071).
+    /// </summary>
+    /// <returns>En opgave, der afsluttes, når trinnet er oprettet eller afvist.</returns>
+    /// <exception cref="Exception">Andre fejl, fx databasefejl, sendes videre.</exception>
     private async Task AddNewCoreAsync()
     {
         errorMessage = null;
@@ -142,6 +184,13 @@ public partial class VolumeDiscountEditor
         }
     }
 
+    /// <summary>
+    /// Sletter trinnet, genindlæser og sender en statusbesked.
+    /// <see cref="InvalidOperationException"/> vises i <c>errorMessage</c> og logges (EventId 1072).
+    /// </summary>
+    /// <param name="id">Id på trinnet.</param>
+    /// <returns>En opgave, der afsluttes, når trinnet er slettet eller afvist.</returns>
+    /// <exception cref="Exception">Andre fejl, fx databasefejl, sendes videre.</exception>
     private async Task DeleteCoreAsync(Guid id)
     {
         errorMessage = null;
@@ -158,9 +207,15 @@ public partial class VolumeDiscountEditor
         }
     }
 
+    /// <summary>Viser bekræftelsen for nulstilling.</summary>
     private void RequestReset() => showResetConfirm = true;
+
+    /// <summary>Skjuler bekræftelsen uden at nulstille.</summary>
     private void CancelReset() => showResetConfirm = false;
 
+    /// <summary>Nulstiller til standardkataloget, genindlæser og sender en statusbesked.</summary>
+    /// <returns>En opgave, der afsluttes, når trapperne er nulstillet og genindlæst.</returns>
+    /// <exception cref="Exception">Database- og servicefejl sendes videre uden håndtering.</exception>
     private async Task ConfirmResetCoreAsync()
     {
         await AdminService.ResetToDefaultAsync();
@@ -168,14 +223,28 @@ public partial class VolumeDiscountEditor
         await OnStatusMessage.InvokeAsync("Volumenrabat-trapperne er nulstillet til standardkataloget.");
     }
 
+    /// <summary>
+    /// Fortolker en inputværdi som decimaltal med invariant kultur (punktum som decimaltegn;
+    /// komma opfattes som tusindtalsseparator).
+    /// </summary>
+    /// <param name="value">Værdien fra inputfeltet.</param>
+    /// <returns>Tallet, eller 0 hvis værdien ikke kan fortolkes.</returns>
     private static decimal ParseDecimal(object? value) =>
         decimal.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), NumberStyles.Number, CultureInfo.InvariantCulture, out var result)
             ? result
             : 0m;
 
+    /// <summary>Fortolker en inputværdi som heltal.</summary>
+    /// <param name="value">Værdien fra inputfeltet.</param>
+    /// <returns>Tallet, eller 0 hvis værdien ikke kan fortolkes.</returns>
     private static int ParseInt(object? value) =>
         int.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), out var result) ? result : 0;
 
+    /// <summary>Fortolker en inputværdi som valgfrit heltal.</summary>
+    /// <param name="value">Værdien fra inputfeltet.</param>
+    /// <returns><c>null</c> for tom eller blank værdi, ellers tallet.</returns>
+    /// <exception cref="FormatException">Værdien er ikke et heltal.</exception>
+    /// <exception cref="OverflowException">Tallet er uden for <see cref="int"/>s område.</exception>
     private static int? ParseNullableInt(object? value)
     {
         var text = Convert.ToString(value, CultureInfo.InvariantCulture);

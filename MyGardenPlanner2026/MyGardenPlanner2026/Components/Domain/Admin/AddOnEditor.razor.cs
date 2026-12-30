@@ -65,6 +65,12 @@ public partial class AddOnEditor
     [LoggerMessage(EventId = 1068, Level = LogLevel.Information, Message = "Sletning af tilkøb '{AddOnId}' afvist: {Reason}")]
     static partial void AddOnDeleteFailed(ILogger logger, Guid AddOnId, string Reason);
 
+    [LoggerMessage(EventId = 1257, Level = LogLevel.Error, Message = "Uventet fejl i tilkøbseditoren under {Operation}.")]
+    static partial void AddOnOperationFailed(ILogger logger, Exception exception, string Operation);
+
+    private const string UnexpectedErrorMessage =
+        "Error: Der opstod en uventet fejl. Genindlæs siden, og kontrollér resultatet.";
+
     /// <summary>Opretter step-up- og rate limit-guards og indlæser tilkøbene. Ingen parametre.</summary>
     /// <returns>En task, der afsluttes, når tilkøbene er indlæst.</returns>
     /// <exception cref="System.Data.Common.DbException">Implicit: databasen kan ikke læses.</exception>
@@ -148,9 +154,8 @@ public partial class AddOnEditor
     /// </summary>
     /// <param name="addOnId">Id på tilkøbet.</param>
     /// <returns>En task, der afsluttes, når gemningen er behandlet.</returns>
-    /// <exception cref="Microsoft.EntityFrameworkCore.DbUpdateException">Implicit: databasen afviser ændringen af anden årsag end dublet type.</exception>
-    /// <exception cref="System.Data.Common.DbException">Implicit: databasen kan ikke tilgås.</exception>
     /// <exception cref="OperationCanceledException">Implicit: et kald annulleres.</exception>
+    /// <remarks>Uventede fejl fanges, vises i komponenten og logges (EventId 1257).</remarks>
     private async Task SaveExistingCoreAsync(Guid addOnId)
     {
         errorMessage = null;
@@ -176,6 +181,11 @@ public partial class AddOnEditor
             errorMessage = ex.Message;
             AddOnUpdateFailed(Logger, addOnId, ex.Message);
         }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            errorMessage = UnexpectedErrorMessage;
+            AddOnOperationFailed(Logger, ex, "opdatering");
+        }
     }
 
     /// <summary>
@@ -183,9 +193,8 @@ public partial class AddOnEditor
     /// <see cref="InvalidOperationException"/> fanges, vises og logges. Ingen parametre.
     /// </summary>
     /// <returns>En task, der afsluttes, når oprettelsen er behandlet.</returns>
-    /// <exception cref="Microsoft.EntityFrameworkCore.DbUpdateException">Implicit: databasen afviser indsættelsen af anden årsag end dublet type.</exception>
-    /// <exception cref="System.Data.Common.DbException">Implicit: databasen kan ikke tilgås.</exception>
     /// <exception cref="OperationCanceledException">Implicit: et kald annulleres.</exception>
+    /// <remarks>Uventede fejl fanges, vises i komponenten og logges (EventId 1257).</remarks>
     private async Task AddNewCoreAsync()
     {
         errorMessage = null;
@@ -209,6 +218,11 @@ public partial class AddOnEditor
             errorMessage = ex.Message;
             AddOnCreateFailed(Logger, ex.Message);
         }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            errorMessage = UnexpectedErrorMessage;
+            AddOnOperationFailed(Logger, ex, "oprettelse");
+        }
     }
 
     /// <summary>
@@ -217,9 +231,8 @@ public partial class AddOnEditor
     /// </summary>
     /// <param name="id">Id på tilkøbet.</param>
     /// <returns>En task, der afsluttes, når sletningen er behandlet.</returns>
-    /// <exception cref="Microsoft.EntityFrameworkCore.DbUpdateException">Implicit: databasen afviser sletningen.</exception>
-    /// <exception cref="System.Data.Common.DbException">Implicit: databasen kan ikke tilgås.</exception>
     /// <exception cref="OperationCanceledException">Implicit: et kald annulleres.</exception>
+    /// <remarks>Uventede fejl fanges, vises i komponenten og logges (EventId 1257).</remarks>
     private async Task DeleteCoreAsync(Guid id)
     {
         errorMessage = null;
@@ -234,6 +247,11 @@ public partial class AddOnEditor
             errorMessage = ex.Message;
             AddOnDeleteFailed(Logger, id, ex.Message);
         }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            errorMessage = UnexpectedErrorMessage;
+            AddOnOperationFailed(Logger, ex, "sletning");
+        }
     }
 
     /// <summary>Viser bekræftelsen for nulstilling. Ingen parametre, returværdi eller undtagelser.</summary>
@@ -244,14 +262,22 @@ public partial class AddOnEditor
 
     /// <summary>Nulstiller til standardkataloget, genindlæser listen og melder succes. Ingen parametre.</summary>
     /// <returns>En task, der afsluttes, når nulstillingen er behandlet.</returns>
-    /// <exception cref="Microsoft.EntityFrameworkCore.DbUpdateException">Implicit: databasen afviser sletning eller indsættelse.</exception>
-    /// <exception cref="System.Data.Common.DbException">Implicit: databasen kan ikke tilgås.</exception>
     /// <exception cref="OperationCanceledException">Implicit: et kald annulleres.</exception>
+    /// <remarks>Uventede fejl fanges, vises i komponenten og logges (EventId 1257).</remarks>
     private async Task ConfirmResetCoreAsync()
     {
-        await AdminService.ResetToDefaultAsync();
-        await LoadAsync();
-        await OnStatusMessage.InvokeAsync("Tilkøbsmodulerne er nulstillet til standardkataloget.");
+        errorMessage = null;
+        try
+        {
+            await AdminService.ResetToDefaultAsync();
+            await LoadAsync();
+            await OnStatusMessage.InvokeAsync("Tilkøbsmodulerne er nulstillet til standardkataloget.");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            errorMessage = UnexpectedErrorMessage;
+            AddOnOperationFailed(Logger, ex, "nulstilling");
+        }
     }
 
     /// <summary>Tolker en inputværdi som decimaltal med invariant kultur.</summary>

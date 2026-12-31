@@ -49,7 +49,7 @@
 | VolumeDiscountEditor | Components\Domain\Admin\VolumeDiscountEditor.razor | VolumeDiscountEditor.md | Afsluttet |
 | AddOnEditor | Components\Domain\Admin\AddOnEditor.razor | AddOnEditor.md | Afsluttet |
 | JitElevationPolicyEditor | Components\Domain\Admin\JitElevationPolicyEditor.razor | JitElevationPolicyEditor.md | .md oprettet |
-| ReAuthenticationPolicyEditor | Components\Domain\Admin\ReAuthenticationPolicyEditor.razor | ReAuthenticationPolicyEditor.md | Ikke startet |
+| ReAuthenticationPolicyEditor | Components\Domain\Admin\ReAuthenticationPolicyEditor.razor | ReAuthenticationPolicyEditor.md | .md oprettet |
 | ReAuthFailureTrackerEditor | Components\Domain\Admin\ReAuthFailureTrackerEditor.razor | ReAuthFailureTrackerEditor.md | Ikke startet |
 | AdminApiRateLimitEditor | Components\Domain\Admin\AdminApiRateLimitEditor.razor | AdminApiRateLimitEditor.md | Ikke startet |
 | LoginRateLimitEditor | Components\Domain\Admin\LoginRateLimitEditor.razor | LoginRateLimitEditor.md | Ikke startet |

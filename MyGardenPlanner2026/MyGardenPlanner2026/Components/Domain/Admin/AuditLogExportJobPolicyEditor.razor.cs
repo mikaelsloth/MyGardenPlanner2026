@@ -30,6 +30,18 @@ public partial class AuditLogExportJobPolicyEditor
 
     protected override void LogSaveRejected(string reason) => ExportJobPolicySaveFailed(Logger, reason);
 
+    [LoggerMessage(EventId = 1268, Level = LogLevel.Error, Message = "Indlæsning af AuditLog-eksportjob-policy fejlede.")]
+    static partial void ExportJobPolicyLoadFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(EventId = 1269, Level = LogLevel.Error, Message = "Uventet fejl ved opdatering af AuditLog-eksportjob-policy.")]
+    static partial void ExportJobPolicySaveUnexpectedFailure(ILogger logger, Exception exception);
+
+    /// <inheritdoc />
+    protected override void LogLoadFailed(Exception exception) => ExportJobPolicyLoadFailed(Logger, exception);
+
+    /// <inheritdoc />
+    protected override void LogSaveFailed(Exception exception) => ExportJobPolicySaveUnexpectedFailure(Logger, exception);
+
     protected override async Task LoadAsync()
     {
         settings = await AdminService.GetAsync();

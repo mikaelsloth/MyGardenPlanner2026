@@ -31,6 +31,18 @@ public partial class JitElevationPolicyEditor
     /// <param name="reason">Fejlbeskeden fra valideringen.</param>
     protected override void LogSaveRejected(string reason) => JitPolicySaveFailed(Logger, reason);
 
+    [LoggerMessage(EventId = 1258, Level = LogLevel.Error, Message = "Indlæsning af JIT-eskaleringspolicy fejlede.")]
+    static partial void JitPolicyLoadFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(EventId = 1259, Level = LogLevel.Error, Message = "Uventet fejl ved opdatering af JIT-eskaleringspolicy.")]
+    static partial void JitPolicySaveUnexpectedFailure(ILogger logger, Exception exception);
+
+    /// <inheritdoc />
+    protected override void LogLoadFailed(Exception exception) => JitPolicyLoadFailed(Logger, exception);
+
+    /// <inheritdoc />
+    protected override void LogSaveFailed(Exception exception) => JitPolicySaveUnexpectedFailure(Logger, exception);
+
     /// <summary>Henter JIT-eskaleringspolicyen og udfylder de fire redigeringsfelter. Ingen parametre.</summary>
     /// <returns>En task, der afsluttes, når felterne er udfyldt.</returns>
     /// <exception cref="InvalidOperationException">Policyen er ikke seedet.</exception>

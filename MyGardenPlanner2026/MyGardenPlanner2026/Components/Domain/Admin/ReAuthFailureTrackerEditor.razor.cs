@@ -26,6 +26,18 @@ public partial class ReAuthFailureTrackerEditor
 
     protected override void LogSaveRejected(string reason) => ReAuthFailureTrackerPolicySaveFailed(Logger, reason);
 
+    [LoggerMessage(EventId = 1262, Level = LogLevel.Error, Message = "Indlæsning af fejl-tracker-policy fejlede.")]
+    static partial void ReAuthFailureTrackerPolicyLoadFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(EventId = 1263, Level = LogLevel.Error, Message = "Uventet fejl ved opdatering af fejl-tracker-policy.")]
+    static partial void ReAuthFailureTrackerPolicySaveUnexpectedFailure(ILogger logger, Exception exception);
+
+    /// <inheritdoc />
+    protected override void LogLoadFailed(Exception exception) => ReAuthFailureTrackerPolicyLoadFailed(Logger, exception);
+
+    /// <inheritdoc />
+    protected override void LogSaveFailed(Exception exception) => ReAuthFailureTrackerPolicySaveUnexpectedFailure(Logger, exception);
+
     protected override async Task LoadAsync()
     {
         settings = await AdminService.GetAsync();

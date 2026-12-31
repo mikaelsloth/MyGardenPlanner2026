@@ -65,6 +65,7 @@ JitElevationPolicyEditor.razor / .razor.cs / .razor.css, PolicyEditorBase.cs
 | rate limited | Danger-besked: `AdminActionGuard.RateLimitedMessage` |
 | ukendt bruger | Danger-besked: `AdminActionGuard.UserUnknownMessage` |
 | empty | Findes ikke. Manglende seed giver `InvalidOperationException` |
+| fejl ved indlæsning | Danger-besked. Ingen skeleton eller formular |
 
 ## Services, kontrakter og DTO'er
 
@@ -107,8 +108,8 @@ Servicen udløser efter gem `ISecurityPolicyChangeSignal.TriggerChange<JitElevat
 | ---- | ---- | ---- | ---- |
 | 1073 | `JitPolicySaveFailed` | Information | findes |
 | 1039 | `AdminActionRateLimited` (`AdminActionRateLimiter`) | Warning | findes |
-| 1258 | `JitPolicyLoadFailed` | Error | mangler (separat logging-PR) |
-| 1259 | `JitPolicySaveUnexpectedFailure` | Error | mangler (separat logging-PR) |
+| 1258 | `JitPolicyLoadFailed` | Error | findes |
+| 1259 | `JitPolicySaveUnexpectedFailure` | Error | findes |
 
 Logging-PR'en retter `PolicyEditorBase` for alle seks editors. Planlagte EventIds: 1260-1261 (ReAuthentication), 1262-1263 (ReAuthFailureTracker), 1264-1265 (AdminApiRateLimit), 1266-1267 (LoginRateLimit), 1268-1269 (AuditLogExportJob).
 
@@ -131,9 +132,7 @@ Logging-PR'en retter `PolicyEditorBase` for alle seks editors. Planlagte EventId
 
 ## Åbne punkter
 * `ex.Message` fra `ArgumentOutOfRangeException` får automatisk ` (Parameter 'update')` tilføjet. Brugeren ser derfor engelsk teknisk tekst.
-* Servicen gemmer, før sikkerhedsalarmen sendes. Fejler alarmen, er ændringen gemt, men editoren genindlæser ikke og sender ingen statusbesked.
-* `OnInitializedAsync` fanger ikke fejl fra `LoadAsync`.
-* `catch (ArgumentOutOfRangeException)` dækker også `LoadAsync` og `OnStatusMessage`. En sådan fejl efter gem vises og logges som "afvist".
+* Servicen gemmer, før sikkerhedsalarmen sendes. Fejler alarmen, vises en gem-fejl, selvom ændringen er gemt.
 * En tidligere succesbesked på siden ryddes ikke, når et nyt gem fejler. Udledt af koden, ikke testet.
 * Fire felter i `.form-grid-3` giver 3 + 1. Overvej `.form-grid-2`.
 * Logging-PR: `admin-security-policies.md` nævner, at 1130 (`AuditLogExportJobPolicyEditor`) mangler i Logging Event Ids.md. Afklares i samme PR.

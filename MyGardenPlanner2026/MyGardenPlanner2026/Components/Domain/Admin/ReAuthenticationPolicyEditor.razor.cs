@@ -27,6 +27,18 @@ public partial class ReAuthenticationPolicyEditor
 
     protected override void LogSaveRejected(string reason) => ReAuthPolicySaveFailed(Logger, reason);
 
+    [LoggerMessage(EventId = 1260, Level = LogLevel.Error, Message = "Indlæsning af step-up re-auth-policy fejlede.")]
+    static partial void ReAuthPolicyLoadFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(EventId = 1261, Level = LogLevel.Error, Message = "Uventet fejl ved opdatering af step-up re-auth-policy.")]
+    static partial void ReAuthPolicySaveUnexpectedFailure(ILogger logger, Exception exception);
+
+    /// <inheritdoc />
+    protected override void LogLoadFailed(Exception exception) => ReAuthPolicyLoadFailed(Logger, exception);
+
+    /// <inheritdoc />
+    protected override void LogSaveFailed(Exception exception) => ReAuthPolicySaveUnexpectedFailure(Logger, exception);
+
     protected override async Task LoadAsync()
     {
         settings = await AdminService.GetAsync();

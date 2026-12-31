@@ -92,6 +92,7 @@ EventId | Fil | Metode |
 1107 | OnboardingService.cs | CheckoutDraftProvisionFailed |
 1108 | OnboardingService.cs | InvitationAccepted |
 1109 | OnboardingService.cs | InvitationAcceptanceRejected |
+1130 | AuditLogExportJobPolicyEditor.razor.cs | ExportJobPolicySaveFailed |
 1133 | SmtpSecurityEmailSender.cs | SendFailed |
 1134 | SmtpSecurityEmailSender.cs | SendTimedOut |
 1135 | JitElevationService.cs | ElevationRequestReasonMissing
@@ -217,3 +218,15 @@ EventId | Fil | Metode |
 1255 | VolumeDiscountEditor.razor.cs | VolumeDiscountLoadFailed |
 1256 | VolumeDiscountEditor.razor.cs | VolumeDiscountResetFailed |
 1257 | AddOnEditor.razor.cs | AddOnOperationFailed |
+1258 | JitElevationPolicyEditor.razor.cs | JitPolicyLoadFailed |
+1259 | JitElevationPolicyEditor.razor.cs | JitPolicySaveUnexpectedFailure |
+1260 | ReAuthenticationPolicyEditor.razor.cs | ReAuthPolicyLoadFailed |
+1261 | ReAuthenticationPolicyEditor.razor.cs | ReAuthPolicySaveUnexpectedFailure |
+1262 | ReAuthFailureTrackerEditor.razor.cs | ReAuthFailureTrackerPolicyLoadFailed |
+1263 | ReAuthFailureTrackerEditor.razor.cs | ReAuthFailureTrackerPolicySaveUnexpectedFailure |
+1264 | AdminApiRateLimitEditor.razor.cs | AdminApiRateLimitPolicyLoadFailed |
+1265 | AdminApiRateLimitEditor.razor.cs | AdminApiRateLimitPolicySaveUnexpectedFailure |
+1266 | LoginRateLimitEditor.razor.cs | LoginRateLimitPolicyLoadFailed |
+1267 | LoginRateLimitEditor.razor.cs | LoginRateLimitPolicySaveUnexpectedFailure |
+1268 | AuditLogExportJobPolicyEditor.razor.cs | ExportJobPolicyLoadFailed |
+1269 | AuditLogExportJobPolicyEditor.razor.cs | ExportJobPolicySaveUnexpectedFailure |

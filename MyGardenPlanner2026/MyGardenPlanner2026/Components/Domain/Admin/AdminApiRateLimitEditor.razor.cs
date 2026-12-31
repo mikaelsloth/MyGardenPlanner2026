@@ -27,6 +27,18 @@ public partial class AdminApiRateLimitEditor
 
     protected override void LogSaveRejected(string reason) => AdminApiRateLimitPolicySaveFailed(Logger, reason);
 
+    [LoggerMessage(EventId = 1264, Level = LogLevel.Error, Message = "Indlæsning af admin-API rate limit-policy fejlede.")]
+    static partial void AdminApiRateLimitPolicyLoadFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(EventId = 1265, Level = LogLevel.Error, Message = "Uventet fejl ved opdatering af admin-API rate limit-policy.")]
+    static partial void AdminApiRateLimitPolicySaveUnexpectedFailure(ILogger logger, Exception exception);
+
+    /// <inheritdoc />
+    protected override void LogLoadFailed(Exception exception) => AdminApiRateLimitPolicyLoadFailed(Logger, exception);
+
+    /// <inheritdoc />
+    protected override void LogSaveFailed(Exception exception) => AdminApiRateLimitPolicySaveUnexpectedFailure(Logger, exception);
+
     protected override async Task LoadAsync()
     {
         settings = await AdminService.GetAsync();

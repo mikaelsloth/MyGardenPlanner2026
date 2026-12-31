@@ -27,6 +27,18 @@ public partial class LoginRateLimitEditor
 
     protected override void LogSaveRejected(string reason) => LoginRateLimitPolicySaveFailed(Logger, reason);
 
+    [LoggerMessage(EventId = 1266, Level = LogLevel.Error, Message = "Indlæsning af login rate limit-policy fejlede.")]
+    static partial void LoginRateLimitPolicyLoadFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(EventId = 1267, Level = LogLevel.Error, Message = "Uventet fejl ved opdatering af login rate limit-policy.")]
+    static partial void LoginRateLimitPolicySaveUnexpectedFailure(ILogger logger, Exception exception);
+
+    /// <inheritdoc />
+    protected override void LogLoadFailed(Exception exception) => LoginRateLimitPolicyLoadFailed(Logger, exception);
+
+    /// <inheritdoc />
+    protected override void LogSaveFailed(Exception exception) => LoginRateLimitPolicySaveUnexpectedFailure(Logger, exception);
+
     protected override async Task LoadAsync()
     {
         settings = await AdminService.GetAsync();

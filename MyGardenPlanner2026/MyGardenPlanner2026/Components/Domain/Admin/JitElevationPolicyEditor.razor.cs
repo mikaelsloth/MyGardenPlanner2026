@@ -21,13 +21,20 @@ public partial class JitElevationPolicyEditor
     private int sweepEdit;
     private int pendingExpiryEdit;
 
+    /// <inheritdoc />
     protected override string SavedMessage => "JIT-eskaleringspolicyen er opdateret og trådt i kraft.";
 
     [LoggerMessage(EventId = 1073, Level = LogLevel.Information, Message = "Opdatering af JIT-eskaleringspolicy afvist: {Reason}")]
     static partial void JitPolicySaveFailed(ILogger logger, string Reason);
 
+    /// <summary>Logger en afvist opdatering af JIT-eskaleringspolicyen (EventId 1073).</summary>
+    /// <param name="reason">Fejlbeskeden fra valideringen.</param>
     protected override void LogSaveRejected(string reason) => JitPolicySaveFailed(Logger, reason);
 
+    /// <summary>Henter JIT-eskaleringspolicyen og udfylder de fire redigeringsfelter. Ingen parametre.</summary>
+    /// <returns>En task, der afsluttes, når felterne er udfyldt.</returns>
+    /// <exception cref="InvalidOperationException">Policyen er ikke seedet.</exception>
+    /// <exception cref="System.Data.Common.DbException">Databasen kan ikke læses.</exception>
     protected override async Task LoadAsync()
     {
         settings = await AdminService.GetAsync();
@@ -37,6 +44,18 @@ public partial class JitElevationPolicyEditor
         pendingExpiryEdit = settings.PendingExpiryHours;
     }
 
+    /// <summary>Gemmer de fire felter som ny JIT-eskaleringspolicy.</summary>
+    /// <param name="userId">Id på brugeren, der ændrer policyen.</param>
+    /// <returns>En task, der afsluttes, når policyen er gemt, og sikkerhedsalarmen er sendt.</returns>
+    /// <exception cref="ArgumentException"><paramref name="userId"/> er tom.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Minutter eller sweep-interval er under 1, minimum er
+    /// større end maksimum, eller udløbet er uden for 1-720 timer.</exception>
+    /// <exception cref="InvalidOperationException">Policyen er ikke seedet.</exception>
+    /// <exception cref="Microsoft.EntityFrameworkCore.DbUpdateException">Ændringen kan ikke gemmes.</exception>
+    /// <exception cref="System.Data.Common.DbException">Databasen kan ikke læses.</exception>
+    /// <exception cref="OperationCanceledException">Et asynkront kald annulleres.</exception>
+    /// <exception cref="AggregateException">En lytter på ændringssignalet fejler. Ændringen er gemt.</exception>
+    /// <exception cref="Exception">Fejl fra sikkerhedsalarmen sendes videre. Ændringen er gemt.</exception>
     protected override Task UpdateAsync(string userId) =>
         AdminService.UpdateAsync(new JitElevationPolicyDto(minEdit, maxEdit, sweepEdit, pendingExpiryEdit), userId);
 }

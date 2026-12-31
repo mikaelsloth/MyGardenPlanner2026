@@ -65,6 +65,7 @@
     <File Path="Documentation/Specifications/Components/PublicFooter.md" />
     <File Path="Documentation/Specifications/Components/PublicHeader.md" />
     <File Path="Documentation/Specifications/Components/PublicLayout.md" />
+    <File Path="Documentation/Specifications/Components/ReAuthenticationPolicyEditor.md" />
     <File Path="Documentation/Specifications/Components/RestoreFromBackupChoice.md" />
     <File Path="Documentation/Specifications/Components/RestoreGardenChoice.md" />
     <File Path="Documentation/Specifications/Components/RoleBadge.md" />

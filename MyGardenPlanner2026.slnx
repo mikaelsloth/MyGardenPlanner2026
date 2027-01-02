@@ -26,6 +26,7 @@
   </Folder>
   <Folder Name="/Documentation/Specifications/Components/">
     <File Path="Documentation/Specifications/Components/AddOnEditor.md" />
+    <File Path="Documentation/Specifications/Components/AdminApiRateLimitEditor.md" />
     <File Path="Documentation/Specifications/Components/AdminLayout.md" />
     <File Path="Documentation/Specifications/Components/AdminNavMenu.md" />
     <File Path="Documentation/Specifications/Components/AppNavDrawer.md" />

@@ -51,7 +51,7 @@
 | JitElevationPolicyEditor | Components\Domain\Admin\JitElevationPolicyEditor.razor | JitElevationPolicyEditor.md | .md oprettet |
 | ReAuthenticationPolicyEditor | Components\Domain\Admin\ReAuthenticationPolicyEditor.razor | ReAuthenticationPolicyEditor.md | .md oprettet |
 | ReAuthFailureTrackerEditor | Components\Domain\Admin\ReAuthFailureTrackerEditor.razor | ReAuthFailureTrackerEditor.md | .md oprettet |
-| AdminApiRateLimitEditor | Components\Domain\Admin\AdminApiRateLimitEditor.razor | AdminApiRateLimitEditor.md | Ikke startet |
+| AdminApiRateLimitEditor | Components\Domain\Admin\AdminApiRateLimitEditor.razor | AdminApiRateLimitEditor.md | .md oprettet |
 | LoginRateLimitEditor | Components\Domain\Admin\LoginRateLimitEditor.razor | LoginRateLimitEditor.md | Ikke startet |
 | AuditLogExportJobPolicyEditor | Components\Domain\Admin\AuditLogExportJobPolicyEditor.razor | AuditLogExportJobPolicyEditor.md | Ikke startet |
 | JitElevationRequestForm | Components\Domain\Admin\JitElevationRequestForm.razor | JitElevationRequestForm.md | Ikke startet |
